@@ -1,9 +1,5 @@
 'use client';
 import { useEffect, useState } from 'react';
-import AdminRights from './AdminRights';
-import AdminReviews from './AdminReviews';
-import AdminVolunteers from './AdminVolunteers';
-import { REVIEW } from '@/lib/review-items';
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
 type Src = { id: string; name: string; items: number; detail: string; license: string };
 /** Content & imports: inventory, link check, IslamHouse update check, hide/show a dua or recording. */
@@ -27,9 +23,6 @@ export default function AdminContent() {
       <p className="note">المخفي الآن: {d.hidden.length ? d.hidden.join('، ') : 'لا شيء'}. الإخفاء يظهر أثره خلال دقائق. إضافة مصادر جديدة تتم بلقطة موثّقة في المستودع ثم إعادة بناء (حتى تبقى كل مادة بمصدرها وبصمتها).</p>
       {out && <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 300, overflow: 'auto', direction: 'ltr' }}>{out}</pre>}
       {d.lastUpdates && <p className="note">آخر فحص تلقائي للتحديثات: {new Date(d.lastUpdates.at).toLocaleString('ar-EG')} — {d.lastUpdates.changes.length ? d.lastUpdates.changes.join('، ') : 'لا تغييرات'}</p>}
-      <AdminRights />
-      <AdminVolunteers />
-      <AdminReviews titles={Object.fromEntries(REVIEW.flatMap((g) => g.items.map((i) => [i.key, i.title])))} />
     </section>
   );
 }

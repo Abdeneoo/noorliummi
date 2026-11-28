@@ -1,0 +1,1 @@
+takbir-OD-207-1.mp3 — «الله أكبر» cut (0.10–2.55 s) from OpenDua OD-207-1 (the travel dua), recited by Muhammad Jumah. CC BY 4.0. Unchanged audio, trimmed only, with FFmpeg. Used for the takbir at the Black Stone (Hisn al-Muslim 117).

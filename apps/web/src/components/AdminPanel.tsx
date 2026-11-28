@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import Icon from './Icon';
 import AdminAdhan from './AdminAdhan';
 import AdminErrors from './AdminErrors';
 import AdminStats from './AdminStats';
@@ -8,85 +9,161 @@ import AdminReports from './AdminReports';
 import AdminReview from './AdminReview';
 import AdminLessons from './AdminLessons';
 import AdminContent from './AdminContent';
+import AdminRights from './AdminRights';
+import AdminReviews from './AdminReviews';
+import AdminVolunteers from './AdminVolunteers';
+import AdminAthar from './AdminAthar';
+import { REVIEW } from '@/lib/review-items';
 
-type Row = { id: number; slug: string; display_name: string; dedication: string; dua_text: string; status: string; report_count: number; created_at: string; reasons: string[] };
-type Data = { rows: Row[]; counts: Record<string, number>; openReports: number };
+/** The admin console: sign-in (account or server token), a grouped sidebar with live badges, an overview, and one screen per task. */
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
-const STATUS: Record<string, string> = { active: 'نشطة', frozen: 'موقوفة', removed: 'محذوفة' };
+type Sum = { textReports: number; atharReports: number; atharFrozen: number; volunteersNew: number; reviewNotes: number; reviewers: number; users: number; usersWeek: number; athar: number; visitsToday: number; visitsWeek: number; visitsPrevWeek: number; updates: { at: string; changes: string[] } | null; me: string | null };
+type Key = 'home' | 'stats' | 'athar' | 'reports' | 'content' | 'adhan' | 'broadcast' | 'rights' | 'review' | 'users' | 'volunteers' | 'errors';
+const NAV: { group: string; items: { k: Key; t: string; icon: string; badge?: (s: Sum) => number }[] }[] = [
+  { group: 'عام', items: [{ k: 'home', t: 'نظرة عامة', icon: 'grid' }, { k: 'stats', t: 'الإحصاءات', icon: 'clock' }] },
+  { group: 'المحتوى', items: [
+    { k: 'athar', t: 'صفحات الأثر', icon: 'sadaqah', badge: (s) => s.atharReports + s.atharFrozen },
+    { k: 'reports', t: 'بلاغات الأخطاء', icon: 'shield', badge: (s) => s.textReports },
+    { k: 'content', t: 'المحتوى والمصادر', icon: 'book' },
+    { k: 'broadcast', t: 'البث والدروس', icon: 'live' },
+    { k: 'adhan', t: 'أصوات الأذان', icon: 'bell' },
+  ] },
+  { group: 'الحقوق والمراجعة', items: [
+    { k: 'rights', t: 'سجل الحقوق', icon: 'hadith' },
+    { k: 'review', t: 'المراجعة الشرعية', icon: 'names', badge: (s) => s.reviewNotes },
+  ] },
+  { group: 'المجتمع', items: [
+    { k: 'users', t: 'الحسابات', icon: 'child' },
+    { k: 'volunteers', t: 'متطوعو الترجمة', icon: 'globe', badge: (s) => s.volunteersNew },
+  ] },
+  { group: 'النظام', items: [{ k: 'errors', t: 'سجل الأخطاء', icon: 'tools' }] },
+];
+const TITLE = Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.k, i.t]))) as Record<Key, string>;
+const N = (n: number) => n.toLocaleString('ar-EG');
 
-export default function AdminPanel() {
-  const [data, setData] = useState<Data | null>(null); const [need, setNeed] = useState(false);
-  const [tab, setTab] = useState<'stats' | 'users' | 'reports' | 'review' | 'athar' | 'adhan' | 'errors' | 'content'>('stats');
+function Login({ onDone }: { onDone: () => void }) {
   const [token, setToken] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
-  const load = useCallback(async () => {
-    const r = await fetch('/api/admin/athar', { cache: 'no-store' });
-    if (r.status === 401) {
-      // Try the signed-in account first (admin accounts need no token).
-      const a = await fetch('/api/admin/login', { method: 'POST', headers: H, body: JSON.stringify({ mode: 'account' }) });
-      if (a.ok) { const again = await fetch('/api/admin/athar', { cache: 'no-store' }); if (again.ok) { setNeed(false); setData(await again.json()); return; } }
-      setNeed(true); setData(null); return;
-    }
-    if (!r.ok) { setErr('تعذّر التحميل.'); return; }
-    setNeed(false); setData(await r.json());
-  }, []);
-  useEffect(() => { void load(); }, [load]);
-
   const login = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr('');
-    const r = await fetch('/api/admin/login', { method: 'POST', headers: H, body: JSON.stringify({ token }) });
-    const j = await r.json().catch(() => ({})); setBusy(false);
-    if (!r.ok) { setErr(j.error ?? 'تعذّر الدخول.'); return; }
-    setToken(''); void load();
+    const r = await fetch('/api/admin/login', { method: 'POST', headers: H, body: JSON.stringify({ token }) }); const j = await r.json().catch(() => ({})); setBusy(false);
+    if (!r.ok) { setErr(j.error ?? 'تعذّر الدخول.'); return; } setToken(''); onDone();
   };
-  const act = async (id: number, action: 'approve' | 'remove' | 'dismiss') => {
-    if (action === 'remove' && !confirm('حذف الصفحة نهائيًا ومسح نصها؟ لا يمكن التراجع.')) return;
-    const r = await fetch('/api/admin/athar', { method: 'POST', headers: H, body: JSON.stringify({ id, action }) });
-    if (!r.ok) setErr('تعذّر تنفيذ الإجراء.'); void load();
-  };
-
-  if (need) return (
-    <form className="card athar-form" onSubmit={login}>
-      <div className="field"><label htmlFor="tk">رمز المراجعة</label><input id="tk" type="password" autoComplete="current-password" value={token} onChange={(e) => setToken(e.target.value)} /></div>
-      {err && <p className="note" role="alert">{err}</p>}
-      <button className="btn" disabled={busy || !token}>دخول</button>
-      <p className="note">الأسهل: <a href="/account">سجّل دخولك بحسابك</a> ثم ارجع لهذه الصفحة. إن كان حسابك حساب إدارة تدخل مباشرة. أول مرة فقط: أدخل الرمز وأنت مسجّل بحسابك، فيصبح حسابك حساب إدارة ولا تحتاج الرمز بعدها.</p>
-      <p className="note">الرمز محفوظ على الخادم فقط. لا ترسله لأحد ولا تكتبه في أي محادثة.</p>
-    </form>
-  );
-  if (!data) return <p aria-busy="true">{err || 'جارٍ التحميل…'}</p>;
   return (
-    <div>
-      <p className="meta">
-        <span>صفحات نشطة: {data.counts.active ?? 0}</span><span>موقوفة: {data.counts.frozen ?? 0}</span><span>محذوفة: {data.counts.removed ?? 0}</span><span>بلاغات مفتوحة: {data.openReports}</span>
-      </p>
-      <div className="row"><button type="button" className="btn ghost" onClick={() => void load()}>تحديث</button>
-        <button type="button" className="btn ghost" onClick={async () => { await fetch('/api/admin/login', { method: 'DELETE' }); setNeed(true); setData(null); }}>خروج</button></div>
-      <ul className="chips lib-groups" role="tablist" style={{ margin: '16px 0' }}>
-        <li><button type="button" role="tab" aria-selected={tab === 'stats'} className={tab === 'stats' ? 'on' : ''} onClick={() => setTab('stats')}>الإحصاءات</button></li>
-        <li><button type="button" role="tab" aria-selected={tab === 'users'} className={tab === 'users' ? 'on' : ''} onClick={() => setTab('users')}>الحسابات</button></li>
-        <li><button type="button" role="tab" aria-selected={tab === 'reports'} className={tab === 'reports' ? 'on' : ''} onClick={() => setTab('reports')}>بلاغات الأخطاء</button></li>
-        <li><button type="button" role="tab" aria-selected={tab === 'review'} className={tab === 'review' ? 'on' : ''} onClick={() => setTab('review')}>المراجعة والبث</button></li>
-        <li><button type="button" role="tab" aria-selected={tab === 'athar'} className={tab === 'athar' ? 'on' : ''} onClick={() => setTab('athar')}>صفحات الأثر</button></li>
-        <li><button type="button" role="tab" aria-selected={tab === 'adhan'} className={tab === 'adhan' ? 'on' : ''} onClick={() => setTab('adhan')}>أصوات الأذان</button></li>
-        <li><button type="button" role="tab" aria-selected={tab === 'content'} className={tab === 'content' ? 'on' : ''} onClick={() => setTab('content')}>المحتوى والاستيراد</button></li>
-        <li><button type="button" role="tab" aria-selected={tab === 'errors'} className={tab === 'errors' ? 'on' : ''} onClick={() => setTab('errors')}>سجل الأخطاء</button></li>
+    <div className="adm-login">
+      <div className="adm-login-card">
+        <span className="adm-logo"><Icon name="grid" /></span>
+        <h1>لوحة التحكم</h1>
+        <p className="note">ادخل بحسابك في الموقع؛ إن كان حساب إدارة تدخل مباشرة.</p>
+        <a className="btn" href="/account">الدخول بالحساب</a>
+        <details className="adm-token"><summary>الدخول بالرمز (أول مرة فقط)</summary>
+          <form onSubmit={login} style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+            <input type="password" autoComplete="current-password" placeholder="رمز الإدارة" value={token} onChange={(e) => setToken(e.target.value)} aria-label="رمز الإدارة" />
+            <button className="btn ghost" disabled={busy || !token}>دخول</button>
+            <p className="note">إن كنت مسجّلًا بحسابك الآن، يُربط حسابك بالإدارة فلا تحتاج الرمز بعدها. الرمز على الخادم فقط؛ لا تكتبه في أي محادثة.</p>
+          </form></details>
+        {err && <p className="note" role="alert">{err}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Home({ s, go }: { s: Sum; go: (k: Key) => void }) {
+  const trend = s.visitsPrevWeek ? Math.round(((s.visitsWeek - s.visitsPrevWeek) / s.visitsPrevWeek) * 100) : null;
+  const todo = [
+    { n: s.textReports, t: 'بلاغات أخطاء مفتوحة', k: 'reports' as Key },
+    { n: s.atharReports, t: 'بلاغات على صفحات أثر', k: 'athar' as Key },
+    { n: s.atharFrozen, t: 'صفحات أثر موقوفة تنتظر قرارك', k: 'athar' as Key },
+    { n: s.reviewNotes, t: 'ملاحظات من المراجعين الشرعيين', k: 'review' as Key },
+    { n: s.volunteersNew, t: 'طلبات تطوع جديدة للترجمة', k: 'volunteers' as Key },
+  ].filter((x) => x.n > 0);
+  return (
+    <div className="adm-home">
+      <ul className="adm-kpis">
+        <li><span>زيارات اليوم</span><b>{N(s.visitsToday)}</b></li>
+        <li><span>زيارات ٧ أيام</span><b>{N(s.visitsWeek)}</b>{trend !== null && <em className={trend >= 0 ? 'up' : 'down'}>{trend >= 0 ? '▲' : '▼'} {N(Math.abs(trend))}٪</em>}</li>
+        <li><span>الحسابات</span><b>{N(s.users)}</b>{s.usersWeek > 0 && <em className="up">+{N(s.usersWeek)} هذا الأسبوع</em>}</li>
+        <li><span>صفحات الأثر النشطة</span><b>{N(s.athar)}</b></li>
+        <li><span>المراجعون الشرعيون</span><b>{N(s.reviewers)}</b></li>
       </ul>
-      {err && <p className="note" role="alert">{err}</p>}
-      {tab === 'content' ? <AdminContent /> : tab === 'stats' ? <AdminStats /> : tab === 'users' ? <AdminUsers /> : tab === 'reports' ? <AdminReports /> : tab === 'review' ? <><AdminReview /><AdminLessons /></> : tab === 'errors' ? <AdminErrors /> : tab === 'adhan' ? <AdminAdhan /> : data.rows.length === 0 ? <section className="card"><p>لا شيء يحتاج مراجعة الآن.</p></section> : data.rows.map((r) => (
-        <section key={r.id} className="card">
-          <p className="meta"><span>{STATUS[r.status] ?? r.status}</span><span>بلاغات: {r.report_count}</span><span>{r.created_at.slice(0, 10)}</span>
-            {r.status !== 'removed' && <span><a href={`/athar/${r.slug}`} target="_blank" rel="noopener">فتح الصفحة</a></span>}</p>
-          <h2 style={{ margin: '6px 0', fontSize: '1.1rem' }}>{r.display_name}</h2>
-          {r.dedication && <p style={{ whiteSpace: 'pre-line' }}>{r.dedication}</p>}
-          {r.dua_text && <p style={{ whiteSpace: 'pre-line' }}>{r.dua_text}</p>}
-          {r.reasons.length > 0 && <><p className="note">أسباب البلاغات:</p><ul>{r.reasons.map((x, i) => <li key={i} style={{ whiteSpace: 'pre-line' }}>{x}</li>)}</ul></>}
-          <div className="row">
-            <button type="button" className="btn" onClick={() => act(r.id, 'approve')}>سليمة: أعِد نشرها</button>
-            <button type="button" className="btn ghost" onClick={() => act(r.id, 'dismiss')}>تجاهل البلاغات</button>
-            <button type="button" className="btn ghost" onClick={() => act(r.id, 'remove')}>احذفها</button>
-          </div>
+      <div className="adm-cols">
+        <section className="adm-card"><h2>يحتاج انتباهك</h2>
+          {todo.length ? <ul className="adm-todo">{todo.map((x) => <li key={x.t}><button type="button" onClick={() => go(x.k)}><b>{N(x.n)}</b><span>{x.t}</span><i aria-hidden="true">‹</i></button></li>)}</ul>
+            : <p className="adm-empty">✓ لا شيء ينتظرك الآن.</p>}
         </section>
-      ))}
+        <section className="adm-card"><h2>تحديثات دار الإسلام</h2>
+          {s.updates ? <><p className="note">آخر فحص: {new Date(s.updates.at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+            {s.updates.changes.length ? <ul className="adm-list">{s.updates.changes.slice(0, 8).map((c) => <li key={c}>{c}</li>)}</ul> : <p className="adm-empty">✓ لا تغييرات.</p>}</>
+            : <p className="note">يُفحص تلقائيًا كل سبت، أو من «المحتوى والمصادر».</p>}
+        </section>
+      </div>
+      <section className="adm-card"><h2>إجراءات سريعة</h2>
+        <div className="adm-quick">
+          <button type="button" onClick={() => go('review')}><Icon name="names" />أضف مراجعًا شرعيًا</button>
+          <button type="button" onClick={() => go('content')}><Icon name="book" />افحص التحديثات والروابط</button>
+          <button type="button" onClick={() => go('stats')}><Icon name="clock" />الإحصاءات التفصيلية</button>
+          <a href="/" target="_blank" rel="noopener"><Icon name="home" />افتح الموقع</a>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default function AdminPanel() {
+  const [s, setS] = useState<Sum | null>(null); const [need, setNeed] = useState(false); const [tab, setTab] = useState<Key>('home'); const [menu, setMenu] = useState(false); const [tick, setTick] = useState(0);
+  const load = useCallback(async () => {
+    let r = await fetch('/api/admin/summary', { cache: 'no-store' });
+    if (r.status === 401) {
+      const a = await fetch('/api/admin/login', { method: 'POST', headers: H, body: JSON.stringify({ mode: 'account' }) });
+      if (a.ok) r = await fetch('/api/admin/summary', { cache: 'no-store' });
+    }
+    if (!r.ok) { setNeed(true); setS(null); return; }
+    setNeed(false); setS(await r.json());
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { try { const k = location.hash.slice(1) as Key; if (k && TITLE[k]) setTab(k); } catch { /* ignore */ } }, []);
+  const go = (k: Key) => { setTab(k); setMenu(false); try { history.replaceState(null, '', `#${k}`); } catch { /* ignore */ } window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  if (need) return <Login onDone={() => void load()} />;
+  if (!s) return <p className="adm-loading" aria-busy="true">جارٍ التحميل…</p>;
+  const titles = Object.fromEntries(REVIEW.flatMap((g) => g.items.map((i) => [i.key, i.title])));
+  return (
+    <div className={`adm${menu ? ' menu-open' : ''}`}>
+      <aside className="adm-side" aria-label="أقسام اللوحة">
+        <div className="adm-brand"><span className="adm-logo"><Icon name="grid" /></span><div><b>لوحة التحكم</b><small>نور لأمي</small></div></div>
+        <nav>{NAV.map((g) => (
+          <div key={g.group} className="adm-group"><p>{g.group}</p>
+            {g.items.map((i) => { const b = i.badge?.(s) ?? 0; return (
+              <button key={i.k} type="button" className={tab === i.k ? 'on' : ''} aria-current={tab === i.k ? 'page' : undefined} onClick={() => go(i.k)}>
+                <Icon name={i.icon} /><span>{i.t}</span>{b > 0 && <em>{N(b)}</em>}
+              </button>); })}
+          </div>))}</nav>
+        <div className="adm-me">{s.me ? <><small>مسجّل باسم</small><span dir="ltr">{s.me}</span></> : <small>دخول بالرمز</small>}
+          <button type="button" className="btn ghost small" onClick={async () => { await fetch('/api/admin/login', { method: 'DELETE' }); setNeed(true); setS(null); }}>خروج</button></div>
+      </aside>
+      <div className="adm-main">
+        <header className="adm-top">
+          <button type="button" className="adm-burger" onClick={() => setMenu(!menu)} aria-label="القائمة" aria-expanded={menu}>☰</button>
+          <h1>{TITLE[tab]}</h1>
+          <div className="adm-top-act">
+            <button type="button" className="btn ghost small" onClick={() => { void load(); setTick((t) => t + 1); }}>تحديث</button>
+            <a className="btn ghost small" href="/" target="_blank" rel="noopener">الموقع ↗</a>
+          </div>
+        </header>
+        <div className="adm-body" key={`${tab}-${tick}`}>
+          {tab === 'home' && <Home s={s} go={go} />}
+          {tab === 'stats' && <AdminStats />}
+          {tab === 'athar' && <AdminAthar onChange={() => void load()} />}
+          {tab === 'reports' && <AdminReports />}
+          {tab === 'content' && <AdminContent />}
+          {tab === 'broadcast' && <><AdminReview /><AdminLessons /></>}
+          {tab === 'adhan' && <AdminAdhan />}
+          {tab === 'rights' && <AdminRights />}
+          {tab === 'review' && <AdminReviews titles={titles} />}
+          {tab === 'users' && <AdminUsers />}
+          {tab === 'volunteers' && <AdminVolunteers />}
+          {tab === 'errors' && <AdminErrors />}
+        </div>
+      </div>
+      {menu && <button type="button" className="adm-scrim" aria-label="إغلاق القائمة" onClick={() => setMenu(false)} />}
     </div>
   );
 }
