@@ -9,7 +9,7 @@ export const rtl = (l: UiLang) => l === 'ar' || l === 'ur';
 export const NATIVE: Record<UiLang, string> = { ar: 'العربية', en: 'English', tr: 'Türkçe', id: 'Bahasa Indonesia', ur: 'اردو' };
 export const SHORTNAME: Record<UiLang, string> = { ar: 'ع', en: 'EN', tr: 'TR', id: 'ID', ur: 'UR' };
 export const LOCALE: Record<UiLang, string> = { ar: 'ar-EG', en: 'en-GB', tr: 'tr-TR', id: 'id-ID', ur: 'ur-PK' };
-export const XPAGES = ['/prayer', '/times', '/adhkar', '/sections', '/search', '/quran'];
+export const XPAGES = ['/prayer', '/times', '/adhkar', '/sections', '/search', '/quran', '/umrah', '/fiqh', '/books'];
 /** A language-neutral path ('' for home, '/prayer', '/adhkar/27') in the visitor's language. */
 export function lp(l: UiLang, path: string): string {
   if (l === 'ar') return path || '/';

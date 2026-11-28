@@ -1033,3 +1033,13 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -24px rgba(1
 .lang-menu li a { display: block; padding: 9px 12px; border-radius: 9px; color: var(--text); text-decoration: none; font-size: .95rem; }
 .lang-menu li a:hover { background: var(--tint); }
 .lang-menu li a[aria-current] { background: var(--emerald-deep); color: var(--ivory); font-weight: 600; }
+
+/* Books in tr/id/ur */
+.ib-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.ib-list h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.ib-toc { display: grid; gap: 4px; padding-inline-start: 22px; }
+.ib-toc a { display: block; padding: 6px 0; text-decoration: none; }
+.ib-text p { line-height: 1.9; margin: 0 0 14px; }
+.ib-text .ib-ar { font-family: var(--font-reading); font-size: 1.15rem; line-height: 2.1; background: var(--tint); border-radius: 12px; padding: 10px 14px; }
+.ib-journey { display: grid; gap: 4px; text-decoration: none; color: var(--text); border-inline-start: 4px solid var(--gold); }
+.ib-journey small { color: var(--muted); }
