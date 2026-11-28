@@ -197,3 +197,6 @@ html[dir="ltr"] .dhikr-text, html[dir="ltr"] #dhikrRef, html[dir="ltr"] #hadithR
 .lesson-list li { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; border: 1px solid var(--border); }
 .lesson-play { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--gold); color: var(--bg); cursor: pointer; flex: none; }
 .lesson-meta { display: grid; min-width: 0; } .lesson-meta strong { font-size: 12.5px; line-height: 1.5; } .lesson-meta small { font-size: 11px; }
+
+.seg3 { grid-template-columns: 1fr 1fr 1fr; }
+#epsBox strong { display: block; margin: 6px 0 8px; }

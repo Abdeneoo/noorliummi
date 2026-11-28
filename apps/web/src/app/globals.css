@@ -1043,3 +1043,19 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -24px rgba(1
 .ib-text .ib-ar { font-family: var(--font-reading); font-size: 1.15rem; line-height: 2.1; background: var(--tint); border-radius: 12px; padding: 10px 14px; }
 .ib-journey { display: grid; gap: 4px; text-decoration: none; color: var(--text); border-inline-start: 4px solid var(--gold); }
 .ib-journey small { color: var(--muted); }
+
+/* Featured series in the listening spotlight */
+.spot-series-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 4px 0 10px; }
+.spot-series-head h3 { margin: 0; font-size: 1.05rem; color: #F6E3B4; }
+.spot-series-head a { color: rgba(248, 246, 240, .8); font-size: .9rem; text-decoration: none; }
+.spot-series { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.spot-series li { animation: fadeUp .5s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+.spot-series li:first-child { grid-column: span 2; grid-row: span 2; }
+.spot-series a { height: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 18px; text-decoration: none; color: #F8F6F0; background: linear-gradient(150deg, rgba(246, 227, 180, .16), rgba(248, 246, 240, .05)); border: 1px solid rgba(230, 211, 168, .25); transition: transform .2s var(--ease), background .2s; }
+.spot-series a:hover { transform: translateY(-2px); background: linear-gradient(150deg, rgba(246, 227, 180, .24), rgba(248, 246, 240, .08)); }
+.spot-series a.hero { flex-direction: column; justify-content: flex-end; min-height: 190px; background: radial-gradient(120% 120% at 100% 0%, rgba(246, 227, 180, .35), transparent 60%), linear-gradient(160deg, #1E5A4A, #0A2A22); }
+.ss-play { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #F6E3B4; color: #103D32; font-size: .85rem; padding-inline-start: 2px; }
+.spot-series a.hero .ss-play { width: 54px; height: 54px; font-size: 1.15rem; box-shadow: 0 0 0 8px rgba(246, 227, 180, .15); }
+.ss-t { display: grid; gap: 3px; } .ss-t strong { font-size: .98rem; line-height: 1.4; } .ss-t small { color: rgba(248, 246, 240, .72); font-size: .78rem; }
+.spot-series a.hero .ss-t strong { font-size: 1.45rem; font-family: var(--font-display); } .ss-t em { font-style: normal; color: rgba(248, 246, 240, .8); font-size: .9rem; }
+@media (max-width: 760px) { .spot-series { grid-template-columns: 1fr; gap: 8px; } .spot-series li:first-child { grid-column: auto; grid-row: auto; } .spot-series a { padding: 12px 14px; align-items: center; } .spot-series a.hero { min-height: 150px; align-items: flex-start; } .ss-play { width: 34px; height: 34px; } }

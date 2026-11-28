@@ -48,6 +48,24 @@ async function playSurah() {
     await cmd({ type: 'P_PLAY', queue, index: i });
   } catch { $('plSub').textContent = T().loadErr; } finally { $('playSurahBtn').disabled = false; }
 }
+// ---- Series (Ahmed Amer: Seerah, Companions, Quran stories…) ----
+let series = [];
+function showEps(x) {
+  $('seriesList').hidden = true; $('epsBox').hidden = false; $('epsTitle').textContent = x.title; const ul = $('epsList'); ul.textContent = '';
+  x.eps.forEach((e, i) => { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'lesson-play'; b.textContent = '▶';
+    const m = document.createElement('div'); m.className = 'lesson-meta'; const ti = document.createElement('strong'); ti.textContent = `${num(L, i + 1)}. ${e.title}`; const sm = document.createElement('small'); sm.className = 'muted'; sm.textContent = fmt(e.s); m.append(ti, sm); li.append(b, m); ul.append(li);
+    b.onclick = () => cmd({ type: 'P_PLAY', index: i, queue: x.eps.map((ep, k) => ({ url: ep.url, kind: 'lesson', title: ep.title, sub: `${x.title} · ${k + 1}/${x.eps.length}` })) }); });
+}
+async function loadSeries() {
+  $('seriesMsg').textContent = T().loadingList;
+  try { const j = await cached('noor.series', `${BASE}/api/v1/series`, 24); series = j.items || []; $('seriesBy').textContent = j.lecturer || ''; const ul = $('seriesList'); ul.textContent = '';
+    for (const x of series) { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'lesson-play'; b.textContent = '▶';
+      const m = document.createElement('div'); m.className = 'lesson-meta'; const ti = document.createElement('strong'); ti.textContent = x.title; const sm = document.createElement('small'); sm.className = 'muted'; sm.textContent = `${num(L, x.eps.length)} ${T().eps} · ${x.about}`; m.append(ti, sm); li.append(b, m); ul.append(li);
+      li.style.cursor = 'pointer'; m.onclick = () => showEps(x);
+      b.onclick = () => cmd({ type: 'P_PLAY', index: 0, queue: x.eps.map((ep, k) => ({ url: ep.url, kind: 'lesson', title: ep.title, sub: `${x.title} · ${k + 1}/${x.eps.length}` })) }); }
+    $('seriesMsg').textContent = '';
+  } catch { $('seriesMsg').textContent = T().loadErr; }
+}
 // ---- Lessons ----
 async function loadLessons(reset) {
   const lang = $('lessonLang').value; if (reset) { lessonPage = 1; $('lessonList').textContent = ''; }
@@ -83,8 +101,10 @@ export function bindListen(getLang) {
   $('plSeek').addEventListener('change', () => { seeking = false; cmd({ type: 'P_SEEK', to: Number($('plSeek').value) / 1000 }); });
   $('mushafFilter').addEventListener('input', fillAlbums);
   $('playSurahBtn').onclick = playSurah;
-  $('segQ').onclick = () => { $('segQ').classList.add('on'); $('segL').classList.remove('on'); $('tabQ').classList.remove('hidden'); $('tabL').classList.add('hidden'); };
-  $('segL').onclick = () => { $('segL').classList.add('on'); $('segQ').classList.remove('on'); $('tabL').classList.remove('hidden'); $('tabQ').classList.add('hidden'); if (!$('lessonList').children.length) loadLessons(true); };
+  const seg = (k) => { for (const [b, t] of [['segQ', 'tabQ'], ['segS', 'tabS'], ['segL', 'tabL']]) { $(b).classList.toggle('on', b === k); $(t).classList.toggle('hidden', b !== k); }
+    if (k === 'segL' && !$('lessonList').children.length) loadLessons(true); if (k === 'segS' && !series.length) loadSeries(); };
+  $('segQ').onclick = () => seg('segQ'); $('segS').onclick = () => seg('segS'); $('segL').onclick = () => seg('segL');
+  $('epsBack').onclick = () => { $('epsBox').hidden = true; $('seriesList').hidden = false; };
   $('lessonLang').onchange = () => { lessonCat = 0; loadLessons(true); };
   $('lessonMore').onclick = () => { lessonPage += 1; loadLessons(false); };
   $('miniPlayer').onclick = (e) => { if (e.target.id === 'miniIcon') { e.stopPropagation(); cmd({ type: 'P_TOGGLE' }); return; } document.dispatchEvent(new CustomEvent('noor:view', { detail: 'listen' })); };

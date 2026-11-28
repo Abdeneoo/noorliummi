@@ -11,6 +11,7 @@ import { PEOPLE, TV_ITEMS, TVC, ihItem, person } from '@/lib/people';
 import { albums, album, readers } from '@/lib/ih-quran';
 import { EA } from '@/lib/everyayah';
 import { FEATURED, audioLessons, item as ihGet } from '@/lib/islamhouse';
+import { SERIES, LECTURER, shortTitle } from '@/lib/series';
 /**
  * Public read-only API (no key): ayah of the day, hadith of the day (an-Nawawi's forty-two, in order), a Hisn al-Muslim
  * chapter, and prayer times for a listed city. Same data and sources as the site; see /developers.
@@ -54,7 +55,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ what: st
       if (items.every((x) => !x.files.length)) items = await Promise.all(items.map(async (x) => { const f = await ihGet(x.id); return { ...x, files: (f?.attachments ?? []).filter(mp3).map((a) => ({ url: a.url, size: a.size, desc: a.description ?? '' })) }; }));
       return json({ source: 'IslamHouse.com (streamed from IslamHouse; not re-hosted)', lang, page, pages: l.links.pages_number, items: items.filter((x) => x.files.length), cats: lang === 'ar' ? FEATURED : [] });
     }
+    case 'series': // Ahmed Amer's series that have audio (his public podcast feed), for the extension's player.
+      return json({ lecturer: LECTURER, items: SERIES.map((x) => ({ slug: x.slug, title: x.title, about: x.about, url: `${site()}/series/${x.slug}`, eps: x.eps.filter((e) => e.audio).map((e) => ({ title: shortTitle(e.t), url: e.audio!.u, s: e.audio!.s })) })).filter((x) => x.eps.length) });
     case 'tvquran': return json({ note: 'Official embed only: https://www.tvquran.com/ar/selection/{id}/embeddable — in a WebView after the user agrees; no background, no offline, no MP3 extraction.', categories: TVC.categories, items: TV_ITEMS });
-    default: return json({ error: 'unknown endpoint', endpoints: ['lessons?lang=ar&page=1&cat=', 'ayah-of-day', 'hadith-of-day', 'adhkar?chapter=27', 'times?city=makkah', 'adhans', 'playlists', 'reciters', 'reciter?slug=', 'albums', 'album?id=', 'tvquran'] }, 404);
+    default: return json({ error: 'unknown endpoint', endpoints: ['series', 'lessons?lang=ar&page=1&cat=', 'ayah-of-day', 'hadith-of-day', 'adhkar?chapter=27', 'times?city=makkah', 'adhans', 'playlists', 'reciters', 'reciter?slug=', 'albums', 'album?id=', 'tvquran'] }, 404);
   }
 }

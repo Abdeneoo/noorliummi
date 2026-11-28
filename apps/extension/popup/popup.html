@@ -127,12 +127,18 @@
         </div>
         <div class="pl-extra"><select id="plRate" aria-label="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button id="plStop" class="mini-btn" data-t="stopPlay">إيقاف</button></div>
       </section>
-      <div class="seg" role="tablist"><button id="segQ" class="on" data-t="lQuran">📖 القرآن</button><button id="segL" data-t="lLessons">🎓 الدروس الصوتية</button></div>
+      <div class="seg seg3" role="tablist"><button id="segQ" class="on" data-t="lQuran">📖 القرآن</button><button id="segS" data-t="lSeries">⭐ سلاسل</button><button id="segL" data-t="lLessons">🎓 الدروس الصوتية</button></div>
       <section id="tabQ" class="card">
         <label class="field"><span data-t="mushaf">المصحف المرتّل</span><input id="mushafFilter" type="search" data-t-ph="filterReciter" placeholder="ابحث باسم القارئ…" /><select id="mushafSelect" size="5" dir="rtl" lang="ar"></select></label>
         <label class="field"><span data-t="surah">السورة</span><select id="surahSelect"></select></label>
         <button id="playSurahBtn" class="primary-btn" data-t="playSurah">▶ استمع للسورة</button>
         <p class="muted small" data-t="contNote">تستمر التلاوة بعد إغلاق النافذة، وتنتقل إلى السورة التالية تلقائيًا.</p>
+      </section>
+      <section id="tabS" class="card hidden">
+        <p class="muted small" id="seriesBy"></p>
+        <ul id="seriesList" class="lesson-list"></ul>
+        <div id="epsBox" hidden><button id="epsBack" class="text-btn" data-t="back">رجوع</button><strong id="epsTitle"></strong><ul id="epsList" class="lesson-list"></ul></div>
+        <p id="seriesMsg" class="muted small"></p>
       </section>
       <section id="tabL" class="card hidden">
         <label class="field"><span data-t="lessonLang">لغة الدروس</span><select id="lessonLang"><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option><option value="fr">Français</option></select></label>
