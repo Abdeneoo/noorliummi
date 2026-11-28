@@ -10,6 +10,7 @@ import { readyPlaylists } from '@/lib/playlists-ready';
 import { PEOPLE, TV_ITEMS, TVC, ihItem, person } from '@/lib/people';
 import { albums, album, readers } from '@/lib/ih-quran';
 import { EA } from '@/lib/everyayah';
+import { FEATURED, audioLessons, item as ihGet } from '@/lib/islamhouse';
 /**
  * Public read-only API (no key): ayah of the day, hadith of the day (an-Nawawi's forty-two, in order), a Hisn al-Muslim
  * chapter, and prayer times for a listed city. Same data and sources as the site; see /developers.
@@ -43,7 +44,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ what: st
         islamhouse: p.ih.map(ihItem).filter((x) => !!x).map((it) => ({ id: it.id, title: it.title, url: it.url, files: it.attachments.filter((a) => a.type === 'MP3'), background: true, offline: true })) }); }
     case 'albums': return json({ source: 'IslamHouse-hosted Quran recitations: stream, background, and saving on the listener’s device (owner decision 26 Nov 2026; not re-hosted on our server).', items: albums().map((a) => ({ id: a.id, title: a.title, readers: readers(a), surahs: a.files.length, url: a.url })) });
     case 'album': { const a = album(Number(q.get('id'))); if (!a) return json({ error: 'unknown id' }, 404); return json({ ...a, background: true, offline: true }); }
+    case 'lessons': {
+      // Audio lessons for the extension's player: IslamHouse audios in the listener's language, MP3 links only (streamed from IslamHouse).
+      const lang = ['ar', 'en', 'tr', 'id', 'ur', 'fr'].includes(q.get('lang') ?? '') ? q.get('lang')! : 'ar';
+      const page = Math.min(500, Math.max(1, Number(q.get('page')) || 1)); const cat = Number(q.get('cat')) || undefined;
+      const l = await audioLessons(lang, page, 20, cat); if (!l) return json({ items: [], page, pages: 0, cats: lang === 'ar' ? FEATURED : [] });
+      const mp3 = (a: { url: string; extension_type?: string }) => /mp3/i.test(a.extension_type ?? '') || /\.mp3($|\?)/i.test(a.url);
+      let items = l.data.map((x) => ({ id: x.id, title: x.title, by: (x.prepared_by ?? []).slice(0, 2).map((p) => p.title).filter(Boolean), files: (x.attachments ?? []).filter(mp3).map((a) => ({ url: a.url, size: a.size, desc: a.description ?? '' })) }));
+      if (items.every((x) => !x.files.length)) items = await Promise.all(items.map(async (x) => { const f = await ihGet(x.id); return { ...x, files: (f?.attachments ?? []).filter(mp3).map((a) => ({ url: a.url, size: a.size, desc: a.description ?? '' })) }; }));
+      return json({ source: 'IslamHouse.com (streamed from IslamHouse; not re-hosted)', lang, page, pages: l.links.pages_number, items: items.filter((x) => x.files.length), cats: lang === 'ar' ? FEATURED : [] });
+    }
     case 'tvquran': return json({ note: 'Official embed only: https://www.tvquran.com/ar/selection/{id}/embeddable — in a WebView after the user agrees; no background, no offline, no MP3 extraction.', categories: TVC.categories, items: TV_ITEMS });
-    default: return json({ error: 'unknown endpoint', endpoints: ['ayah-of-day', 'hadith-of-day', 'adhkar?chapter=27', 'times?city=makkah', 'adhans', 'playlists', 'reciters', 'reciter?slug=', 'albums', 'album?id=', 'tvquran'] }, 404);
+    default: return json({ error: 'unknown endpoint', endpoints: ['lessons?lang=ar&page=1&cat=', 'ayah-of-day', 'hadith-of-day', 'adhkar?chapter=27', 'times?city=makkah', 'adhans', 'playlists', 'reciters', 'reciter?slug=', 'albums', 'album?id=', 'tvquran'] }, 404);
   }
 }

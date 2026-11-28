@@ -3,6 +3,7 @@ import { ADHKAR } from '../lib/adhkar.js';
 import { BASE, getSettings, saveSettings, getState, setState, safeAthar } from '../lib/config.js';
 import { XL, PN } from '../lib/xlang.js';
 import { t as dict, num, locale, applyDom, RTL } from '../lib/i18n.js';
+import { initListen, bindListen } from './listen.js';
 
 const $ = (id) => document.getElementById(id);
 const lg = () => (s.lang === 'en' || XL.includes(s.lang) ? s.lang : 'ar');
@@ -10,7 +11,7 @@ const T = () => dict(lg());
 const pname = (p, l) => (XL.includes(l) ? PN[l][p] : NAMES[p][l === 'ar' ? 'ar' : 'en']);
 const XLINK = { quran: '/quran', adhkar: '/adhkar', prayer: '/prayer', umrah: '/umrah', sections: '/sections', tafsir: '/tafsir', athar: '/athar' };
 const link = (k, l) => (l === 'ar' || k === 'tafsir' || k === 'athar' ? XLINK[k] : l === 'en' && k === 'sections' ? '/en/tools' : `/${l}${XLINK[k]}`);
-let s = {}; let st = {}; let showingSettings = false; let pool = []; let di = 0;
+let s = {}; let st = {}; let showingSettings = false; let view = 'home'; let pool = []; let di = 0;
 const today = () => new Date().toISOString().slice(0, 10);
 const city = () => placeOf(s);
 
@@ -48,6 +49,13 @@ function renderAthar() {
   const t = T(); const u = safeAthar(s.atharUrl);
   $('atharDesc').textContent = u ? (s.atharName ? `${t.atharFor} ${s.atharName}` : u) : t.atharEmpty;
   $('atharOpenLink').href = u || `${BASE}/athar`; $('atharOpenLink').textContent = u ? t.atharOpen : t.atharCreate;
+}
+function showView(v) {
+  view = v; showingSettings = v !== 'home';
+  for (const [id, k] of [['homeView', 'home'], ['listenView', 'listen'], ['settingsView', 'settings']]) $(id).classList.toggle('hidden', k !== v);
+  $('listenBtn').classList.toggle('active', v === 'listen'); applyLang();
+  if (v === 'settings') loadAdhans(); if (v === 'listen') initListen(lg());
+  try { localStorage.setItem('noor.view', v === 'listen' ? 'listen' : 'home'); } catch { /* ignore */ }
 }
 function applyLang() {
   const lang = lg(); const t = T(); applyDom(lang);
@@ -93,7 +101,10 @@ function fillSettings() {
   const box = $('prayersOn'); box.textContent = ''; for (const p of PRAYERS) { const l = document.createElement('label'); l.className = 'field row'; const sp = document.createElement('span'); sp.textContent = pname(p, lg()); const i = document.createElement('input'); i.type = 'checkbox'; i.checked = s.prayersOn[p]; i.addEventListener('change', async () => { s.prayersOn = { ...s.prayersOn, [p]: i.checked }; await saveSettings(s); }); l.append(sp, i); box.append(l); }
 }
 function bind() {
-  $('tabToggleBtn').addEventListener('click', () => { showingSettings = !showingSettings; $('homeView').classList.toggle('hidden', showingSettings); $('settingsView').classList.toggle('hidden', !showingSettings); applyLang(); if (showingSettings) loadAdhans(); });
+  $('tabToggleBtn').addEventListener('click', () => showView(showingSettings ? 'home' : 'settings'));
+  $('listenBtn').addEventListener('click', () => showView(view === 'listen' ? 'home' : 'listen'));
+  document.addEventListener('noor:view', (e) => showView(e.detail));
+  bindListen(lg);
   $('themeBtn').addEventListener('click', async () => { s.theme = s.theme === 'light' ? 'dark' : 'light'; applyLang(); await saveSettings(s); });
   $('muteBtn').addEventListener('click', async () => { const on = s.muteUntil && Date.now() < s.muteUntil; s.muteUntil = on ? 0 : Date.now() + 3600000; renderMute(); await saveSettings(s); });
   document.querySelectorAll('[data-mute]').forEach((b) => b.addEventListener('click', async () => { const m = Number(b.dataset.mute); s.muteUntil = m ? Date.now() + m * 60000 : 0; renderMute(); await saveSettings(s); }));
@@ -105,7 +116,7 @@ function bind() {
   $('wirdPlusBtn').addEventListener('click', async () => { const d = st.wirdDate === today() ? st.wirdDone ?? 0 : 0; st.wirdDate = today(); st.wirdDone = d + 1; renderCounters(); await setState({ wirdDate: st.wirdDate, wirdDone: st.wirdDone }); });
   $('editAtharBtn').addEventListener('click', () => { $('atharNameInput').value = s.atharName; $('atharUrlInput').value = s.atharUrl; $('atharForm').classList.toggle('hidden'); });
   $('atharForm').addEventListener('submit', async (e) => { e.preventDefault(); const u = safeAthar($('atharUrlInput').value.trim()); s.atharName = $('atharNameInput').value.trim().slice(0, 60); s.atharUrl = u; $('atharForm').classList.add('hidden'); renderAthar(); await saveSettings(s); });
-  const bindS = (id, key, prop = 'value', tf = (v) => v) => $(id).addEventListener('change', async (e) => { s[key] = tf(e.target[prop]); await saveSettings(s); applyLang(); renderPrayer(); renderCounters(); renderQibla(); renderMute(); if (key === 'lang') { fillSettings(); loadAdhans(); } });
+  const bindS = (id, key, prop = 'value', tf = (v) => v) => $(id).addEventListener('change', async (e) => { s[key] = tf(e.target[prop]); await saveSettings(s); applyLang(); renderPrayer(); renderCounters(); renderQibla(); renderMute(); if (key === 'lang') { fillSettings(); loadAdhans(); initListen(lg()); } });
   $('citySelect').addEventListener('change', async (e) => { s.cityId = e.target.value; await saveSettings(s); applyLang(); renderPrayer(); renderQibla(); }); bindS('adhanToggle', 'adhanEnabled', 'checked'); bindS('prePrayerToggle', 'prePrayerEnabled', 'checked');
   bindS('preMinutesInput', 'prePrayerMinutes', 'value', (v) => Math.min(60, Math.max(1, Number(v) || 10))); bindS('dhikrIntervalSelect', 'dhikrIntervalMinutes', 'value', Number);
   bindS('fastingToggle', 'fastingReminderEnabled', 'checked'); bindS('fastAtInput', 'fastReminderAt'); bindS('kahfToggle', 'kahfReminderEnabled', 'checked');
@@ -130,4 +141,6 @@ function bind() {
   pool = ADHKAR.filter((x) => s.dhikrChapters.includes(x.ch)); di = Math.floor(Math.random() * Math.max(1, pool.length));
   fillSettings(); applyLang(); renderPrayer(); renderQibla(); renderDhikr(); renderCounters(); bind(); loadAyah();
   setInterval(renderPrayer, 1000);
+  initListen(lg()); // shows the mini player on the home screen when something is playing
+  try { if (localStorage.getItem('noor.view') === 'listen') showView('listen'); } catch { /* ignore */ }
 })();

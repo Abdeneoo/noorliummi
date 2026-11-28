@@ -5,6 +5,7 @@ import { NAMES, PRAYERS, placeOf, timesFor, fastReason } from '../lib/engine.js'
 import { ADHKAR } from '../lib/adhkar.js';
 import { BASE, DEFAULTS, getSettings, getState, setState } from '../lib/config.js';
 import { XL, xt, browserLang } from '../lib/xlang.js';
+import { createPlayer } from '../lib/player-core.js';
 let NL = 'ar'; // language of the notification being shown
 const XPATHS = ['/quran', '/adhkar', '/prayer', '/times', '/umrah', '/sections', '/search'];
 const xurl = (u) => { if (!u || !XL.includes(NL) || !u.startsWith(BASE)) return u; const path = u.slice(BASE.length); return XPATHS.some((p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`)) ? `${BASE}/${NL}${path}` : u; };
@@ -21,14 +22,19 @@ const notify = (id, title0, message0, url0, silent = false) => { const title = x
 chrome.notifications.onClicked.addListener(async (id) => { const st = await getState(); const url = st[`url:${id}`]; if (url) chrome.tabs.create({ url }); chrome.notifications.clear(id); });
 
 let fxAudio = null; // Firefox: no offscreen documents, but its background page can play audio directly.
+let fxPlayer = null; // Firefox: the Quran/lessons player lives in the background page too.
+async function ensurePlayer() {
+  if (!chrome.offscreen) { if (!fxPlayer) { fxPlayer = createPlayer(new Audio(), (v) => chrome.storage.local.set({ player: v })); } return; }
+  if (!(await chrome.offscreen.hasDocument())) await chrome.offscreen.createDocument({ url: 'offscreen/offscreen.html', reasons: ['AUDIO_PLAYBACK'], justification: 'Play the adhan, Quran recitations and audio lessons the user starts.' });
+}
 async function playAdhan(prayer) {
   const s = await getSettings();
   if (!chrome.offscreen) {
-    try { const src = prayer === 'fajr' && s.adhanFajrUrl ? s.adhanFajrUrl : s.adhanUrl; fxAudio ??= new Audio(); fxAudio.volume = Math.min(1, Math.max(0, Number(s.adhanVolume ?? 0.8))); fxAudio.src = src; await fxAudio.play(); } catch { /* blocked */ }
+    try { const src = prayer === 'fajr' && s.adhanFajrUrl ? s.adhanFajrUrl : s.adhanUrl; fxPlayer?.pauseForAdhan(); if (!fxAudio) { fxAudio = new Audio(); fxAudio.addEventListener('ended', () => fxPlayer?.resumeAfterAdhan()); } fxAudio.volume = Math.min(1, Math.max(0, Number(s.adhanVolume ?? 0.8))); fxAudio.src = src; await fxAudio.play(); } catch { /* blocked */ }
     return;
   }
   try {
-    if (!(await chrome.offscreen.hasDocument())) await chrome.offscreen.createDocument({ url: 'offscreen/offscreen.html', reasons: ['AUDIO_PLAYBACK'], justification: 'Play the adhan at prayer time.' });
+    await ensurePlayer();
     const src = prayer === 'fajr' && s.adhanFajrUrl ? s.adhanFajrUrl : s.adhanUrl;
     chrome.runtime.sendMessage({ type: 'PLAY_ADHAN', src, volume: s.adhanVolume });
   } catch { /* offscreen unavailable */ }
@@ -81,6 +87,9 @@ chrome.runtime.onInstalled.addListener(async () => { const cur = await chrome.st
 chrome.runtime.onStartup.addListener(() => { menus(); schedule(); badge(); });
 chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.settings) { schedule(); badge(); } });
 chrome.runtime.onMessage.addListener((msg, _s, reply) => {
+  if (msg?.type === 'P_ENSURE') { ensurePlayer().then(() => reply({ ok: true, fx: !chrome.offscreen })).catch(() => reply({ ok: false })); return true; }
+  if (msg?.type === 'P_SAVE') { chrome.storage.local.set({ player: msg.v }); return; }
+  if (fxPlayer && typeof msg?.type === 'string' && msg.type.startsWith('P_') && msg.type !== 'P_UPDATE') { reply(fxPlayer.handle(msg)); return; }
   if (msg?.type === 'TEST_ADHAN') { playAdhan(msg.prayer || 'dhuhr').then(() => reply({ ok: true })); return true; }
   if (msg?.type === 'FOCUS') { chrome.alarms.clear('focus', () => { if (msg.minutes > 0) chrome.alarms.create('focus', { delayInMinutes: msg.minutes }); reply({ ok: true }); }); return true; }
   if (msg?.type === 'STOP_ADHAN') { if (fxAudio) { fxAudio.pause(); fxAudio.currentTime = 0; } else chrome.runtime.sendMessage({ type: 'STOP_ADHAN_NOW' }); reply({ ok: true }); }

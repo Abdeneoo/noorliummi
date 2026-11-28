@@ -39,6 +39,11 @@ export async function author(id: number) { const c = await lessonControl(); retu
 export async function authorItems(id: number, page: number, per = 20) { if ((await lessonControl()).hidden.has(id)) return null; return vis(await get<IhList>(`get-author-items/${id}/showall/ar/ar/${page}/${per}/json`)); }
 export function findCat(tree: IhCat | null, id: number): IhCat | null { if (!tree) return null; if (tree.id === id) return tree; for (const c of tree.sub_categories ?? []) { const f = findCat(c, id); if (f) return f; } return null; }
 /** English audio lessons (IslamHouse, written approval 26 Nov 2026), latest first, with their files. */
+/** Audio lessons in any IslamHouse language, newest first, optionally within a category (for the browser extension's player). */
+export async function audioLessons(lang: string, page = 1, per = 20, cat?: number) {
+  if (cat && (await lessonControl()).hidden.has(cat)) return null;
+  return vis(await get<IhList>(cat ? `get-category-items/${cat}/audios/${lang}/${lang}/${page}/${per}/json` : `audios/${lang}/${lang}/${page}/${per}/json`));
+}
 export async function latestEnAudios(per = 12) {
   if ((await lessonControl()).off) return null;
   const l = await get<IhList>(`audios/en/en/1/${per}/json`); if (!l) return null;

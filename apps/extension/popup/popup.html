@@ -17,6 +17,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button id="listenBtn" class="icon-btn listen-btn" data-t-title="listen" title="استمع">🎧</button>
         <button id="muteBtn" class="icon-btn" data-t-title="muteHour" title="كتم الإشعارات ساعة">🔔</button>
         <button id="themeBtn" class="icon-btn" data-t-title="theme" title="تبديل المظهر">🌙</button>
         <button id="tabToggleBtn" class="pill-btn">الإعدادات</button>
@@ -24,6 +25,7 @@
     </header>
 
     <main id="homeView" class="view">
+      <button id="miniPlayer" class="mini-player" hidden><span id="miniIcon">⏸</span><span id="miniTitle" class="mini-title"></span><span class="mini-go" data-t="listenShort">استمع</span></button>
       <div class="mute-row" role="group" aria-label="كتم مؤقت"><span id="muteLabel" class="muted small" data-t="muteLabel">كتم مؤقت (اجتماع):</span><button class="mini-btn" data-mute="30" data-t-min="30">٣٠ د</button><button class="mini-btn" data-mute="60" data-t-min="60">٦٠ د</button><button class="mini-btn" data-mute="90" data-t-min="90">٩٠ د</button><button class="mini-btn" data-mute="0" id="unmuteBtn" data-t="cancel">إلغاء</button><span id="muteState" class="muted small"></span></div>
       <!-- Next Prayer Card -->
       <section class="card hero-card">
@@ -107,6 +109,39 @@
           <button type="submit" class="primary-btn" data-t="save">حفظ</button>
         </form>
       </section>
+    </main>
+
+
+    <!-- Listen View: Quran recitations and audio lessons -->
+    <main id="listenView" class="view hidden">
+      <section class="card player-card" id="playerCard">
+        <div class="pl-head"><span class="pl-badge" id="plKind">🎧</span><div class="pl-meta"><strong id="plTitle" data-t="nothing">اختر تلاوة أو درسًا</strong><small id="plSub" class="muted small"></small></div></div>
+        <input type="range" id="plSeek" min="0" max="1000" value="0" aria-label="seek" />
+        <div class="pl-time"><span id="plCur">0:00</span><span id="plLoading" class="muted small" hidden>…</span><span id="plDur">0:00</span></div>
+        <div class="pl-ctrls">
+          <button id="plPrev" class="pl-btn" data-t-title="prev" title="السابق">⏮</button>
+          <button id="plBack" class="pl-btn" data-t-title="back15" title="رجوع ١٥ ثانية">↺15</button>
+          <button id="plToggle" class="pl-btn pl-main" data-t-title="playPause" title="تشغيل / إيقاف">▶</button>
+          <button id="plFwd" class="pl-btn" data-t-title="fwd15" title="تقديم ١٥ ثانية">15↻</button>
+          <button id="plNext" class="pl-btn" data-t-title="nextTrack" title="التالي">⏭</button>
+        </div>
+        <div class="pl-extra"><select id="plRate" aria-label="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button id="plStop" class="mini-btn" data-t="stopPlay">إيقاف</button></div>
+      </section>
+      <div class="seg" role="tablist"><button id="segQ" class="on" data-t="lQuran">📖 القرآن</button><button id="segL" data-t="lLessons">🎓 الدروس الصوتية</button></div>
+      <section id="tabQ" class="card">
+        <label class="field"><span data-t="mushaf">المصحف المرتّل</span><input id="mushafFilter" type="search" data-t-ph="filterReciter" placeholder="ابحث باسم القارئ…" /><select id="mushafSelect" size="5"></select></label>
+        <label class="field"><span data-t="surah">السورة</span><select id="surahSelect"></select></label>
+        <button id="playSurahBtn" class="primary-btn" data-t="playSurah">▶ استمع للسورة</button>
+        <p class="muted small" data-t="contNote">تستمر التلاوة بعد إغلاق النافذة، وتنتقل إلى السورة التالية تلقائيًا.</p>
+      </section>
+      <section id="tabL" class="card hidden">
+        <label class="field"><span data-t="lessonLang">لغة الدروس</span><select id="lessonLang"><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option><option value="fr">Français</option></select></label>
+        <div id="lessonCats" class="lesson-cats"></div>
+        <ul id="lessonList" class="lesson-list"></ul>
+        <p id="lessonMsg" class="muted small"></p>
+        <button id="lessonMore" class="mini-btn" data-t="more" hidden>المزيد</button>
+      </section>
+      <p class="muted small" data-t="ihSource">الصوتيات من موقع دار الإسلام (IslamHouse) وتُبث من خوادمه.</p>
     </main>
 
     <!-- Settings View -->
