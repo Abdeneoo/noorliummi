@@ -941,3 +941,5 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -24px rgba(1
 @media print { .wd .row, .wd-dots { display: none; } }
 
 .um-read-body .en-bfn { font-size: .82rem; color: var(--muted); line-height: 1.6; margin: 4px 0; border-inline-start: 2px solid var(--line); padding-inline-start: 8px; }
+
+.foot-credit a { color: var(--gold-text); font-weight: 600; text-decoration: none; } .foot-credit a:hover { text-decoration: underline; }

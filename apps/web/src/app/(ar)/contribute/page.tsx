@@ -13,6 +13,7 @@ export default function Contribute() {
     <article style={{ maxWidth: 820, margin: '0 auto' }}>
       <header className="page-head"><p className="eyebrow"><Link href="/sadaqah">الصدقة الجارية</Link></p><h1>ساهم في الصدقة الجارية</h1><p>«نور لأمي» مشروع مفتوح، وكل مساهمة فيه عمل صالح نرجو أجره لك وللمرحومة أمل مجدي منير.</p></header>
       <ul className="athar-dir">{ROLES.map(([t, d]) => <li key={t}><div className="card"><strong>{t}</strong><p className="note" style={{ margin: '6px 0 0' }}>{d}</p></div></li>)}</ul>
+      <p className="card"><strong>تجيد لغة أخرى؟</strong> ساعدنا في ترجمة الموقع. <Link className="btn small" href="/contribute/translate">ساهم في الترجمة</Link></p>
       <div className="row section">
         <a className="btn" href="https://github.com/Abdeneoo/noorliummi" target="_blank" rel="noopener">المستودع على GitHub</a>
         <Link className="btn ghost" href="/report">الإبلاغ عن خطأ</Link>

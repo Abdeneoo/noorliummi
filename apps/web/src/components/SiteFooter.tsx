@@ -29,7 +29,7 @@ export default function SiteFooter({ lang = 'ar' }: { lang?: Lang }) {
           ))}
         </nav>
       </div>
-      <div className="wrap foot-bottom"><span>{c.bottom}</span><span><ReportLink label={lang === 'ar' ? 'بلّغ عن خطأ في هذه الصفحة' : 'Report a mistake on this page'} /></span><span>{`© ${new Date().getFullYear()} ${lang === 'ar' ? 'نور لأمي' : 'Noor Li Ummi'}`}</span></div>
+      <div className="wrap foot-bottom"><span>{c.bottom}</span><span><ReportLink label={lang === 'ar' ? 'بلّغ عن خطأ في هذه الصفحة' : 'Report a mistake on this page'} /></span><span className="foot-credit">{lang === 'ar' ? 'تم إنشاؤه بواسطة' : 'Built by'} <a href="https://adpilots.agency/" target="_blank" rel="noopener">AdPilots</a></span><span>{`© ${new Date().getFullYear()} ${lang === 'ar' ? 'نور لأمي' : 'Noor Li Ummi'}`}</span></div>
     </footer>
   );
 }

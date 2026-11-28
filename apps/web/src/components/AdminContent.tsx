@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import AdminRights from './AdminRights';
 import AdminReviews from './AdminReviews';
+import AdminVolunteers from './AdminVolunteers';
 import { REVIEW } from '@/lib/review-items';
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
 type Src = { id: string; name: string; items: number; detail: string; license: string };
@@ -27,6 +28,7 @@ export default function AdminContent() {
       {out && <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 300, overflow: 'auto', direction: 'ltr' }}>{out}</pre>}
       {d.lastUpdates && <p className="note">آخر فحص تلقائي للتحديثات: {new Date(d.lastUpdates.at).toLocaleString('ar-EG')} — {d.lastUpdates.changes.length ? d.lastUpdates.changes.join('، ') : 'لا تغييرات'}</p>}
       <AdminRights />
+      <AdminVolunteers />
       <AdminReviews titles={Object.fromEntries(REVIEW.flatMap((g) => g.items.map((i) => [i.key, i.title])))} />
     </section>
   );
