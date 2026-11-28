@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 type Tr = { book: number; title: string; items: { ar: string; t: string }[] };
-const LANGS = { ur: { name: 'اردو', dir: 'rtl' }, tr: { name: 'Türkçe', dir: 'ltr' }, id: { name: 'Indonesia', dir: 'ltr' } } as const;
+const LANGS = { en: { name: 'English', dir: 'ltr' }, fr: { name: 'Français', dir: 'ltr' }, ur: { name: 'اردو', dir: 'rtl' }, tr: { name: 'Türkçe', dir: 'ltr' }, id: { name: 'Indonesia', dir: 'ltr' } } as const;
 type L = keyof typeof LANGS;
 const KEY = 'noor.adhkar.tr';
-const BOOK: Record<number, string> = { 12290: 'الأذكار التي تقال صباحًا ومساءً', 12306: 'حصن المسلم (الإصدار 4.0)' };
+const BOOK: Record<number, string> = { 12290: 'الأذكار التي تقال صباحًا ومساءً', 12306: 'حصن المسلم (الإصدار 4.0)', 819: 'حصن المسلم — الطبعة الإنجليزية' };
 /** The publisher's own translation of this chapter, phrase by phrase with its Arabic, exactly as published by IslamHouse. */
 export default function AdhkarTranslation({ data }: { data: Partial<Record<L, Tr>> }) {
   const langs = (Object.keys(LANGS) as L[]).filter((l) => data[l]); const [lang, setLang] = useState<L | ''>('');

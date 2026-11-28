@@ -29,7 +29,7 @@ export default async function SurahPage({ params }: { params: Promise<{ n: strin
       </header>
       <div className="row" style={{ justifyContent: 'center', margin: '8px 0 4px' }}>
         <Link className="btn ghost" href={`/tafsir/${n}`}>تفسير السورة</Link>
-        {asbabFor(n)[0] && <Link className="btn ghost" href={`/library/${asbabFor(n)[0].book}/${asbabFor(n)[0].i}`}>أسباب النزول</Link>}
+        {asbabFor(n)[0] && <Link className="btn ghost" href={`/asbab/${n}`}>أسباب النزول</Link>}
         <Link className="btn ghost" href={`/mutashabihat/${n}`}>المتشابهات</Link>
         <Link className="btn ghost" href={`/quran/${n}/words`}>الكلمات وجذورها</Link>
         <Link className="btn ghost" href={`/sakina?s=${n}`}>وضع السكينة</Link>

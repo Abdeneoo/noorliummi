@@ -95,11 +95,17 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
         if (r.type === 'title') { const k = r.original_text.match(/^\s*(\d+)\s*[.\-ـ]/); cur = k ? { ar: r.original_text.replace(/^\s*\d+\s*[.\-ـ]\s*/, ''), title: tr, items: [] } : null; if (k && cur) m.set(Number(k[1]), cur); continue; }
         if (cur && Object.keys(tr).length) cur.items.push({ ar: r.original_text.trim(), tr: Object.fromEntries(Object.entries(tr).map(([l, v]) => [l, String(v).trim()])) }); }
       return m; };
-    const res: Record<string, Record<number, { book: number; title: string; items: { ar: string; t: string }[] }>> = { ur: {}, tr: {}, id: {} };
+    const res: Record<string, Record<number, { book: number; title: string; items: { ar: string; t: string }[] }>> = { ur: {}, tr: {}, id: {}, fr: {}, en: {} };
     const agree = (ours: number, ch: { ar: string }) => { const a = ourTitle.get(ours) ?? ''; const b = norm(ch.ar); return !!a && !!b && (a === b || a.includes(b) || b.includes(a)); };
     // Hisn al-Muslim 4.0 (Urdu): its chapter 27 is morning AND evening (our 27 and 28); from its 28 on, ours is one higher.
     const hisn = chapters(Array.from({ length: 14 }, (_, i) => load(`12306-${i + 1}.json`)).flat());
-    for (const [n, ch] of hisn) { const ours = n < 27 ? [n] : n === 27 ? [27, 28] : [n + 1]; for (const o of ours) { if (n !== 27 && !agree(o, ch)) continue; if (ch.title.ur && ch.items.length) res.ur[o] = { book: 12306, title: ch.title.ur, items: ch.items.filter((x) => x.tr.ur).map((x) => ({ ar: x.ar, t: x.tr.ur })) }; } }
+    for (const [n, ch] of hisn) { const ours = n < 27 ? [n] : n === 27 ? [27, 28] : [n + 1]; for (const o of ours) { if (n !== 27 && !agree(o, ch)) continue; for (const l of ['ur', 'fr'] as const) if (ch.title[l] && ch.items.some((x) => x.tr[l])) res[l][o] = { book: 12306, title: ch.title[l], items: ch.items.filter((x) => x.tr[l]).map((x) => ({ ar: x.ar, t: x.tr[l] })) }; } }
+    // Hisn al-Muslim, IslamHouse English edition (cnt 819): chapters are not numbered, so each is attached only to the one chapter of ours whose title agrees.
+    { type EnCh = { ar: string; en: string; items: { ar: string; t: string }[] }; let cur: EnCh | null = null; const all: EnCh[] = [];
+      for (const r of Array.from({ length: 12 }, (_, i) => load(`819-${i + 1}.json`)).flat()) { const en = Array.isArray(r.transes) ? '' : String(r.transes.en ?? '').trim();
+        if (r.type === 'title') { cur = { ar: r.original_text, en, items: [] }; all.push(cur); continue; }
+        if (cur && en && !/^\[\d+\]/.test(r.original_text)) cur.items.push({ ar: r.original_text.trim(), t: en }); }
+      for (const ch of all) { const hits = cats.filter((c) => agree(c.id, ch)); if (hits.length === 1 && ch.en && ch.items.length) res.en[hits[0].id] = { book: 819, title: ch.en, items: ch.items }; } }
     // Morning and evening adhkar (ur/tr/id): one booklet, shown under our 27 (morning) and 28 (evening).
     const me = load('12290-1.json'); const head = me.find((r) => r.type === 'title' || /الأذكار التي تقال/.test(r.original_text));
     for (const l of ['tr', 'id', 'ur'] as const) { const items = me.filter((r) => r !== head && !Array.isArray(r.transes) && r.transes[l]).map((r) => ({ ar: r.original_text.trim(), t: String((r.transes as Record<string, string>)[l]).trim() }));

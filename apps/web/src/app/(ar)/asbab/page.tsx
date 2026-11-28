@@ -13,7 +13,7 @@ export default function Asbab() {
         <p>من كتابين: «لباب النقول في أسباب النزول» للسيوطي، و«أسباب نزول القرآن» للواحدي. يورد المؤلفان الروايات بأسانيدها أو بعزوها، وفيها الصحيح والضعيف.</p></header>
       <div className="row">{l && <Link className="btn ghost small" href="/library/lubab">مقدمة السيوطي وتنبيهاته</Link>}{w && <Link className="btn ghost small" href="/library/wahidi">مقدمة الواحدي، وأول ما نزل وآخره</Link>}</div>
       <ul className="athar-dir" style={{ marginTop: 16 }}>{SURAHS.map((s) => { const r = asbabFor(s.index); return r.length ? (
-        <li key={s.index}><div className="card" style={{ padding: 14 }}><strong>{s.index.toLocaleString('ar-EG')}. سورة {s.name}</strong>
+        <li key={s.index}><div className="card" style={{ padding: 14 }}><Link href={`/asbab/${s.index}`}><strong>{s.index.toLocaleString('ar-EG')}. سورة {s.name}</strong></Link>
           <div className="row" style={{ marginTop: 6 }}>{r.map((x) => <Link key={x.book} className="btn ghost small" href={`/library/${x.book}/${x.i}`}>{x.book === 'lubab' ? 'السيوطي' : 'الواحدي'}</Link>)}</div></div></li>) : null; })}</ul>
     </article>
   );
