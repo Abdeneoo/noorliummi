@@ -4,7 +4,7 @@ type Tr = { book: number; title: string; items: { ar: string; t: string }[] };
 const LANGS = { en: { name: 'English', dir: 'ltr' }, fr: { name: 'Français', dir: 'ltr' }, ur: { name: 'اردو', dir: 'rtl' }, tr: { name: 'Türkçe', dir: 'ltr' }, id: { name: 'Indonesia', dir: 'ltr' } } as const;
 type L = keyof typeof LANGS;
 const KEY = 'noor.adhkar.tr';
-const BOOK: Record<number, string> = { 12290: 'الأذكار التي تقال صباحًا ومساءً', 12306: 'حصن المسلم (الإصدار 4.0)', 819: 'حصن المسلم — الطبعة الإنجليزية' };
+const BOOK: Record<number, string> = { 12290: 'الأذكار التي تقال صباحًا ومساءً', 12306: 'حصن المسلم (الإصدار 4.0)', 819: 'حصن المسلم — الطبعة الإنجليزية', 861: 'Hısnul-Müslim — ترجمة إسماعيل ياشا، مراجعة محمد مسلم شاهين', 1089: 'Kumpulan Doa Dalam Alquran & Hadits — ترجمة محروس علي' };
 /** The publisher's own translation of this chapter, phrase by phrase with its Arabic, exactly as published by IslamHouse. */
 export default function AdhkarTranslation({ data }: { data: Partial<Record<L, Tr>> }) {
   const langs = (Object.keys(LANGS) as L[]).filter((l) => data[l]); const [lang, setLang] = useState<L | ''>('');
@@ -18,8 +18,8 @@ export default function AdhkarTranslation({ data }: { data: Partial<Record<L, Tr
         {langs.map((l) => <button key={l} type="button" lang={l} className={lang === l ? 'btn small' : 'btn ghost small'} aria-pressed={lang === l ? 'true' : 'false'} onClick={() => pick(l)}>{LANGS[l].name}</button>)}</div>
       {d && lang && <div className="card">
         <h2 lang={lang} dir={LANGS[lang].dir} style={{ fontSize: '1.1rem' }}>{d.title}</h2>
-        <ol className="adhkar-tr">{d.items.map((x, i) => <li key={i}><p className="ar" lang="ar" dir="rtl">{x.ar}</p><p className="he-tr" lang={lang} dir={LANGS[lang].dir} style={{ whiteSpace: 'pre-line' }}>{x.t}</p></li>)}</ol>
-        <p className="note">قد يختلف لفظ النص العربي يسيرًا عن نسختنا بحسب الطبعة.</p>
+        <ol className="adhkar-tr">{d.items.map((x, i) => <li key={i}>{x.ar && <p className="ar" lang="ar" dir="rtl" style={{ whiteSpace: 'pre-line' }}>{x.ar}</p>}<p className="he-tr" lang={lang} dir={LANGS[lang].dir} style={{ whiteSpace: 'pre-line' }}>{x.t}</p></li>)}</ol>
+        <p className="note">{BOOK[d.book] ? `${BOOK[d.book]} — دار الإسلام. ` : ''}قد يختلف لفظ النص العربي يسيرًا عن نسختنا بحسب الطبعة.</p>
       </div>}
     </section>
   );

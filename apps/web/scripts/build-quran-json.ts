@@ -106,6 +106,14 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
         if (r.type === 'title') { cur = { ar: r.original_text, en, items: [] }; all.push(cur); continue; }
         if (cur && en && !/^\[\d+\]/.test(r.original_text)) cur.items.push({ ar: r.original_text.trim(), t: en }); }
       for (const ch of all) { const hits = cats.filter((c) => agree(c.id, ch)); if (hits.length === 1 && ch.en && ch.items.length) res.en[hits[0].id] = { book: 819, title: ch.en, items: ch.items }; } }
+    // Hisn al-Muslim, IslamHouse Word editions: Turkish (item 861, tr. İsmail Yaşa, rev. Muhammed Müslim Şahin) and Indonesian
+    // (item 1089, tr. Mahrus Ali). Extracted verbatim by scripts/extract-hisn-doc.py; ch is the book's standard chapter number.
+    for (const [l, book] of [['tr', 861], ['id', 1089]] as const) {
+      const f = resolve(here, '../../../database/sources/islamhouse-hisn', `${l}.json`); if (!existsSync(f)) continue;
+      for (const ch of JSON.parse(readFileSync(f, 'utf8')) as { ch: number; title: string; items: { n: number | null; ar: string; t: string }[] }[]) {
+        const ours = ch.ch < 27 ? [ch.ch] : ch.ch === 27 ? [27, 28] : [ch.ch + 1];
+        for (const o of ours) if (cats.some((c) => c.id === o)) res[l][o] = { book, title: ch.title, items: ch.items.filter((x) => x.t || x.ar).map((x) => ({ ar: x.ar, t: x.t })) };
+      } }
     // Morning and evening adhkar (ur/tr/id): one booklet, shown under our 27 (morning) and 28 (evening).
     const me = load('12290-1.json'); const head = me.find((r) => r.type === 'title' || /الأذكار التي تقال/.test(r.original_text));
     for (const l of ['tr', 'id', 'ur'] as const) { const items = me.filter((r) => r !== head && !Array.isArray(r.transes) && r.transes[l]).map((r) => ({ ar: r.original_text.trim(), t: String((r.transes as Record<string, string>)[l]).trim() }));
