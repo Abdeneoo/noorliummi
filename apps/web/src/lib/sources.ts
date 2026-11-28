@@ -52,7 +52,7 @@ export const GROUPS: Group[] = [
       { what: { ar: 'تلاوات القرّاء والختمة الكاملة', en: 'Recitations and full khatma' }, source: 'Islamic Network (alquran.cloud)', url: 'https://alquran.cloud', license: 'حقوق التلاوات لأصحابها',
         how: { ar: 'تُبث مباشرة من مصدرها ولا تُنسخ إلى خادمنا.', en: 'Streamed from the source; never copied to our server.' } },
       { what: { ar: 'تسجيلات الأذكار والدعاء في الرئيسية', en: 'Adhkar recordings' }, source: 'OpenDua (Ihsan Labs, Human Development Fund) — Recitation by Muhammad Jumah for OpenDua', url: 'https://opendua.hdfund.org', license: 'CC BY 4.0',
-        how: { ar: 'تُربط بالذكر فقط إذا تطابق نصه حرفيًا. لا يعني ذلك تأييد OpenDua للموقع.', en: 'Attached only where the Arabic text matches exactly. No endorsement is implied.' } },
+        how: { ar: 'تُربط بالذكر فقط إذا تطابق نصه حرفيًا. التكبير عند الحجر الأسود: التسجيل من مدخل حصن المسلم رقم 241، ويُعاد استخدامه هنا لأن النص مطابق حرفيًا. لا يعني ذلك تأييد OpenDua للموقع.', en: 'Attached only where the Arabic text matches exactly. No endorsement is implied.' } },
     ],
   },
   {
@@ -85,6 +85,8 @@ export const GROUPS: Group[] = [
         how: { ar: 'يُعرض الحديث وشرحه وفوائده وترجمتها كما هي من المصدر مع رابط الحديث فيه. لم يراجعها مراجع المنصة.', en: 'Hadith, explanation and benefits with their translations shown verbatim with a link to the source.' } },
       { what: { ar: 'ترجمات الأذكار (أردي، تركي، إندونيسي)', en: 'Adhkar translations (Urdu, Turkish, Indonesian)' }, source: 'IslamHouse — موسوعة المحتوى الإسلامي المترجم', url: 'https://cnt.islamhouse.com/', license: 'سياسة إعادة النشر المعلنة: دون تعديل، مع ذكر المصدر',
         how: { ar: 'نسخة محفوظة بتاريخ 26-11-2026 ومتحقق منها بـ SHA-256؛ كل جملة عربية مع ترجمتها كما نشرتها IslamHouse، والباب يُربط برقمه وعنوانه.', en: 'Snapshot of 2026-11-26 verified by SHA-256; each Arabic phrase with its published translation.' } },
+      { what: { ar: 'حصن المسلم كاملًا بالتركية والإندونيسية', en: 'Hisn al-Muslim in full: Turkish and Indonesian' }, source: 'IslamHouse — Hısnul-Müslim (ترجمة إسماعيل ياشا، مراجعة محمد مسلم شاهين، جمعية الربوة، 1436) · Kumpulan Doa Dalam Alquran & Hadits (ترجمة محروس علي، المكتب التعاوني بالربوة، 2010)', url: 'https://islamhouse.com/ar/books/861/', license: 'إذن مكتوب من IslamHouse بتاريخ 26-11-2026',
+        how: { ar: 'استُخرج النص حرفيًا من ملفي Word المنشورين (متحقق منهما بـ SHA-256)؛ حُذفت أرقام الترقيم والحواشي فقط. الطبعة التركية تدمج بابين في غيرهما.', en: 'Extracted verbatim from the published Word files (SHA-256 verified); only numbering and footnote markers removed.' } },
       { what: { ar: 'كتب مختارة: التحقيق والإيضاح (ابن باز)، فضل عشر ذي الحجة، ما لا يسع أطفال المسلمين جهله', en: 'Selected books (Ibn Baz on Hajj; Dhul-Hijjah; what Muslim children must know)' }, source: 'IslamHouse — موسوعة المحتوى الإسلامي المترجم', url: 'https://enc.islamhouse.com/', license: 'سياسة إعادة النشر المعلنة: دون تعديل، مع ذكر المصدر والمؤلف',
         how: { ar: 'اختارها صاحب المنصة. النص كاملًا كما هو بفصوله وترتيبه، ومعه ترجمات الناشر؛ نسخة 26-11-2026 متحقق منها بـ SHA-256.', en: 'Chosen by the owner; full text verbatim with the publisher’s translations; snapshot verified by SHA-256.' } },
       { what: { ar: 'سلاسل مرئية (الأستاذ أحمد عامر)', en: 'Video series (Ahmed Amer)' }, source: 'قناة الأستاذ أحمد عامر على يوتيوب', url: 'https://www.youtube.com/@ahmedamercaller', license: 'تضمين يوتيوب الرسمي بإذن صاحب القناة (السماح بالتضمين) — شروط يوتيوب',

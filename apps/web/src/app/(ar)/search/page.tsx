@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import HadithSearch from '@/components/HadithSearch';
+import { IntlResults, SEARCH_UI } from '@/components/IntlSearch';
 import { searchAll } from '@/lib/search';
 import { SURAHS, arDigits } from '@/lib/quran';
 import { ayat as count } from '@/lib/arnum';
@@ -12,7 +13,8 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
     <article style={{ maxWidth: 860, margin: '0 auto' }}>
       <header className="page-head"><p className="eyebrow">بحث</p><h1>البحث في المصادر</h1><p>بحث لفظي في نص المصحف والأذكار والأحاديث الموجودة في الموقع. أداة للبحث في المصادر، وليست بديلًا عن سؤال أهل العلم.</p></header>
       <form className="row" role="search" action="/search" style={{ marginTop: 0 }}><input type="search" name="q" defaultValue={q} placeholder="اكتب كلمة أو أكثر (دون تشكيل)" aria-label="كلمات البحث" autoFocus={!q} style={{ flex: '1 1 260px' }} /><button className="btn">بحث</button></form>
-      {q && !r && <p className="note" role="alert">اكتب ثلاثة أحرف على الأقل.</p>}
+      {q && /[A-Za-zÀ-ɏ]|[ٹڈڑںےۓہھگکی]/.test(q) && <section className="section"><h2>في الترجمات</h2><IntlResults q={q} lang={/[A-Za-zÀ-ɏ]/.test(q) ? 'en' : 'ur'} ui={{ ...SEARCH_UI.en, other: 'لغات أخرى', none: 'لا نتائج في الترجمات.' }} /></section>}
+      {q && !r && !/[A-Za-zÀ-ɏ]/.test(q) && <p className="note" role="alert">اكتب ثلاثة أحرف على الأقل.</p>}
       {r && <>
         {r.surahs.length > 0 && <section className="section"><h2>سور</h2><ul className="chips">{r.surahs.map((s) => <li key={s.index}><Link href={`/quran/${s.index}`}>سورة {s.name}</Link></li>)}</ul></section>}
         {r.names.length > 0 && <section className="section"><h2>من أسماء الله الحسنى</h2><ul className="chips">{r.names.map((n) => <li key={n}><Link href="/names">{n}</Link></li>)}</ul></section>}

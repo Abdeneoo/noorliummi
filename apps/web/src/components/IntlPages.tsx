@@ -1,3 +1,4 @@
+import { SEARCH_UI } from './IntlSearch';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ThemeToggle from './ThemeToggle';
@@ -15,7 +16,7 @@ export function IntlLayout({ lang, children }: { lang: IntlLang; children: React
         <script dangerouslySetInnerHTML={{ __html: HEAD }} />
         <header className="site"><div className="wrap">
           <Link href={`/${lang}`} className="brand"><span className="wordmark">{t.site}</span></Link>
-          <nav className="intl-langs" aria-label="Languages">{(['ur', 'tr', 'id'] as const).filter((l) => l !== lang).map((l) => <Link key={l} href={`/${l}`} lang={l} hrefLang={l}>{INTL[l].native}</Link>)}<Link href="/en" lang="en" hrefLang="en">English</Link><Link href="/" lang="ar" hrefLang="ar">العربية</Link></nav>
+          <nav className="intl-langs" aria-label="Languages"><Link href={`/${lang}/search`}>🔍</Link>{(['ur', 'tr', 'id'] as const).filter((l) => l !== lang).map((l) => <Link key={l} href={`/${l}`} lang={l} hrefLang={l}>{INTL[l].native}</Link>)}<Link href="/en" lang="en" hrefLang="en">English</Link><Link href="/" lang="ar" hrefLang="ar">العربية</Link></nav>
           <div className="utils"><FontSize lang="en" /><ThemeToggle lang="en" /></div>
         </div></header>
         <main id="main"><div className="wrap">{children}</div></main>
@@ -30,6 +31,7 @@ export function IntlHome({ lang }: { lang: IntlLang }) {
   return (
     <article>
       <header className="page-head"><p className="eyebrow">{t.tagline}</p><h1>{t.quran}</h1><p>{TR_INFO[lang].title} — QuranEnc.com</p></header>
+      <form className="row" role="search" action={`/${lang}/search`}><input type="search" name="q" placeholder={SEARCH_UI[lang].ph} aria-label={SEARCH_UI[lang].ph} style={{ flex: 1, minHeight: 44 }} /><button className="btn">{SEARCH_UI[lang].btn}</button></form>
       <ul className="surah-list">{SURAHS.map((s) => <li key={s.index}><Link href={`/${lang}/quran/${s.index}`}><span className="num">{s.index}</span><span><span className="nm">{s.tname} <span lang="ar" dir="rtl">{s.name}</span></span><span className="sub">{s.type === 'Meccan' ? t.meccan : t.medinan} · {s.ayas} {t.ayat}</span></span></Link></li>)}</ul>
       <div className="row"><Link className="btn ghost" href="/hadith" lang="ar">{t.hadith}</Link><Link className="btn ghost" href={`/hadeeth?lang=${lang}`}>{t.encyc}</Link><Link className="btn ghost" href={`/adhkar/27?tr=${lang}`}>{t.adhkarExt}</Link></div>
       <p className="note">{t.other} <Link href="/en" lang="en">English</Link> · <Link href="/" lang="ar">العربية</Link>. {t.uiNote}</p>

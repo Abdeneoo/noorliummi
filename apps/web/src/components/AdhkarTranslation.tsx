@@ -8,7 +8,7 @@ const BOOK: Record<number, string> = { 12290: 'الأذكار التي تقال 
 /** The publisher's own translation of this chapter, phrase by phrase with its Arabic, exactly as published by IslamHouse. */
 export default function AdhkarTranslation({ data }: { data: Partial<Record<L, Tr>> }) {
   const langs = (Object.keys(LANGS) as L[]).filter((l) => data[l]); const [lang, setLang] = useState<L | ''>('');
-  useEffect(() => { try { const q = new URLSearchParams(location.search).get('tr'); const v = (q || localStorage.getItem(KEY)) as L | null; if (v && data[v]) setLang(v); } catch { /* ignore */ } }, [data]);
+  useEffect(() => { try { const q = new URLSearchParams(location.search).get('tr'); const ck = /(?:^|; )noor_lang=([a-z]+)/.exec(document.cookie)?.[1]; const v = (q || localStorage.getItem(KEY) || ck) as L | null; if (v && data[v]) setLang(v); } catch { /* ignore */ } }, [data]);
   const pick = (l: L | '') => { setLang(l); try { if (l) localStorage.setItem(KEY, l); else localStorage.removeItem(KEY); } catch { /* ignore */ } };
   if (!langs.length) return null; const d = lang ? data[lang] : null;
   return (
