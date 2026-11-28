@@ -58,7 +58,7 @@ function showEps(x) {
 }
 async function loadSeries() {
   $('seriesMsg').textContent = T().loadingList;
-  try { const j = await cached('noor.series', `${BASE}/api/v1/series`, 24); series = j.items || []; $('seriesBy').textContent = j.lecturer || ''; const ul = $('seriesList'); ul.textContent = '';
+  try { const j = await cached('noor.series', `${BASE}/api/v1/series`, 24); series = j.items || []; $('seriesBy').textContent = `${j.lecturer || ''} — ${T().seriesSrc}`; const ul = $('seriesList'); ul.textContent = '';
     for (const x of series) { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'lesson-play'; b.textContent = '▶';
       const m = document.createElement('div'); m.className = 'lesson-meta'; const ti = document.createElement('strong'); ti.textContent = x.title; const sm = document.createElement('small'); sm.className = 'muted'; sm.textContent = `${num(L, x.eps.length)} ${T().eps} · ${x.about}`; m.append(ti, sm); li.append(b, m); ul.append(li);
       li.style.cursor = 'pointer'; m.onclick = () => showEps(x);
