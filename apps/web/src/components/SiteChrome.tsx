@@ -51,7 +51,7 @@ const UI: Record<Lang, { home: string; main: string; search: string; account: st
   en: { home: 'Noor Li Ummi — Home', main: 'Main', search: 'Search (Ctrl+K)', account: 'My account', quick: 'Quick navigation', sources: 'Sources', lang: 'Language' },
   tr: { home: 'Noor Li Ummi — Ana Sayfa', main: 'Ana menü', search: 'Ara (Ctrl+K)', account: 'Hesabım', quick: 'Hızlı gezinme', sources: 'Kaynaklar', lang: 'Dil' },
   id: { home: 'Noor Li Ummi — Beranda', main: 'Menu utama', search: 'Cari (Ctrl+K)', account: 'Akun saya', quick: 'Navigasi cepat', sources: 'Sumber', lang: 'Bahasa' },
-  ur: { home: 'نور لی امی — سرورق', main: 'مرکزی فہرست', search: 'تلاش (Ctrl+K)', account: 'میرا اکاؤنٹ', quick: 'فوری رسائی', sources: 'ماخذ', lang: 'زبان' },
+  ur: { home: 'نور لأمي — سرورق', main: 'مرکزی فہرست', search: 'تلاش (Ctrl+K)', account: 'میرا اکاؤنٹ', quick: 'فوری رسائی', sources: 'ماخذ', lang: 'زبان' },
 };
 const ORDER: Lang[] = ['ar', 'en', 'tr', 'id', 'ur'];
 /** Language menu: the same page in every language that has it, else that language's home page. */

@@ -11,20 +11,20 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <div>
-          <h1 id="brandTitle">نور لأمي</h1>
+          <h1 id="brandTitle" data-t="brand">نور لأمي</h1>
           <p id="hijriDate" class="hijri">...</p>
           <p id="ramadanLine" class="hijri" hidden></p>
         </div>
       </div>
       <div class="header-actions">
-        <button id="muteBtn" class="icon-btn" title="كتم الإشعارات ساعة">🔔</button>
-        <button id="themeBtn" class="icon-btn" title="تبديل المظهر">🌙</button>
+        <button id="muteBtn" class="icon-btn" data-t-title="muteHour" title="كتم الإشعارات ساعة">🔔</button>
+        <button id="themeBtn" class="icon-btn" data-t-title="theme" title="تبديل المظهر">🌙</button>
         <button id="tabToggleBtn" class="pill-btn">الإعدادات</button>
       </div>
     </header>
 
     <main id="homeView" class="view">
-      <div class="mute-row" role="group" aria-label="كتم مؤقت"><span id="muteLabel" class="muted small">كتم مؤقت (اجتماع):</span><button class="mini-btn" data-mute="30">٣٠ د</button><button class="mini-btn" data-mute="60">٦٠ د</button><button class="mini-btn" data-mute="90">٩٠ د</button><button class="mini-btn" data-mute="0" id="unmuteBtn">إلغاء</button><span id="muteState" class="muted small"></span></div>
+      <div class="mute-row" role="group" aria-label="كتم مؤقت"><span id="muteLabel" class="muted small" data-t="muteLabel">كتم مؤقت (اجتماع):</span><button class="mini-btn" data-mute="30" data-t-min="30">٣٠ د</button><button class="mini-btn" data-mute="60" data-t-min="60">٦٠ د</button><button class="mini-btn" data-mute="90" data-t-min="90">٩٠ د</button><button class="mini-btn" data-mute="0" id="unmuteBtn" data-t="cancel">إلغاء</button><span id="muteState" class="muted small"></span></div>
       <!-- Next Prayer Card -->
       <section class="card hero-card">
         <div class="hero-top">
@@ -41,7 +41,7 @@
       <!-- Dhikr Card -->
       <section class="card">
         <div class="card-head">
-          <span id="dhikrTitle">🤲 ذكر الآن</span>
+          <span id="dhikrTitle" data-t="dhikrNow">🤲 ذكر الآن</span>
           <button id="nextDhikrBtn" class="text-btn">تبديل</button>
         </div>
         <p id="dhikrText" class="dhikr-text"></p>
@@ -49,38 +49,38 @@
       </section>
 
       <section class="card" id="hadithCard" hidden>
-        <div class="card-head"><span>📜 حديث اليوم</span><a id="hadithLink" class="text-btn" target="_blank">افتح</a></div>
+        <div class="card-head"><span data-t="hadithDay">📜 حديث اليوم</span><a id="hadithLink" class="text-btn" target="_blank" data-t="open">افتح</a></div>
         <p id="hadithText" class="dhikr-text"></p>
         <p id="hadithRef" class="muted small"></p>
       </section>
       <section class="card" id="ayahCard" hidden>
-        <div class="card-head"><span>📖 آية اليوم</span><a id="ayahLink" class="text-btn" target="_blank">افتح</a></div>
-        <p id="ayahText" class="dhikr-text" style="font-family:'Amiri Quran','Amiri',serif"></p>
+        <div class="card-head"><span data-t="ayahDay">📖 آية اليوم</span><a id="ayahLink" class="text-btn" target="_blank" data-t="open">افتح</a></div>
+        <p id="ayahText" class="dhikr-text quran-text" lang="ar" dir="rtl"></p>
         <p id="ayahRef" class="muted small"></p>
       </section>
 
       <section class="card qibla-card">
-        <div class="card-head"><span>🧭 القبلة</span></div>
-        <div style="display:flex;align-items:center;gap:14px"><div class="compass" aria-hidden="true"><span class="n">ش</span><span id="qiblaArrow" class="arrow">➤</span></div><p id="qiblaDeg" class="muted small" style="margin:0"></p></div>
+        <div class="card-head"><span data-t="qibla">🧭 القبلة</span></div>
+        <div style="display:flex;align-items:center;gap:14px"><div class="compass" aria-hidden="true"><span class="n" data-t="north">ش</span><span id="qiblaArrow" class="arrow">➤</span></div><p id="qiblaDeg" class="muted small" style="margin:0"></p></div>
       </section>
 
       <!-- Tasbeeh + Wird Row -->
       <div class="two-col">
         <section class="card tasbeeh-card">
           <div class="card-head">
-            <span id="tasbeehTitle">📿 المسبحة</span>
+            <span id="tasbeehTitle" data-t="tasbeeh">📿 المسبحة</span>
             <button id="tasbeehResetBtn" class="text-btn">تصفير</button>
           </div>
           <button id="tasbeehBtn" class="tasbeeh-btn">
             <span id="tasbeehCount">0</span>
             <small id="tasbeehSub">من 33</small>
           </button>
-          <div class="target-row" id="targetRow"><button data-t="33">٣٣</button><button data-t="70">٧٠</button><button data-t="100">١٠٠</button></div>
+          <div class="target-row" id="targetRow"><button data-tg="33" data-t-num="33">٣٣</button><button data-tg="70" data-t-num="70">٧٠</button><button data-tg="100" data-t-num="100">١٠٠</button></div>
         </section>
 
         <section class="card wird-card">
           <div class="card-head">
-            <span id="wirdTitle">📖 الورد اليومي</span>
+            <span id="wirdTitle" data-t="wird">📖 الورد اليومي</span>
             <span id="wirdProgressText" class="badge">0/4</span>
           </div>
           <div class="progress-bar"><div id="wirdBar" class="progress-fill"></div></div>
@@ -102,9 +102,9 @@
           <a id="atharOpenLink" href="https://noorliummi.io/athar" target="_blank" class="primary-link">زيارة أو إنشاء أثر</a>
         </div>
         <form id="atharForm" class="athar-form hidden">
-          <input id="atharNameInput" type="text" placeholder="اسم المُهدى إليه (مثلاً: أمي)" maxlength="60" />
+          <input id="atharNameInput" type="text" data-t-ph="atharName" placeholder="اسم المُهدى إليه (مثلاً: أمي)" maxlength="60" />
           <input id="atharUrlInput" type="url" placeholder="https://noorliummi.io/athar/..." />
-          <button type="submit" class="primary-btn">حفظ</button>
+          <button type="submit" class="primary-btn" data-t="save">حفظ</button>
         </form>
       </section>
     </main>
@@ -113,74 +113,74 @@
     <main id="settingsView" class="view hidden">
       <section class="card settings-list">
         <label class="field">
-          <span id="lblCity">المدينة</span>
+          <span id="lblCity" data-t="city">المدينة</span>
           <select id="citySelect"></select>
         </label>
-        <div class="field"><button id="locateBtn" type="button" class="mini-btn">📍 استخدم موقعي الحالي</button><span id="locateMsg" class="muted small"></span></div>
-        <label class="field"><span>حساب العصر</span><select id="asrSelect"><option value="shafi">الجمهور (ظل المثل)</option><option value="hanafi">الحنفية (ظل المثلين)</option></select></label>
+        <div class="field"><button id="locateBtn" type="button" class="mini-btn" data-t="locate">📍 استخدم موقعي الحالي</button><span id="locateMsg" class="muted small"></span></div>
+        <label class="field"><span data-t="asr">حساب العصر</span><select id="asrSelect"><option value="shafi" data-t="shafi">الجمهور (ظل المثل)</option><option value="hanafi" data-t="hanafi">الحنفية (ظل المثلين)</option></select></label>
 
         <label class="field row">
-          <span id="lblAdhan">تشغيل صوت الأذان</span>
+          <span id="lblAdhan" data-t="adhanOn">تشغيل صوت الأذان</span>
           <input id="adhanToggle" type="checkbox" />
         </label>
 
         <label class="field row">
-          <span id="lblPrePrayer">تنبيه قبل الصلاة</span>
+          <span id="lblPrePrayer" data-t="preOn">تنبيه قبل الصلاة</span>
           <input id="prePrayerToggle" type="checkbox" />
         </label>
 
         <label class="field">
-          <span id="lblDhikrInterval">تذكير الأذكار الدوري</span>
+          <span id="lblDhikrInterval" data-t="dhikrEvery">تذكير الأذكار الدوري</span>
           <select id="dhikrIntervalSelect">
-            <option value="0">إيقاف</option>
-            <option value="30">كل 30 دقيقة</option>
-            <option value="60">كل ساعة</option>
-            <option value="120">كل ساعتين</option>
-            <option value="240">كل ٤ ساعات</option>
+            <option value="0" data-t="off">إيقاف</option>
+            <option value="30" data-t="e30">كل 30 دقيقة</option>
+            <option value="60" data-t="e60">كل ساعة</option>
+            <option value="120" data-t="e120">كل ساعتين</option>
+            <option value="240" data-t="e240">كل ٤ ساعات</option>
           </select>
         </label>
 
         <label class="field row">
-          <span id="lblFasting">تذكير صيام الإثنين والخميس والأيام البيض</span>
+          <span id="lblFasting" data-t="fasting">تذكير صيام الإثنين والخميس والأيام البيض</span>
           <input id="fastingToggle" type="checkbox" />
         </label>
 
         <label class="field row">
-          <span id="lblSleep">وضع النوم (إيقاف التذكيرات ليلاً)</span>
+          <span id="lblSleep" data-t="sleep">وضع النوم (إيقاف التذكيرات ليلاً)</span>
           <input id="sleepToggle" type="checkbox" />
         </label>
 
         <div class="two-col">
           <label class="field">
-            <span id="lblSleepStart">من</span>
+            <span id="lblSleepStart" data-t="from">من</span>
             <input id="sleepStartInput" type="time" />
           </label>
           <label class="field">
-            <span id="lblSleepEnd">إلى</span>
+            <span id="lblSleepEnd" data-t="to">إلى</span>
             <input id="sleepEndInput" type="time" />
           </label>
         </div>
 
         <label class="field">
-          <span id="lblWirdGoal">هدف الورد اليومي (صفحات)</span>
+          <span id="lblWirdGoal" data-t="wirdGoal">هدف الورد اليومي (صفحات)</span>
           <input id="wirdGoalInput" type="number" min="1" max="50" />
         </label>
 
-        <fieldset class="field"><span>الصلوات التي يُؤذَّن لها</span>
+        <fieldset class="field"><span data-t="prayersOn">الصلوات التي يُؤذَّن لها</span>
           <div id="prayersOn" class="two-col"></div></fieldset>
-        <label class="field"><span>صوت الأذان (يُبث من موقع نور لأمي)</span><select id="adhanSelect"><option value="">جارٍ التحميل…</option></select></label>
-        <label class="field"><span>أذان الفجر</span><select id="adhanFajrSelect"><option value="">نفس الأذان</option></select></label>
+        <label class="field"><span data-t="adhanSound">صوت الأذان (يُبث من موقع نور لأمي)</span><select id="adhanSelect"><option value="" data-t="loading">جارٍ التحميل…</option></select></label>
+        <label class="field"><span data-t="adhanFajr">أذان الفجر</span><select id="adhanFajrSelect"><option value="" data-t="same">نفس الأذان</option></select></label>
         <p id="adhanLicense" class="muted small"></p>
-        <label class="field"><span>مدة التنبيه قبل الصلاة (دقائق)</span><input id="preMinutesInput" type="number" min="1" max="60" /></label>
-        <label class="field"><span>تذكير الورد كل (ساعات، ٠ = إيقاف)</span><input id="wirdHoursInput" type="number" min="0" max="12" /></label>
-        <label class="field"><span>وقت تذكير الصيام (مساء اليوم السابق)</span><input id="fastAtInput" type="time" /></label>
-        <label class="field row"><span>تذكير سورة الكهف يوم الجمعة</span><input id="kahfToggle" type="checkbox" /></label>
-        <label class="field row"><span>تذكير صلاة الضحى</span><input id="duhaToggle" type="checkbox" /></label>
-        <label class="field"><span>بعد الشروق بـ (دقائق)</span><input id="duhaMinInput" type="number" min="10" max="60" /></label>
-        <label class="field row"><span>تذكير قيام الليل (بداية الثلث الأخير)</span><input id="qiyamToggle" type="checkbox" /></label>
-        <label class="field row"><span>يعمل في وضع النوم</span><input id="qiyamSleepToggle" type="checkbox" /></label>
+        <label class="field"><span data-t="preMin">مدة التنبيه قبل الصلاة (دقائق)</span><input id="preMinutesInput" type="number" min="1" max="60" /></label>
+        <label class="field"><span data-t="wirdHours">تذكير الورد كل (ساعات، ٠ = إيقاف)</span><input id="wirdHoursInput" type="number" min="0" max="12" /></label>
+        <label class="field"><span data-t="fastAt">وقت تذكير الصيام (مساء اليوم السابق)</span><input id="fastAtInput" type="time" /></label>
+        <label class="field row"><span data-t="kahf">تذكير سورة الكهف يوم الجمعة</span><input id="kahfToggle" type="checkbox" /></label>
+        <label class="field row"><span data-t="duha">تذكير صلاة الضحى</span><input id="duhaToggle" type="checkbox" /></label>
+        <label class="field"><span data-t="duhaMin">بعد الشروق بـ (دقائق)</span><input id="duhaMinInput" type="number" min="10" max="60" /></label>
+        <label class="field row"><span data-t="qiyam">تذكير قيام الليل (بداية الثلث الأخير)</span><input id="qiyamToggle" type="checkbox" /></label>
+        <label class="field row"><span data-t="qiyamSleep">يعمل في وضع النوم</span><input id="qiyamSleepToggle" type="checkbox" /></label>
         <label class="field">
-          <span id="lblLang">اللغة / Language</span>
+          <span id="lblLang">🌐 <span data-t="language">اللغة</span> / Language</span>
           <select id="langSelect">
             <option value="ar">العربية</option>
             <option value="en">English</option>
@@ -190,17 +190,17 @@
           </select>
         </label>
 
-        <label class="field row"><span>عدّاد الصلاة القادمة على أيقونة الإضافة</span><input id="badgeToggle" type="checkbox" /></label>
-        <fieldset class="field"><span>استراحة الذكر: جلسة عمل ثم تذكير بذكر لمدة ٣٠ ثانية</span>
-          <div class="focus-row"><button type="button" class="mini-btn" data-focus="25">٢٥ دقيقة</button><button type="button" class="mini-btn" data-focus="50">٥٠ دقيقة</button><button type="button" class="mini-btn" data-focus="0">إيقاف</button><span id="focusState" class="muted small"></span></div></fieldset>
-        <p class="muted small">ظلّل أي نص في أي صفحة، ثم اختر من القائمة (الزر الأيمن) «ابحث في نور لأمي».</p>
-        <div class="two-col"><button id="testAdhanBtn" type="button" class="primary-btn">🔔 تجربة الأذان</button><button id="stopAdhanBtn" type="button" class="mini-btn">إيقاف الصوت</button></div>
-        <p class="muted small">صدقة جارية عن روح أمل مجدي منير — نسألكم لها الدعاء بالرحمة والمغفرة.</p>
-        <p class="muted small">المواقيت محسوبة على جهازك (نفس محرك موقع نور لأمي) وقد تختلف دقائق عن التقويم الرسمي المحلي. التاريخ الهجري بتقويم أم القرى. الأذكار من «حصن المسلم» بتخريجها. لا تُرسل الإضافة أي بيانات عنك.</p>
+        <label class="field row"><span data-t="badge">عدّاد الصلاة القادمة على أيقونة الإضافة</span><input id="badgeToggle" type="checkbox" /></label>
+        <fieldset class="field"><span data-t="focus">استراحة الذكر: جلسة عمل ثم تذكير بذكر لمدة ٣٠ ثانية</span>
+          <div class="focus-row"><button type="button" class="mini-btn" data-focus="25" data-t-mins="25">٢٥ دقيقة</button><button type="button" class="mini-btn" data-focus="50" data-t-mins="50">٥٠ دقيقة</button><button type="button" class="mini-btn" data-focus="0" data-t="off">إيقاف</button><span id="focusState" class="muted small"></span></div></fieldset>
+        <p class="muted small" data-t="searchTip">ظلّل أي نص في أي صفحة، ثم اختر من القائمة (الزر الأيمن) «ابحث في نور لأمي».</p>
+        <div class="two-col"><button id="testAdhanBtn" type="button" class="primary-btn" data-t="test">🔔 تجربة الأذان</button><button id="stopAdhanBtn" type="button" class="mini-btn" data-t="stop">إيقاف الصوت</button></div>
+        <p class="muted small" data-t="dedication">صدقة جارية عن روح أمل مجدي منير — نسألكم لها الدعاء بالرحمة والمغفرة.</p>
+        <p class="muted small" data-t="note">المواقيت محسوبة على جهازك (نفس محرك موقع نور لأمي) وقد تختلف دقائق عن التقويم الرسمي المحلي. التاريخ الهجري بتقويم أم القرى. الأذكار من «حصن المسلم» بتخريجها. لا تُرسل الإضافة أي بيانات عنك.</p>
       </section>
     </main>
 
-    <p class="muted small" style="text-align:center;margin:6px 0 0">صدقة جارية عن روح أمل مجدي منير — ادعُ لها بالرحمة 🤍</p>
+    <p class="muted small" style="text-align:center;margin:6px 0 0" data-t="footDua">صدقة جارية عن روح أمل مجدي منير — ادعُ لها بالرحمة 🤍</p>
     <footer class="footer-links">
       <a href="https://noorliummi.io/quran" target="_blank" data-i18n="quran">القرآن</a>
       <a href="https://noorliummi.io/adhkar" target="_blank" data-i18n="adhkar">الأذكار</a>

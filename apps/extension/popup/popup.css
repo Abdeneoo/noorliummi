@@ -160,3 +160,9 @@ body {
 .target-row{display:flex;gap:6px;justify-content:center;margin-top:6px}
 .target-row button{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:3px 10px;cursor:pointer;font:inherit}
 .target-row button.on{background:var(--gold);color:var(--bg);border-color:transparent}
+
+/* Quran text: the Uthmani script needs a Quran font (Amiri Quran, SIL OFL 1.1, bundled). */
+@font-face { font-family: 'Amiri Quran'; src: url('amiri-quran.woff2') format('woff2'); font-display: swap; }
+.quran-text { font-family: 'Amiri Quran', serif; font-size: 1.3rem; line-height: 2.2; }
+html[dir="ltr"] .dhikr-text, html[dir="ltr"] #dhikrRef, html[dir="ltr"] #hadithRef, html[dir="ltr"] #ayahRef { direction: rtl; }
+.prayer-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 6px; }

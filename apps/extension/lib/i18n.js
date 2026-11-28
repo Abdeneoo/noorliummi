@@ -1,0 +1,82 @@
+// Every word of the popup in Arabic, English, Turkish, Indonesian and Urdu. Elements carry data-t="key" (text),
+// data-t-title / data-t-ph / data-t-aria (attributes). Interface wording for tr/id/ur awaits native-speaker review;
+// dhikr, hadith and Quran texts are always shown in Arabic as published.
+export const LANGS = ['ar', 'en', 'tr', 'id', 'ur'];
+export const RTL = (l) => l === 'ar' || l === 'ur';
+const D = {
+  ar: { title: 'نور لأمي — ذكّرني', brand: 'نور لأمي', muteHour: 'كتم الإشعارات ساعة', theme: 'تبديل المظهر', settings: 'الإعدادات', back: 'رجوع', muteLabel: 'كتم مؤقت (اجتماع):', min: 'د', cancel: 'إلغاء', until: 'حتى', ends: 'تنتهي',
+    next: 'الصلاة القادمة', dhikrNow: '🤲 ذكر الآن', swap: 'التالي', hadithDay: '📜 حديث اليوم', ayahDay: '📖 آية اليوم', open: 'افتح', qibla: '🧭 القبلة', north: 'ش', fromNorth: 'من الشمال الجغرافي باتجاه عقارب الساعة',
+    tasbeeh: '📿 المسبحة', reset: 'تصفير', of: 'من', wird: '📖 الورد اليومي', plusPage: '+ صفحة', read: 'اقرأ',
+    athar: '🌿 صفحة أثر مثبّتة', edit: 'تعديل', atharEmpty: 'لم تثبّت صفحة أثر بعد — الصق رابط صفحة من الموقع.', atharCreate: 'صفحات الأثر', atharOpen: 'افتح الصفحة', atharFor: 'صدقة جارية:', atharName: 'اسم المُهدى إليه (مثلًا: أمي)', save: 'حفظ',
+    city: 'المدينة', myLocation: 'موقعي الحالي', locate: '📍 استخدم موقعي الحالي', locSaved: 'حُفظ الموقع على جهازك فقط.', locDenied: 'لم يُسمح بتحديد الموقع.',
+    asr: 'حساب العصر', shafi: 'الجمهور (ظل المثل)', hanafi: 'الحنفية (ظل المثلين)', adhanOn: 'تشغيل صوت الأذان', preOn: 'تنبيه قبل الصلاة', dhikrEvery: 'تذكير الأذكار الدوري', off: 'إيقاف', e30: 'كل ٣٠ دقيقة', e60: 'كل ساعة', e120: 'كل ساعتين', e240: 'كل ٤ ساعات',
+    fasting: 'تذكير صيام الإثنين والخميس والأيام البيض', sleep: 'وضع النوم (إيقاف التذكيرات ليلًا)', from: 'من', to: 'إلى', wirdGoal: 'هدف الورد اليومي (صفحات)', prayersOn: 'الصلوات التي يُؤذَّن لها', adhanSound: 'صوت الأذان (يُبث من موقع نور لأمي)', adhanFajr: 'أذان الفجر', same: 'نفس الأذان', loading: 'جارٍ التحميل…', source: 'المصدر:',
+    preMin: 'مدة التنبيه قبل الصلاة (دقائق)', wirdHours: 'تذكير الورد كل (ساعات، ٠ = إيقاف)', fastAt: 'وقت تذكير الصيام (مساء اليوم السابق)', kahf: 'تذكير سورة الكهف يوم الجمعة', duha: 'تذكير صلاة الضحى', duhaMin: 'بعد الشروق بـ (دقائق)', qiyam: 'تذكير قيام الليل (بداية الثلث الأخير)', qiyamSleep: 'يعمل في وضع النوم',
+    language: 'اللغة', badge: 'عدّاد الصلاة القادمة على أيقونة الإضافة', focus: 'استراحة الذكر: جلسة عمل ثم تذكير بذكر لمدة ٣٠ ثانية', minutes: 'دقيقة', searchTip: 'ظلّل أي نص في أي صفحة، ثم اختر من القائمة (الزر الأيمن) «ابحث في نور لأمي».', test: '🔔 تجربة الأذان', stop: 'إيقاف الصوت',
+    dedication: 'صدقة جارية عن روح أمل مجدي منير — نسألكم لها الدعاء بالرحمة والمغفرة.', note: 'المواقيت محسوبة على جهازك (نفس محرك موقع نور لأمي) وقد تختلف دقائق عن التقويم الرسمي المحلي. التاريخ الهجري بتقويم أم القرى. الأذكار من «حصن المسلم» بتخريجها. لا تُرسل الإضافة أي بيانات عنك.', footDua: 'صدقة جارية عن روح أمل مجدي منير — ادعُ لها بالرحمة 🤍',
+    quran: 'القرآن', adhkar: 'الأذكار', tafsir: 'التفسير', prayer: 'الصلاة', athar_: 'أثر', umrah: 'العمرة', sections: 'كل الأقسام',
+    ramDay: (d, x) => `رمضان — اليوم ${d} · ${x}`, iftarIn: (t) => `الإفطار بعد ${t}`, fajrIn: (t) => `الإمساك (الفجر) بعد ${t}`, ramIn: (d) => `رمضان بعد نحو ${d} يومًا`, h: 'س', m: 'د' },
+  en: { title: 'Noor Li Ummi — Remind me', brand: 'Noor Li Ummi', muteHour: 'Mute notifications for an hour', theme: 'Switch theme', settings: 'Settings', back: 'Back', muteLabel: 'Mute (meeting):', min: 'min', cancel: 'Cancel', until: 'until', ends: 'ends',
+    next: 'Next prayer', dhikrNow: '🤲 Dhikr now', swap: 'Next', hadithDay: '📜 Hadith of the day', ayahDay: '📖 Ayah of the day', open: 'Open', qibla: '🧭 Qibla', north: 'N', fromNorth: 'from true north (clockwise)',
+    tasbeeh: '📿 Tasbeeh', reset: 'Reset', of: 'of', wird: '📖 Daily wird', plusPage: '+ Page', read: 'Read',
+    athar: '🌿 Pinned Athar page', edit: 'Edit', atharEmpty: 'No page pinned — paste a link to a page on the site.', atharCreate: 'Athar pages', atharOpen: 'Open page', atharFor: 'Sadaqah jariyah:', atharName: 'Name (e.g. my mother)', save: 'Save',
+    city: 'City', myLocation: 'My location', locate: '📍 Use my location', locSaved: 'Location saved on this device.', locDenied: 'Location not allowed.',
+    asr: 'Asr calculation', shafi: 'Majority (one shadow)', hanafi: 'Hanafi (two shadows)', adhanOn: 'Play the adhan', preOn: 'Alert before the prayer', dhikrEvery: 'Dhikr reminders', off: 'Off', e30: 'Every 30 minutes', e60: 'Every hour', e120: 'Every 2 hours', e240: 'Every 4 hours',
+    fasting: 'Monday, Thursday and white-days fasting reminder', sleep: 'Sleep mode (no reminders at night)', from: 'From', to: 'To', wirdGoal: 'Daily wird goal (pages)', prayersOn: 'Prayers with adhan', adhanSound: 'Adhan sound (streamed from Noor Li Ummi)', adhanFajr: 'Fajr adhan', same: 'Same adhan', loading: 'Loading…', source: 'Source:',
+    preMin: 'Alert before the prayer (minutes)', wirdHours: 'Wird reminder every (hours, 0 = off)', fastAt: 'Fasting reminder time (the evening before)', kahf: 'Surat al-Kahf reminder on Friday', duha: 'Duha prayer reminder', duhaMin: 'Minutes after sunrise', qiyam: 'Night prayer reminder (last third)', qiyamSleep: 'Works in sleep mode',
+    language: 'Language', badge: 'Next-prayer countdown on the icon', focus: 'Dhikr break: a work session, then a 30-second dhikr', minutes: 'min', searchTip: 'Select any text on any page, then right-click and choose “Search Noor Li Ummi”.', test: '🔔 Test the adhan', stop: 'Stop sound',
+    dedication: 'Sadaqah jariyah for Amal Magdy Mounir — please pray for Allah’s mercy and forgiveness for her.', note: 'Times are calculated on your device (the same engine as the site) and may differ by a few minutes from your local official timetable. Hijri date: Umm al-Qura. Adhkar from Hisn al-Muslim with their references. The extension sends no data about you.', footDua: 'Sadaqah jariyah for Amal Magdy Mounir — please pray for her 🤍',
+    quran: 'Quran', adhkar: 'Adhkar', tafsir: 'Tafsir', prayer: 'Prayer', athar_: 'Athar', umrah: 'Umrah', sections: 'All sections',
+    ramDay: (d, x) => `Ramadan day ${d} · ${x}`, iftarIn: (t) => `iftar in ${t}`, fajrIn: (t) => `Fajr in ${t}`, ramIn: (d) => `Ramadan in about ${d} days`, h: 'h', m: 'm' },
+  tr: { title: 'Noor Li Ummi — Hatırlat', brand: 'Noor Li Ummi', muteHour: 'Bildirimleri bir saat sessize al', theme: 'Temayı değiştir', settings: 'Ayarlar', back: 'Geri', muteLabel: 'Sessiz (toplantı):', min: 'dk', cancel: 'İptal', until: 'saat', ends: 'bitiş',
+    next: 'Sonraki namaz', dhikrNow: '🤲 Şimdi zikir', swap: 'Sonraki', hadithDay: '📜 Günün hadisi', ayahDay: '📖 Günün ayeti', open: 'Aç', qibla: '🧭 Kıble', north: 'K', fromNorth: 'gerçek kuzeyden, saat yönünde',
+    tasbeeh: '📿 Tesbih', reset: 'Sıfırla', of: '/', wird: '📖 Günlük vird', plusPage: '+ Sayfa', read: 'Oku',
+    athar: '🌿 Sabitlenmiş eser sayfası', edit: 'Düzenle', atharEmpty: 'Henüz sayfa sabitlenmedi — siteden bir sayfa bağlantısı yapıştırın.', atharCreate: 'Eser sayfaları', atharOpen: 'Sayfayı aç', atharFor: 'Sadaka-i cariye:', atharName: 'İsim (ör. annem)', save: 'Kaydet',
+    city: 'Şehir', myLocation: 'Konumum', locate: '📍 Konumumu kullan', locSaved: 'Konum yalnızca bu cihaza kaydedildi.', locDenied: 'Konuma izin verilmedi.',
+    asr: 'İkindi hesabı', shafi: 'Cumhur (bir gölge)', hanafi: 'Hanefî (iki gölge)', adhanOn: 'Ezanı çal', preOn: 'Namazdan önce uyar', dhikrEvery: 'Zikir hatırlatmaları', off: 'Kapalı', e30: 'Her 30 dakikada', e60: 'Her saat', e120: 'Her 2 saatte', e240: 'Her 4 saatte',
+    fasting: 'Pazartesi, perşembe ve eyyâm-ı bîd orucu hatırlatması', sleep: 'Uyku modu (gece hatırlatma yok)', from: 'Başlangıç', to: 'Bitiş', wirdGoal: 'Günlük vird hedefi (sayfa)', prayersOn: 'Ezan okunacak namazlar', adhanSound: 'Ezan sesi (Noor Li Ummi’den yayın)', adhanFajr: 'Sabah ezanı', same: 'Aynı ezan', loading: 'Yükleniyor…', source: 'Kaynak:',
+    preMin: 'Namazdan önce uyarı (dakika)', wirdHours: 'Vird hatırlatması her (saat, 0 = kapalı)', fastAt: 'Oruç hatırlatma saati (önceki akşam)', kahf: 'Cuma günü Kehf Suresi hatırlatması', duha: 'Kuşluk namazı hatırlatması', duhaMin: 'Güneş doğduktan sonra (dakika)', qiyam: 'Gece namazı hatırlatması (son üçte bir)', qiyamSleep: 'Uyku modunda da çalışsın',
+    language: 'Dil', badge: 'Simgede sonraki namaza geri sayım', focus: 'Zikir molası: bir çalışma süresi, ardından 30 saniyelik zikir', minutes: 'dk', searchTip: 'Herhangi bir sayfada metni seçin, sağ tıklayıp “Noor Li Ummi’de ara”yı seçin.', test: '🔔 Ezanı dene', stop: 'Sesi durdur',
+    dedication: 'Amal Magdy Mounir için sadaka-i cariye — lütfen ona rahmet ve mağfiret duası edin.', note: 'Vakitler cihazınızda hesaplanır (sitedeki motorla aynı) ve resmî takvimden birkaç dakika farklı olabilir. Hicri tarih: Ümmü’l-Kurâ. Zikirler kaynaklarıyla Hısnul-Müslim’den. Eklenti sizinle ilgili hiçbir veri göndermez.', footDua: 'Amal Magdy Mounir için sadaka-i cariye — ona dua edin 🤍',
+    quran: "Kur'an", adhkar: 'Zikirler', tafsir: 'Tefsir', prayer: 'Namaz', athar_: 'Eser', umrah: 'Umre', sections: 'Tüm bölümler',
+    ramDay: (d, x) => `Ramazan ${d}. gün · ${x}`, iftarIn: (t) => `iftara ${t}`, fajrIn: (t) => `imsaka ${t}`, ramIn: (d) => `Ramazan’a yaklaşık ${d} gün`, h: 'sa', m: 'dk' },
+  id: { title: 'Noor Li Ummi — Ingatkan', brand: 'Noor Li Ummi', muteHour: 'Bisukan notifikasi satu jam', theme: 'Ganti tema', settings: 'Pengaturan', back: 'Kembali', muteLabel: 'Bisukan (rapat):', min: 'mnt', cancel: 'Batal', until: 'sampai', ends: 'berakhir',
+    next: 'Salat berikutnya', dhikrNow: '🤲 Zikir sekarang', swap: 'Berikutnya', hadithDay: '📜 Hadis hari ini', ayahDay: '📖 Ayat hari ini', open: 'Buka', qibla: '🧭 Kiblat', north: 'U', fromNorth: 'dari utara sejati, searah jarum jam',
+    tasbeeh: '📿 Tasbih', reset: 'Ulang', of: 'dari', wird: '📖 Wirid harian', plusPage: '+ Halaman', read: 'Baca',
+    athar: '🌿 Halaman atsar tersemat', edit: 'Ubah', atharEmpty: 'Belum ada halaman tersemat — tempel tautan halaman dari situs.', atharCreate: 'Halaman atsar', atharOpen: 'Buka halaman', atharFor: 'Sedekah jariyah:', atharName: 'Nama (mis. ibuku)', save: 'Simpan',
+    city: 'Kota', myLocation: 'Lokasi saya', locate: '📍 Gunakan lokasi saya', locSaved: 'Lokasi hanya disimpan di perangkat ini.', locDenied: 'Lokasi tidak diizinkan.',
+    asr: 'Perhitungan Asar', shafi: 'Jumhur (satu bayangan)', hanafi: 'Hanafi (dua bayangan)', adhanOn: 'Putar azan', preOn: 'Peringatan sebelum salat', dhikrEvery: 'Pengingat zikir', off: 'Mati', e30: 'Setiap 30 menit', e60: 'Setiap jam', e120: 'Setiap 2 jam', e240: 'Setiap 4 jam',
+    fasting: 'Pengingat puasa Senin, Kamis, dan ayyamul bidh', sleep: 'Mode tidur (tanpa pengingat di malam hari)', from: 'Dari', to: 'Sampai', wirdGoal: 'Target wirid harian (halaman)', prayersOn: 'Salat yang diazankan', adhanSound: 'Suara azan (diputar dari Noor Li Ummi)', adhanFajr: 'Azan Subuh', same: 'Azan yang sama', loading: 'Memuat…', source: 'Sumber:',
+    preMin: 'Peringatan sebelum salat (menit)', wirdHours: 'Pengingat wirid setiap (jam, 0 = mati)', fastAt: 'Waktu pengingat puasa (malam sebelumnya)', kahf: 'Pengingat Surah Al-Kahf hari Jumat', duha: 'Pengingat salat Duha', duhaMin: 'Menit setelah terbit', qiyam: 'Pengingat salat malam (sepertiga terakhir)', qiyamSleep: 'Tetap aktif dalam mode tidur',
+    language: 'Bahasa', badge: 'Hitung mundur salat berikutnya di ikon', focus: 'Jeda zikir: sesi kerja, lalu zikir 30 detik', minutes: 'mnt', searchTip: 'Pilih teks di halaman mana pun, klik kanan, lalu pilih “Cari di Noor Li Ummi”.', test: '🔔 Coba azan', stop: 'Hentikan suara',
+    dedication: 'Sedekah jariyah untuk Amal Magdy Mounir — mohon doakan beliau agar dirahmati dan diampuni.', note: 'Jadwal dihitung di perangkat Anda (mesin yang sama dengan situs) dan bisa berbeda beberapa menit dari jadwal resmi setempat. Tanggal Hijriah: Ummul Qura. Zikir dari Hisnul Muslim dengan rujukannya. Ekstensi tidak mengirim data apa pun tentang Anda.', footDua: 'Sedekah jariyah untuk Amal Magdy Mounir — doakan beliau 🤍',
+    quran: "Al-Qur'an", adhkar: 'Zikir', tafsir: 'Tafsir', prayer: 'Salat', athar_: 'Atsar', umrah: 'Umrah', sections: 'Semua bagian',
+    ramDay: (d, x) => `Ramadan hari ke-${d} · ${x}`, iftarIn: (t) => `berbuka ${t} lagi`, fajrIn: (t) => `imsak ${t} lagi`, ramIn: (d) => `Ramadan sekitar ${d} hari lagi`, h: 'j', m: 'mnt' },
+  ur: { title: 'نور لأمي — یاد دہانی', brand: 'نور لأمي', muteHour: 'اطلاعات ایک گھنٹے کے لیے خاموش', theme: 'تھیم بدلیں', settings: 'ترتیبات', back: 'واپس', muteLabel: 'خاموش (میٹنگ):', min: 'منٹ', cancel: 'منسوخ', until: 'تک', ends: 'ختم',
+    next: 'اگلی نماز', dhikrNow: '🤲 ابھی ذکر', swap: 'اگلا', hadithDay: '📜 آج کی حدیث', ayahDay: '📖 آج کی آیت', open: 'کھولیں', qibla: '🧭 قبلہ', north: 'ش', fromNorth: 'حقیقی شمال سے، گھڑی کی سمت میں',
+    tasbeeh: '📿 تسبیح', reset: 'صفر کریں', of: 'میں سے', wird: '📖 روزانہ کا ورد', plusPage: '+ صفحہ', read: 'پڑھیں',
+    athar: '🌿 پن کیا ہوا اثر صفحہ', edit: 'ترمیم', atharEmpty: 'ابھی کوئی صفحہ پن نہیں — سائٹ سے کسی صفحے کا لنک چسپاں کریں۔', atharCreate: 'اثر صفحات', atharOpen: 'صفحہ کھولیں', atharFor: 'صدقۂ جاریہ:', atharName: 'نام (مثلاً: میری والدہ)', save: 'محفوظ کریں',
+    city: 'شہر', myLocation: 'میرا مقام', locate: '📍 میرا مقام استعمال کریں', locSaved: 'مقام صرف اسی ڈیوائس پر محفوظ ہوا۔', locDenied: 'مقام کی اجازت نہیں ملی۔',
+    asr: 'عصر کا حساب', shafi: 'جمہور (ایک مثل)', hanafi: 'حنفی (دو مثل)', adhanOn: 'اذان چلائیں', preOn: 'نماز سے پہلے اطلاع', dhikrEvery: 'ذکر کی یاد دہانی', off: 'بند', e30: 'ہر 30 منٹ', e60: 'ہر گھنٹے', e120: 'ہر 2 گھنٹے', e240: 'ہر 4 گھنٹے',
+    fasting: 'پیر، جمعرات اور ایامِ بیض کے روزے کی یاد دہانی', sleep: 'نیند موڈ (رات کو یاد دہانی نہیں)', from: 'سے', to: 'تک', wirdGoal: 'روزانہ ورد کا ہدف (صفحات)', prayersOn: 'جن نمازوں کی اذان ہو', adhanSound: 'اذان کی آواز (نور لأمي سے)', adhanFajr: 'فجر کی اذان', same: 'وہی اذان', loading: 'لوڈ ہو رہا ہے…', source: 'ماخذ:',
+    preMin: 'نماز سے پہلے اطلاع (منٹ)', wirdHours: 'ورد کی یاد دہانی ہر (گھنٹے، 0 = بند)', fastAt: 'روزے کی یاد دہانی کا وقت (پچھلی شام)', kahf: 'جمعہ کو سورۃ الکہف کی یاد دہانی', duha: 'نمازِ چاشت کی یاد دہانی', duhaMin: 'طلوع کے بعد (منٹ)', qiyam: 'تہجد کی یاد دہانی (رات کا آخری تہائی)', qiyamSleep: 'نیند موڈ میں بھی',
+    language: 'زبان', badge: 'آئیکن پر اگلی نماز کا کاؤنٹ ڈاؤن', focus: 'ذکر کا وقفہ: کام کا ایک دورانیہ، پھر 30 سیکنڈ ذکر', minutes: 'منٹ', searchTip: 'کسی بھی صفحے پر متن منتخب کریں، دایاں کلک کر کے «نور لأمي میں تلاش» چنیں۔', test: '🔔 اذان آزمائیں', stop: 'آواز بند کریں',
+    dedication: 'امل مجدی منیر کے لیے صدقۂ جاریہ — براہ کرم ان کے لیے رحمت و مغفرت کی دعا کریں۔', note: 'اوقات آپ کی ڈیوائس پر نکالے جاتے ہیں (سائٹ والا ہی انجن) اور سرکاری جدول سے چند منٹ مختلف ہو سکتے ہیں۔ ہجری تاریخ: ام القریٰ۔ اذکار حصن المسلم سے حوالوں کے ساتھ۔ ایکسٹینشن آپ کا کوئی ڈیٹا نہیں بھیجتی۔', footDua: 'امل مجدی منیر کے لیے صدقۂ جاریہ — ان کے لیے دعا کریں 🤍',
+    quran: 'قرآن', adhkar: 'اذکار', tafsir: 'تفسیر', prayer: 'نماز', athar_: 'اثر', umrah: 'عمرہ', sections: 'تمام حصے',
+    ramDay: (d, x) => `رمضان — دن ${d} · ${x}`, iftarIn: (t) => `افطار میں ${t}`, fajrIn: (t) => `سحری ختم ہونے میں ${t}`, ramIn: (d) => `رمضان میں تقریباً ${d} دن`, h: 'گھنٹے', m: 'منٹ' },
+};
+export const t = (l) => D[LANGS.includes(l) ? l : 'ar'];
+/** Digits for the language: Arabic-Indic for Arabic, Western for the others. */
+export const num = (l, v) => (l === 'ar' ? String(v).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : String(v));
+export const locale = (l) => ({ ar: 'ar-EG', en: 'en-GB', tr: 'tr-TR', id: 'id-ID', ur: 'ur-PK' })[l] || 'ar-EG';
+/** Applies the dictionary to every element marked in the popup. */
+export function applyDom(l) {
+  const d = t(l);
+  document.querySelectorAll('[data-t]').forEach((e) => { const v = d[e.dataset.t]; if (typeof v === 'string') e.textContent = v; });
+  document.querySelectorAll('[data-t-title]').forEach((e) => { const v = d[e.dataset.tTitle]; if (v) { e.title = v; e.setAttribute('aria-label', v); } });
+  document.querySelectorAll('[data-t-ph]').forEach((e) => { const v = d[e.dataset.tPh]; if (v) e.placeholder = v; });
+  document.querySelectorAll('[data-t-min]').forEach((e) => { e.textContent = `${num(l, e.dataset.tMin)} ${d.min}`; });
+  document.querySelectorAll('[data-t-mins]').forEach((e) => { e.textContent = `${num(l, e.dataset.tMins)} ${d.minutes}`; });
+  document.querySelectorAll('[data-t-num]').forEach((e) => { e.textContent = num(l, e.dataset.tNum); });
+  document.title = d.title;
+}

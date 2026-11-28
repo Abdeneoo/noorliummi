@@ -31,7 +31,7 @@ const C = {
   id: { alt: 'Logo Noor Li Ummi', title: 'Noor Li Ummi', tag: 'Cahaya yang tak pernah padam, jejak yang tak pernah putus', ded: 'Persembahan',
     lines: ['Untuk ibuku tercinta, Amal Magdy Mounir, yang telah pergi dari pandanganku namun tak pernah pergi dari hatiku.', 'Proyek ini dibuat demi mengharap wajah Allah, dengan harapan menjadi sedekah jariyah untuknya. Mohon doakan beliau agar Allah merahmati dan mengampuninya.'],
     dua: '', a: "Buka Al-Qur'an", b: 'Salat & Azan', ha: '/id/quran', hb: '/id/prayer' },
-  ur: { alt: 'نور لی امی کا لوگو', title: 'Noor Li Ummi', tag: 'ایسا نور جو کبھی نہ بجھے، ایسا اثر جو کبھی ختم نہ ہو', ded: 'انتساب',
+  ur: { alt: 'نور لأمي کا لوگو', title: 'Noor Li Ummi', tag: 'ایسا نور جو کبھی نہ بجھے، ایسا اثر جو کبھی ختم نہ ہو', ded: 'انتساب',
     lines: ['اپنی پیاری والدہ امل مجدی منیر کے نام، جو میری آنکھوں سے تو اوجھل ہو گئیں مگر دل سے کبھی نہیں۔', 'یہ منصوبہ اللہ کی رضا کے لیے، اس امید پر بنایا گیا ہے کہ یہ ان کی طرف سے صدقۂ جاریہ بنے۔ براہ کرم ان کے لیے رحمت و مغفرت کی دعا کریں۔'],
     dua: '', a: 'قرآن کھولیں', b: 'نماز اور اذان', ha: '/ur/quran', hb: '/ur/prayer' },
 };

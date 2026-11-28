@@ -22,7 +22,7 @@ const T = {
     phone: 'Di ponsel', phoneD: 'Ikon di layar utama, dengan notifikasi azan.', pc: 'Di komputer', pcD: 'Jendela sendiri, seperti program lainnya.', ext: 'Ekstensi Chrome', extD: 'Jadwal salat, azan, dan pengingat di browser Anda.',
     install: 'Pasang sekarang', installed: 'Sudah terpasang di perangkat ini', how: 'Cara memasang', details: 'Detail',
     ios: 'iPhone: buka situs di Safari, ketuk Bagikan ⎋, lalu “Tambahkan ke Layar Utama”.', android: 'Android: di menu ⋮ Chrome pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.', desk: 'Komputer: di Chrome atau Edge klik ikon instal di bilah alamat.' },
-  ur: { h: 'نور لی امی ہر جگہ آپ کے ساتھ', p: 'اسے اپنے موبائل یا کمپیوٹر پر ایپ کی طرح انسٹال کریں۔ ایک ٹچ سے کھلتی ہے اور انٹرنیٹ کے بغیر چلتی ہے۔',
+  ur: { h: 'نور لأمي ہر جگہ آپ کے ساتھ', p: 'اسے اپنے موبائل یا کمپیوٹر پر ایپ کی طرح انسٹال کریں۔ ایک ٹچ سے کھلتی ہے اور انٹرنیٹ کے بغیر چلتی ہے۔',
     phone: 'موبائل پر', phoneD: 'ہوم اسکرین پر آئیکن، اذان کی اطلاع کے ساتھ۔', pc: 'کمپیوٹر پر', pcD: 'کسی بھی پروگرام کی طرح الگ ونڈو۔', ext: 'کروم ایکسٹینشن', extD: 'براؤزر میں نماز کے اوقات، اذان اور یاد دہانیاں۔',
     install: 'ابھی انسٹال کریں', installed: 'اس ڈیوائس پر انسٹال ہے', how: 'انسٹال کرنے کا طریقہ', details: 'تفصیل',
     ios: 'آئی فون: سائٹ سفاری میں کھولیں، شیئر ⎋ دبائیں، پھر «ہوم اسکرین میں شامل کریں»۔', android: 'اینڈرائیڈ: کروم کے ⋮ مینو سے «ایپ انسٹال کریں» یا «ہوم اسکرین میں شامل کریں» منتخب کریں۔', desk: 'کمپیوٹر: کروم یا ایج میں ایڈریس بار کے انسٹال آئیکن پر کلک کریں۔' },
