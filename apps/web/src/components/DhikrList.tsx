@@ -7,11 +7,14 @@ import ShareImageButton from './ShareImageButton';
 const L = {
   ar: { done: (f: number, n: number) => `أتممت ${f} من ${n}`, reset: 'إعادة العدّ', stop: 'إيقاف', listen: 'استمع (تسجيل)', count: (c: number, n: number) => `عدّ: ${c} من ${n}`, complete: 'تمّ', once: 'مرة واحدة — اضغط عند الانتهاء', credit: 'التسجيلات بصوت محمد جمعة لمشروع OpenDua، بترخيص', creditTail: '. تظهر فقط حيث يطابق نصُّ التسجيل نصَّ الذكر هنا.' },
   en: { done: (f: number, n: number) => `Completed ${f} of ${n}`, reset: 'Reset counts', stop: 'Stop', listen: 'Listen (recording)', count: (c: number, n: number) => `Count: ${c} of ${n}`, complete: 'Done', once: 'Once — tap when finished', credit: 'Recitation by Muhammad Jumah for OpenDua, licensed', creditTail: '. Shown only where the recording’s text matches this dhikr exactly.' },
+  tr: { done: (f: number, n: number) => `${n} zikirden ${f} tamamlandı`, reset: 'Sayımları sıfırla', stop: 'Durdur', listen: 'Dinle (kayıt)', count: (c: number, n: number) => `Sayım: ${c} / ${n}`, complete: 'Tamam', once: 'Bir kez — bitirince dokunun', credit: 'Kayıtlar: Muhammed Cuma, OpenDua projesi için; lisans', creditTail: '. Yalnızca kaydın metni buradaki zikirle birebir aynıysa gösterilir.' },
+  id: { done: (f: number, n: number) => `Selesai ${f} dari ${n}`, reset: 'Ulang hitungan', stop: 'Berhenti', listen: 'Dengarkan (rekaman)', count: (c: number, n: number) => `Hitungan: ${c} dari ${n}`, complete: 'Selesai', once: 'Sekali — ketuk bila selesai', credit: 'Rekaman oleh Muhammad Jumah untuk OpenDua, berlisensi', creditTail: '. Hanya ditampilkan jika teks rekaman sama persis dengan zikir ini.' },
+  ur: { done: (f: number, n: number) => `${n} میں سے ${f} مکمل`, reset: 'گنتی دوبارہ', stop: 'روکیں', listen: 'سنیں (ریکارڈنگ)', count: (c: number, n: number) => `گنتی: ${n} میں سے ${c}`, complete: 'مکمل', once: 'ایک بار — مکمل ہونے پر دبائیں', credit: 'ریکارڈنگ: محمد جمعہ، OpenDua منصوبے کے لیے؛ لائسنس', creditTail: '۔ صرف وہاں دکھائی جاتی ہے جہاں ریکارڈنگ کا متن اس ذکر سے بالکل مطابق ہو۔' },
 };
 
 /** Display-only: adds the missing space after a closing quotation mark in references (e.g. «أربعة"أبو داود»). */
 function spaceQuotes(r: string) { let open = false; return r.replace(/"(?=(\S)?)/g, (q, next) => { open = !open; return !open && next && /[\p{L}(]/u.test(next) ? '" ' : q; }); }
-export default function DhikrList({ catId, items, lang = 'ar' }: { catId: number; items: Dhikr[]; lang?: 'ar' | 'en' }) {
+export default function DhikrList({ catId, items, lang = 'ar' }: { catId: number; items: Dhikr[]; lang?: 'ar' | 'en' | 'tr' | 'id' | 'ur' }) {
   const t = L[lang];
   const key = `noor.adhkar.${catId}`;
   const [done, setDone] = useState<Record<number, number>>({});
@@ -58,7 +61,7 @@ export default function DhikrList({ catId, items, lang = 'ar' }: { catId: number
               {d.r && <p className="dhikr-ref" lang="ar" dir="rtl">{spaceQuotes(d.r)}</p>}
               <div className="row dhikr-tools">
                 {d.a && <button type="button" className="btn ghost small" onClick={() => play(d)} aria-pressed={playing === d.n ? 'true' : 'false'}>{playing === d.n ? t.stop : t.listen}</button>}
-                <ShareImageButton lang={lang} story={{ text: d.t, caption: d.r ? `${d.r} — حصن المسلم` : 'حصن المسلم', path: `/adhkar/${catId}` }} />
+                <ShareImageButton lang={lang === 'ar' ? 'ar' : 'en'} story={{ text: d.t, caption: d.r ? `${d.r} — حصن المسلم` : 'حصن المسلم', path: `/adhkar/${catId}` }} />
               </div>
               <button type="button" className="btn counter" onClick={() => tap(d)} disabled={complete} aria-label={t.count(cur, d.c)}>
                 <span aria-hidden="true">{complete ? t.complete : d.c === 1 ? t.once : `${cur} / ${d.c}`}</span>

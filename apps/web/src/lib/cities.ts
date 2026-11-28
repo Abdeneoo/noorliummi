@@ -57,10 +57,11 @@ export function nearestCity(lat: number, lng: number): City | undefined {
 }
 
 /** Language-neutral place label for saved prayer settings (older data has only the Arabic label). */
-export function placeLabel(v: { label: string; cid?: string; near?: boolean; src?: string }, lang: 'ar' | 'en'): string {
+const HERE: Record<string, [string, (n: string) => string]> = { en: ['Your location', (n) => `near ${n}`], tr: ['Konumunuz', (n) => `${n} yakını`], id: ['Lokasi Anda', (n) => `dekat ${n}`], ur: ['آپ کا مقام', (n) => `${n} کے قریب`] };
+export function placeLabel(v: { label: string; cid?: string; near?: boolean; src?: string }, lang: 'ar' | 'en' | 'tr' | 'id' | 'ur'): string {
   const city = v.cid ? CITIES.find((c) => c.id === v.cid) : CITIES.find((c) => v.label === c.ar || v.label === `قرب ${c.ar}` || v.label === `${c.ar} (موقعك)`);
   const near = v.cid ? !!v.near : !!city && v.label.startsWith('قرب ');
-  if (!city) return lang === 'ar' ? (v.label || 'موقعك الحالي') : 'Your location';
+  if (!city) return lang === 'ar' ? (v.label || 'موقعك الحالي') : HERE[lang][0];
   const name = lang === 'ar' ? city.ar : city.en;
-  return near ? (lang === 'ar' ? `قرب ${name}` : `near ${name}`) : name;
+  return near ? (lang === 'ar' ? `قرب ${name}` : HERE[lang][1](name)) : name;
 }

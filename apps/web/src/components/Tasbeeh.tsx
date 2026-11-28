@@ -5,11 +5,14 @@ import { recordActivity } from './Lantern';
 import { PHRASES } from '@/lib/dhikr-phrases';
 
 /** Tasbeeh counter. Counts dhikr only (no reward figures); kept on this device. */
-type Lang = 'ar' | 'en';
+type Lang = 'ar' | 'en' | 'tr' | 'id' | 'ur';
 const TARGETS = [33, 70, 100];
 const T = {
   ar: { title: 'عدّاد التسبيح', tap: 'اضغط للتسبيح', reset: 'تصفير', target: 'الهدف', open: 'عدد مفتوح بلا حد', done: 'اكتمل العدد', of: 'من', note: 'يُحفظ العدد على جهازك فقط.', full: 'شاشة كاملة', exit: 'خروج', anywhere: 'المس أي مكان في الشاشة للتسبيح', record: 'سجّل تسبيحك في صفحة أثر', none: 'لا تسجيل', recorded: 'يُسجَّل كل ٣٣ تسبيحة في قنديل الصفحة.' },
   en: { title: 'Tasbeeh counter', tap: 'Tap to count', reset: 'Reset', target: 'Target', open: 'Open count, no limit', done: 'Target reached', of: 'of', note: 'The count is kept on this device only.', full: 'Full screen', exit: 'Exit', anywhere: 'Tap anywhere on the screen to count', record: 'Record your tasbeeh on an athar page', none: 'Do not record', recorded: 'Every 33 is added to the page lantern.' },
+  tr: { title: 'Tesbih sayacı', tap: 'Saymak için dokunun', reset: 'Sıfırla', target: 'Hedef', open: 'Sınırsız sayım', done: 'Hedefe ulaşıldı', of: '/', note: 'Sayım yalnızca bu cihazda tutulur.', full: 'Tam ekran', exit: 'Çık', anywhere: 'Saymak için ekranın herhangi bir yerine dokunun', record: 'Tesbihinizi bir eser sayfasına kaydedin', none: 'Kaydetme', recorded: 'Her 33 tesbih sayfanın kandiline eklenir.' },
+  id: { title: 'Penghitung tasbih', tap: 'Ketuk untuk menghitung', reset: 'Ulang', target: 'Target', open: 'Hitungan bebas tanpa batas', done: 'Target tercapai', of: 'dari', note: 'Hitungan hanya disimpan di perangkat ini.', full: 'Layar penuh', exit: 'Keluar', anywhere: 'Ketuk di mana saja pada layar untuk menghitung', record: 'Catat tasbih Anda di halaman atsar', none: 'Jangan catat', recorded: 'Setiap 33 ditambahkan ke pelita halaman.' },
+  ur: { title: 'تسبیح کاؤنٹر', tap: 'گننے کے لیے دبائیں', reset: 'صفر کریں', target: 'ہدف', open: 'کھلی گنتی، کوئی حد نہیں', done: 'ہدف مکمل', of: 'میں سے', note: 'گنتی صرف اسی ڈیوائس پر محفوظ رہتی ہے۔', full: 'پوری اسکرین', exit: 'باہر', anywhere: 'گننے کے لیے اسکرین پر کہیں بھی دبائیں', record: 'اپنی تسبیح کسی اثر صفحے پر درج کریں', none: 'درج نہ کریں', recorded: 'ہر 33 صفحے کے چراغ میں شامل ہو جاتی ہیں۔' },
 };
 /**
  * atharSlug: on an athar page, every 33 counts is added to that page's lantern. pickAthar: lets the user choose one of

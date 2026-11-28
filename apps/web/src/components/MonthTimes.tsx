@@ -8,11 +8,14 @@ const COLS: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'
 const L = {
   ar: { names: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' } as Record<PrayerName, string>, loading: 'جارٍ التحميل…', change: 'تُغيَّر المدينة وطريقة الحساب من الصفحة الرئيسية', qibla: 'اتجاه القبلة', prev: 'الشهر السابق', next: 'الشهر التالي', day: 'اليوم', note: 'المواقيت محسوبة فلكيًا على جهازك وقد تختلف دقائق عن الجدول الرسمي في بلدك.', fmt: 'ar-EG-u-nu-arab' },
   en: { names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } as Record<PrayerName, string>, loading: 'Loading…', change: 'Change the city and method on the home page', qibla: 'Qibla direction', prev: 'Previous month', next: 'Next month', day: 'Day', note: 'Times are calculated astronomically on your device and may differ by a few minutes from your local official timetable.', fmt: 'en-GB' },
+  tr: { names: { fajr: 'İmsak', sunrise: 'Güneş', dhuhr: 'Öğle', asr: 'İkindi', maghrib: 'Akşam', isha: 'Yatsı' } as Record<PrayerName, string>, loading: 'Yükleniyor…', change: 'Şehri ve hesaplama yöntemini ana sayfadan değiştirin', qibla: 'Kıble yönü', prev: 'Önceki ay', next: 'Sonraki ay', day: 'Gün', note: 'Vakitler cihazınızda astronomik olarak hesaplanır ve resmî takvimden birkaç dakika farklı olabilir.', fmt: 'tr-TR' },
+  id: { names: { fajr: 'Subuh', sunrise: 'Terbit', dhuhr: 'Zuhur', asr: 'Asar', maghrib: 'Magrib', isha: 'Isya' } as Record<PrayerName, string>, loading: 'Memuat…', change: 'Ubah kota dan metode perhitungan di beranda', qibla: 'Arah kiblat', prev: 'Bulan sebelumnya', next: 'Bulan berikutnya', day: 'Hari', note: 'Jadwal dihitung secara astronomis di perangkat Anda dan bisa berbeda beberapa menit dari jadwal resmi setempat.', fmt: 'id-ID' },
+  ur: { names: { fajr: 'فجر', sunrise: 'طلوع', dhuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء' } as Record<PrayerName, string>, loading: 'لوڈ ہو رہا ہے…', change: 'شہر اور حساب کا طریقہ سرورق سے تبدیل کریں', qibla: 'قبلے کی سمت', prev: 'پچھلا مہینہ', next: 'اگلا مہینہ', day: 'دن', note: 'اوقات آپ کی ڈیوائس پر فلکیاتی حساب سے نکالے جاتے ہیں اور سرکاری جدول سے چند منٹ مختلف ہو سکتے ہیں۔', fmt: 'ur-PK' },
 };
 const KEY = 'noor.prayer.v1';
 interface Saved { label: string; s: PrayerSettings; cid?: string; near?: boolean; src?: string }
 
-export default function MonthTimes({ lang = 'ar' }: { lang?: 'ar' | 'en' }) {
+export default function MonthTimes({ lang = 'ar' }: { lang?: 'ar' | 'en' | 'tr' | 'id' | 'ur' }) {
   const t = L[lang];
   const [saved, setSaved] = useState<Saved | null>(null);
   const [ym, setYm] = useState<{ y: number; m: number } | null>(null);

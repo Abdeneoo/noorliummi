@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import Icon from './Icon';
-import { SECTIONS, type Lang } from '@/lib/sections';
+import { sectionsFor, type Lang } from '@/lib/sections';
 
 /** All sections as grouped tiles. `compact` = the «المزيد» sheet (no descriptions). */
 export function FeaturedSections({ lang = 'ar', pick, all }: { lang?: Lang; pick: string[]; all: { href: string; title: string } }) {
-  const flat = SECTIONS[lang].flatMap((g) => g.items); const items = pick.map((h) => flat.find((x) => x.href === h)).filter(Boolean) as typeof flat;
+  const flat = sectionsFor(lang).flatMap((g) => g.items); const items = pick.map((h) => flat.find((x) => x.href === h)).filter(Boolean) as typeof flat;
   return (
     <ul className="sx-feature">
       {items.map((it, i) => <li key={it.href} style={{ '--i': i } as React.CSSProperties}><Link href={it.href} className="sx-tile"><span className="sx-ico"><Icon name={it.icon} /></span><span className="sx-t"><strong>{it.title}</strong>{it.desc && <small>{it.desc}</small>}</span></Link></li>)}
@@ -14,7 +14,7 @@ export function FeaturedSections({ lang = 'ar', pick, all }: { lang?: Lang; pick
 }
 
 export default function SectionsGrid({ lang = 'ar', compact = false, only }: { lang?: Lang; compact?: boolean; only?: string[] }) {
-  const groups = SECTIONS[lang].filter((g) => !only || only.includes(g.id));
+  const groups = sectionsFor(lang).filter((g) => !only || only.includes(g.id));
   let i = 0;
   return (
     <div className={`sx${compact ? ' sx-compact' : ''}`}>

@@ -9,7 +9,11 @@ def is_ar(s):
     letters = [c for c in s if c.isalpha()]
     return bool(letters) and sum(1 for c in letters if AR.match(c)) / len(letters) > 0.5
 FOOT = re.compile(r'(?<=[”"’\'.)\]!?»])\s*\d{1,3}\s*$')
-def clean(s): return FOOT.sub('', re.sub(r'\s+', ' ', s.replace(' ', ' ')).strip())
+# The Indonesian .doc writes the honorifics with a symbol font (private-use code points); they are spelled out here in Arabic.
+GLYPHS = {'\uf072': 'ﷺ', '\uf074': '(رضي الله عنه)', '\uf075': '(عليه السلام)', '\uf055': '(سبحانه وتعالى)'}
+def clean(s):
+    for k, v in GLYPHS.items(): s = s.replace(k, v)
+    return FOOT.sub('', re.sub(r'\s+', ' ', s.replace('\u00a0', ' ')).strip())
 
 def segments(lines, num_ar, num_tr):
     """lines → [{n, ar, t}]: an Arabic run opens a segment; translation lines attach to it."""
@@ -47,7 +51,7 @@ def indonesian(path):
             while j < len(L) and not is_ar(L[j]) and not re.match(r'^\s*\d+\s*[-.]', L[j]) and len(head) < 3:
                 if L[j].strip(): head.append(re.sub(r'\s+', ' ', L[j].strip()))
                 j += 1
-            cur = {'ch': expect, 'title': ' '.join(head)}; chs.append(cur); body = []; expect += 1; i = j; continue
+            cur = {'ch': expect, 'title': clean(' '.join(head))}; chs.append(cur); body = []; expect += 1; i = j; continue
         body.append(L[i]); i += 1
     if cur: cur['items'] = segments(body, NUM_AR, NUM_ID)
     return chs

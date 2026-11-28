@@ -13,7 +13,8 @@ const MOTES = [
   [8, 11, 0, 3], [17, 14, 4, 2], [26, 9, 2, 4], [35, 13, 7, 2], [44, 10, 1, 3], [53, 15, 5, 2],
   [61, 12, 3, 4], [69, 9, 8, 2], [77, 14, 2, 3], [85, 11, 6, 2], [92, 13, 0, 3], [22, 16, 9, 2], [72, 16, 10, 2], [48, 18, 12, 3],
 ];
-type Lang = 'ar' | 'en';
+import type { UiLang } from '@/lib/i18n';
+type Lang = UiLang;
 const C = {
   ar: { alt: 'شعار نور لأمي', title: 'نور لأمي', tag: 'نورٌ لا ينطفئ، وأثرٌ لا ينقطع', ded: 'إهداء',
     // Official dedication text (brand guide) + the owner's dua, shown in full.
@@ -24,6 +25,15 @@ const C = {
     lines: ['To my beloved mother, Amal Magdy Mounir, who has left my sight but never my heart.', 'This project was made seeking the Face of Allah, in the hope that it will be an ongoing charity on her behalf. Please remember her in your prayers, asking Allah for His mercy and forgiveness for her.'],
     dua: '',
     a: 'Open the Quran', b: 'Prayer & Adhan', ha: '/en/quran', hb: '/en/prayer' },
+  tr: { alt: 'Noor Li Ummi logosu', title: 'Noor Li Ummi', tag: 'Hiç sönmeyen bir nur, hiç kesilmeyen bir eser', ded: 'İthaf',
+    lines: ['Gözümden gitse de kalbimden hiç gitmeyen sevgili annem Amal Magdy Mounir’e.', 'Bu proje Allah’ın rızası gözetilerek, onun adına bir sadaka-i cariye olması umuduyla hazırlandı. Lütfen dualarınızda Allah’tan ona rahmet ve mağfiret dileyin.'],
+    dua: '', a: "Kur'an'ı aç", b: 'Namaz ve Ezan', ha: '/tr/quran', hb: '/tr/prayer' },
+  id: { alt: 'Logo Noor Li Ummi', title: 'Noor Li Ummi', tag: 'Cahaya yang tak pernah padam, jejak yang tak pernah putus', ded: 'Persembahan',
+    lines: ['Untuk ibuku tercinta, Amal Magdy Mounir, yang telah pergi dari pandanganku namun tak pernah pergi dari hatiku.', 'Proyek ini dibuat demi mengharap wajah Allah, dengan harapan menjadi sedekah jariyah untuknya. Mohon doakan beliau agar Allah merahmati dan mengampuninya.'],
+    dua: '', a: "Buka Al-Qur'an", b: 'Salat & Azan', ha: '/id/quran', hb: '/id/prayer' },
+  ur: { alt: 'نور لی امی کا لوگو', title: 'Noor Li Ummi', tag: 'ایسا نور جو کبھی نہ بجھے، ایسا اثر جو کبھی ختم نہ ہو', ded: 'انتساب',
+    lines: ['اپنی پیاری والدہ امل مجدی منیر کے نام، جو میری آنکھوں سے تو اوجھل ہو گئیں مگر دل سے کبھی نہیں۔', 'یہ منصوبہ اللہ کی رضا کے لیے، اس امید پر بنایا گیا ہے کہ یہ ان کی طرف سے صدقۂ جاریہ بنے۔ براہ کرم ان کے لیے رحمت و مغفرت کی دعا کریں۔'],
+    dua: '', a: 'قرآن کھولیں', b: 'نماز اور اذان', ha: '/ur/quran', hb: '/ur/prayer' },
 };
 export default function HomeCover({ lang = 'ar' }: { lang?: Lang }) {
   const c = C[lang];

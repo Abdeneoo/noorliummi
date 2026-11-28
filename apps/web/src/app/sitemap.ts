@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = ['/', '/quran', '/prayer', '/adhkar', '/knowledge', '/tafsir', '/hadith', '/names', '/mutashabihat', '/hifz', '/tasbeeh', '/tools', '/sadaqah', '/sources', '/dedication',
     '/en', '/en/quran', '/en/prayer', '/en/adhkar', '/en/knowledge', '/en/names', '/en/sources',
     ...(surahs as { index: number }[]).flatMap((s) => [`/quran/${s.index}`, `/tafsir/${s.index}`, `/en/quran/${s.index}`]),
-    ...ADHKAR.map((c) => `/adhkar/${c.id}`)];
+    ...ADHKAR.map((c) => `/adhkar/${c.id}`),
+    ...['tr', 'id', 'ur'].flatMap((l) => [`/${l}`, `/${l}/quran`, `/${l}/prayer`, `/${l}/times`, `/${l}/adhkar`, `/${l}/sections`, ...(surahs as { index: number }[]).map((s) => `/${l}/quran/${s.index}`), ...ADHKAR.map((c) => `/${l}/adhkar/${c.id}`)])];
   return paths.map((p) => ({ url: `${base}${p}` }));
 }

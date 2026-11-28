@@ -7,9 +7,12 @@ import ThemeToggle from './ThemeToggle';
 import FontSize from './FontSize';
 import SectionsGrid from './SectionsGrid';
 
-type Lang = 'ar' | 'en';
+import { lp, NATIVE, SHORTNAME, switchPath, type UiLang, type XLang } from '@/lib/i18n';
+type Lang = UiLang;
 type Item = { href: string; label: string; icon: string; match?: string[] };
 
+const XNAV: [string, string, string[] | undefined][] = [['', 'home', undefined], ['/quran', 'quran', ['/quran']], ['/prayer', 'prayer', ['/prayer', '/times']], ['/adhkar', 'adhkar', ['/adhkar']], ['/knowledge', 'knowledge', undefined], ['/sadaqah', 'sadaqah', undefined], ['/sections', 'grid', ['/sections', '/search']]];
+function xnav(l: XLang, labels: string[]): Item[] { return XNAV.map(([p, icon, m], i) => ({ href: lp(l, p), label: labels[i], icon, match: m?.map((x) => `/${l}${x}`) })); }
 /** The seven top-level sections from the brand guide. */
 export const NAV: Record<Lang, Item[]> = {
   ar: [
@@ -32,11 +35,35 @@ export const NAV: Record<Lang, Item[]> = {
     { href: '/en/sadaqah', label: 'Sadaqah Jariyah', icon: 'sadaqah', match: ['/en/sadaqah', '/en/dedication'] },
     { href: '/en/tools', label: 'All sections', icon: 'grid', match: ['/en/tools', '/en/hifz', '/en/tasbeeh'] },
   ],
+  tr: xnav('tr', ['Ana Sayfa', "Kur'an", 'Namaz ve Ezan', 'Zikirler', 'İlim', 'Sadaka-i Cariye', 'Tüm bölümler']),
+  id: xnav('id', ['Beranda', "Al-Qur'an", 'Salat & Azan', 'Zikir', 'Ilmu', 'Sedekah Jariyah', 'Semua bagian']),
+  ur: xnav('ur', ['سرورق', 'قرآن', 'نماز اور اذان', 'اذکار', 'علم', 'صدقۂ جاریہ', 'تمام حصے']),
 };
 const SHORT: Record<Lang, Record<string, string>> = {
   ar: { '/prayer': 'الصلاة', '/sadaqah': 'الصدقة', '/sections': 'الأقسام', more: 'الأقسام' },
   en: { '/en/prayer': 'Prayer', '/en/sadaqah': 'Sadaqah', '/en/tools': 'Sections', more: 'Sections' },
+  tr: { '/tr/prayer': 'Namaz', '/en/sadaqah': 'Sadaka', '/tr/sections': 'Bölümler', more: 'Bölümler' },
+  id: { '/id/prayer': 'Salat', '/en/sadaqah': 'Sedekah', '/id/sections': 'Bagian', more: 'Bagian' },
+  ur: { '/ur/prayer': 'نماز', '/en/sadaqah': 'صدقہ', '/ur/sections': 'حصے', more: 'حصے' },
 };
+const UI: Record<Lang, { home: string; main: string; search: string; account: string; quick: string; sources: string; lang: string }> = {
+  ar: { home: 'نور لأمي — الرئيسية', main: 'التنقل الرئيسي', search: 'بحث (Ctrl+K)', account: 'حسابي', quick: 'التنقل السريع', sources: 'المصادر', lang: 'اللغة' },
+  en: { home: 'Noor Li Ummi — Home', main: 'Main', search: 'Search (Ctrl+K)', account: 'My account', quick: 'Quick navigation', sources: 'Sources', lang: 'Language' },
+  tr: { home: 'Noor Li Ummi — Ana Sayfa', main: 'Ana menü', search: 'Ara (Ctrl+K)', account: 'Hesabım', quick: 'Hızlı gezinme', sources: 'Kaynaklar', lang: 'Dil' },
+  id: { home: 'Noor Li Ummi — Beranda', main: 'Menu utama', search: 'Cari (Ctrl+K)', account: 'Akun saya', quick: 'Navigasi cepat', sources: 'Sumber', lang: 'Bahasa' },
+  ur: { home: 'نور لی امی — سرورق', main: 'مرکزی فہرست', search: 'تلاش (Ctrl+K)', account: 'میرا اکاؤنٹ', quick: 'فوری رسائی', sources: 'ماخذ', lang: 'زبان' },
+};
+const ORDER: Lang[] = ['ar', 'en', 'tr', 'id', 'ur'];
+/** Language menu: the same page in every language that has it, else that language's home page. */
+function LangMenu({ lang, path }: { lang: Lang; path: string }) {
+  const ref = useRef<HTMLDetailsElement>(null); useCloseOnOutside(ref);
+  return (
+    <details className="lang-menu" ref={ref}>
+      <summary className="lang-switch" aria-label={UI[lang].lang}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18" /></svg><span className="short">{SHORTNAME[lang]}</span></summary>
+      <ul>{ORDER.map((l) => <li key={l}><Link href={switchPath(path, l)} lang={l} hrefLang={l} aria-current={l === lang ? 'true' : undefined} onClick={() => { try { document.cookie = `noor_lang=${l};path=/;max-age=31536000;samesite=lax`; } catch { /* ignore */ } }}>{NATIVE[l]}</Link></li>)}</ul>
+    </details>
+  );
+}
 
 /** Closes an open <details> menu on a click/tap outside it, on Escape, or when the page scrolls. */
 function useCloseOnOutside(ref: React.RefObject<HTMLDetailsElement | null>) {
@@ -56,12 +83,12 @@ function isActive(path: string, it: Item) {
 
 export function SiteHeader({ lang }: { lang: Lang }) {
   const path = usePathname() || '/';
-  const ar = lang === 'ar';
-  useEffect(() => { const on = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); location.href = document.documentElement.lang === 'ar' ? '/search' : '/en/search'; } }; document.addEventListener('keydown', on); return () => document.removeEventListener('keydown', on); }, []);
+  const ar = lang === 'ar'; const u = UI[lang];
+  useEffect(() => { const on = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); location.href = lp(lang, '/search'); } }; document.addEventListener('keydown', on); return () => document.removeEventListener('keydown', on); }, [lang]);
   return (
     <header className="site">
       <div className="wrap">
-        <Link href={ar ? '/' : '/en'} className="brand" aria-label={ar ? 'نور لأمي — الرئيسية' : 'Noor Li Ummi — Home'}>
+        <Link href={lp(lang, '')} className="brand" aria-label={u.home}>
           <svg className="mark" viewBox="0 0 28 34" aria-hidden="true">
             <defs><radialGradient id="noorGlow" cx="50%" cy="55%" r="50%"><stop offset="0" stopColor="#F6E3B4" /><stop offset=".6" stopColor="#C6A66B" /><stop offset="1" stopColor="#A9853F" /></radialGradient></defs>
             <path className="mark-arch" d="M3 33V15.5C3 8.8 7.8 4 14 1.5 20.2 4 25 8.8 25 15.5V33" />
@@ -69,17 +96,17 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           </svg>
           <span className="wordmark">{ar ? 'نور لأمي' : 'Noor Li Ummi'}</span>
         </Link>
-        <nav className="main" aria-label={ar ? 'التنقل الرئيسي' : 'Main'}>
+        <nav className="main" aria-label={u.main}>
           {NAV[lang].slice(1).map((it) => <Link key={it.href} href={it.href} aria-current={isActive(path, it) ? 'page' : undefined}><span className="full">{it.label}</span><span className="short">{SHORT[lang][it.href] ?? it.label}</span></Link>)}
         </nav>
         <div className="utils">
-          <Link className="util-btn" href={ar ? '/search' : '/en/search'} aria-label={ar ? 'بحث (Ctrl+K)' : 'Search (Ctrl+K)'} title={ar ? 'بحث (Ctrl+K)' : 'Search (Ctrl+K)'} aria-current={path.startsWith('/search') ? 'page' : undefined}>
+          <Link className="util-btn" href={lp(lang, '/search')} aria-label={u.search} title={u.search} aria-current={path.endsWith('/search') ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
           </Link>
-          <Link className="util-btn acct" href="/account" aria-label={ar ? 'حسابي' : 'My account'} title={ar ? 'حسابي' : 'My account'} aria-current={path.startsWith('/account') ? 'page' : undefined}>
+          <Link className="util-btn acct" href="/account" aria-label={u.account} title={u.account} aria-current={path.startsWith('/account') ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" /></svg>
           </Link>
-          <Link className="lang-switch" href={ar ? '/en' : '/'} lang={ar ? 'en' : 'ar'} hrefLang={ar ? 'en' : 'ar'} aria-label={ar ? 'English' : 'العربية'}><span className="full">{ar ? 'English' : 'العربية'}</span><span className="short">{ar ? 'EN' : 'ع'}</span></Link>
+          <LangMenu lang={lang} path={path} />
           <FontSize lang={lang} />
           <ThemeToggle lang={lang} />
         </div>
@@ -97,7 +124,7 @@ export function TabBar({ lang }: { lang: Lang }) {
   const items = NAV[lang];
   const main = items.slice(0, 4);
   return (
-    <nav className="tabbar" aria-label={lang === 'ar' ? 'التنقل السريع' : 'Quick navigation'}>
+    <nav className="tabbar" aria-label={UI[lang].quick}>
       {main.map((it) => (
         <Link key={it.href} href={it.href} aria-current={isActive(path, it) ? 'page' : undefined}>
           <Icon name={it.icon} /><span>{SHORT[lang][it.href] ?? it.label}</span>
@@ -108,9 +135,9 @@ export function TabBar({ lang }: { lang: Lang }) {
         <div className="more-sheet sx-sheet">
           <SectionsGrid lang={lang} compact />
           <div className="sx-sheet-foot">
-            <Link href={lang === 'ar' ? '/sources' : '/en/sources'}>{lang === 'ar' ? 'المصادر' : 'Sources'}</Link>
-            <Link href="/account">{lang === 'ar' ? 'حسابي' : 'Account'}</Link>
-            <Link href={lang === 'ar' ? '/en' : '/'} lang={lang === 'ar' ? 'en' : 'ar'}>{lang === 'ar' ? 'English' : 'العربية'}</Link>
+            <Link href={lang === 'ar' ? '/sources' : '/en/sources'}>{UI[lang].sources}</Link>
+            <Link href="/account">{UI[lang].account}</Link>
+            {ORDER.filter((l) => l !== lang).map((l) => <Link key={l} href={switchPath(path, l)} lang={l}>{NATIVE[l]}</Link>)}
           </div>
         </div>
       </details>

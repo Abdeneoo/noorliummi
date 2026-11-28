@@ -55,7 +55,7 @@ export async function IntlSurah({ lang, n }: { lang: IntlLang; n: number }) {
           </li>))}
       </ol>
       <p className="note">{TR_INFO[lang].title}, v{TR_INFO[lang].version}. {TR_INFO[lang].description}</p>
-      <nav className="pager">{n > 1 ? <Link className="btn ghost" href={`/${lang}/quran/${n - 1}`}>{t.prev}</Link> : <span />}<Link className="btn ghost" href={`/${lang}`}>{t.index}</Link>{n < 114 ? <Link className="btn ghost" href={`/${lang}/quran/${n + 1}`}>{t.next}</Link> : <span />}</nav>
+      <nav className="pager">{n > 1 ? <Link className="btn ghost" href={`/${lang}/quran/${n - 1}`}>{t.prev}</Link> : <span />}<Link className="btn ghost" href={`/${lang}/quran`}>{t.index}</Link>{n < 114 ? <Link className="btn ghost" href={`/${lang}/quran/${n + 1}`}>{t.next}</Link> : <span />}</nav>
     </article>
   );
 }

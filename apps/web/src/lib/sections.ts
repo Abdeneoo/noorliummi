@@ -1,9 +1,10 @@
 /** Every main section of the site, grouped, so each one has a door from the home page, the «المزيد» sheet and /sections. */
-export type Lang = 'ar' | 'en';
+import { lp, type UiLang, type XLang } from './i18n';
+export type Lang = UiLang;
 export interface Sec { href: string; icon: string; title: string; desc?: string }
 export interface SecGroup { id: string; title: string; items: Sec[] }
 
-export const SECTIONS: Record<Lang, SecGroup[]> = {
+export const SECTIONS: Record<'ar' | 'en', SecGroup[]> = {
   ar: [
     { id: 'daily', title: 'عبادتك اليومية', items: [
       { href: '/quran', icon: 'quran', title: 'القرآن الكريم', desc: 'المصحف والتلاوة والتفسير' },
@@ -102,3 +103,28 @@ export const SECTIONS: Record<Lang, SecGroup[]> = {
     ] },
   ],
 };
+
+/** Turkish, Indonesian and Urdu: the English list with translated names. Sections that exist only in English say so. */
+const XT: Record<XLang, { groups: Record<string, string>; t: Record<string, string>; en: string }> = {
+  tr: { en: 'İngilizce', groups: { daily: 'Her gün', seasons: 'İbadetler ve mevsimler', listen: 'Dinle', more: 'Daha fazla' },
+    t: { '/en/quran': "Kur'an-ı Kerim", '/en/prayer': 'Namaz ve Ezan', '/en/adhkar': 'Zikirler', '/en/duas': 'Dualar', '/en/ghusl': 'Gusül', '/en/tasbeeh': 'Tesbih', '/en/today': 'Günüm',
+      '/en/umrah': 'Umre', '/en/ramadan': 'Ramazan', '/en/travel': 'Yolculuk', '/en/reciters': 'Kâriler', '/en/playlists': 'Çalma listeleri', '/en/lessons': 'Sesli dersler', '/mushafs': "Tam Kur'an tilavetleri",
+      '/en/knowledge': 'İlim', '/en/names': "Allah'ın isimleri", '/en/patient': 'Hasta modu', '/en/sadaqah': 'Sadaka-i Cariye', '/athar': 'Eser sayfası', '/en/hifz': 'Hıfz', '/en/tools': 'Araçlar' } },
+  id: { en: 'bahasa Inggris', groups: { daily: 'Setiap hari', seasons: 'Ibadah & musim', listen: 'Dengarkan', more: 'Lainnya' },
+    t: { '/en/quran': "Al-Qur'an", '/en/prayer': 'Salat & Azan', '/en/adhkar': 'Zikir', '/en/duas': 'Doa', '/en/ghusl': 'Mandi wajib', '/en/tasbeeh': 'Tasbih', '/en/today': 'Hariku',
+      '/en/umrah': 'Umrah', '/en/ramadan': 'Ramadan', '/en/travel': 'Perjalanan', '/en/reciters': 'Qari', '/en/playlists': 'Daftar putar', '/en/lessons': 'Kajian audio', '/mushafs': "Murattal Al-Qur'an lengkap",
+      '/en/knowledge': 'Ilmu', '/en/names': 'Asmaul Husna', '/en/patient': 'Mode pasien', '/en/sadaqah': 'Sedekah Jariyah', '/athar': 'Halaman atsar', '/en/hifz': 'Hafalan', '/en/tools': 'Alat' } },
+  ur: { en: 'انگریزی', groups: { daily: 'روزانہ', seasons: 'عبادات اور موسم', listen: 'سنیں', more: 'مزید' },
+    t: { '/en/quran': 'قرآن مجید', '/en/prayer': 'نماز اور اذان', '/en/adhkar': 'اذکار', '/en/duas': 'دعائیں', '/en/ghusl': 'غسل', '/en/tasbeeh': 'تسبیح', '/en/today': 'میرا دن',
+      '/en/umrah': 'عمرہ', '/en/ramadan': 'رمضان', '/en/travel': 'سفر', '/en/reciters': 'قراء', '/en/playlists': 'پلے لسٹس', '/en/lessons': 'آڈیو دروس', '/mushafs': 'مکمل قرآن کی تلاوتیں',
+      '/en/knowledge': 'علم', '/en/names': 'اللہ کے نام', '/en/patient': 'مریض موڈ', '/en/sadaqah': 'صدقۂ جاریہ', '/athar': 'اثر صفحہ', '/en/hifz': 'حفظ', '/en/tools': 'ٹولز' } },
+};
+export function sectionsFor(l: Lang): SecGroup[] {
+  if (l === 'ar' || l === 'en') return SECTIONS[l];
+  const x = XT[l];
+  return SECTIONS.en.map((g) => ({ id: g.id, title: x.groups[g.id] ?? g.title, items: g.items.map((it) => {
+    const neutral = it.href.startsWith('/en') ? it.href.slice(3) : it.href; const href = it.href.startsWith('/en') ? lp(l, neutral) : it.href;
+    const native = href.startsWith(`/${l}`);
+    return { href, icon: it.icon, title: x.t[it.href] ?? it.title, desc: native ? undefined : x.en };
+  }) }));
+}

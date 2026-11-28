@@ -5,7 +5,7 @@ import { METHODS, formatCountdown, formatTime, getPrayerStatus, getScheduleForIn
 import { loadPrefs } from '@/lib/adhan';
 import { CITIES, cityForTimezone, methodForTimezone, nearestCity, nearestCityDist, type City } from '@/lib/cities';
 
-type Lang = 'ar' | 'en';
+type Lang = 'ar' | 'en' | 'tr' | 'id' | 'ur';
 const ORDER: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const KEY = 'noor.prayer.v1';
 const JUMUAH = 'noor.jumuah'; // optional HH:MM set by the user for their mosque
@@ -28,7 +28,7 @@ const T = {
     failed: 'تعذّر تحديد الموقع الآن. اختر مدينتك من القائمة أو أعد المحاولة.',
     qibla: (d: string) => `اتجاه القبلة: ${d}° من الشمال الحقيقي. `,
     note: 'المواقيت محسوبة فلكيًا على جهازك وقد تختلف دقائق عن الجدول الرسمي في بلدك؛ موقعك لا يُرسل إلى أي خادم.',
-    hijri: 'ar-SA-u-ca-islamic-umalqura-nu-arab', greg: 'ar-EG-u-nu-arab', settings: 'المدينة وطريقة الحساب والجمعة', in: 'بعد',
+    hijri: 'ar-SA-u-ca-islamic-umalqura-nu-arab', greg: 'ar-EG-u-nu-arab', settings: 'المدينة وطريقة الحساب والجمعة', in: 'بعد', fajrEnds: 'آخر وقت الفجر (الشروق)', spear: 'ارتفاع الشمس قدر رمح (≈ الشروق + ٢٠ د)', midnight: 'منتصف الليل',
   },
   en: {
     names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } as Record<PrayerName, string>,
@@ -44,7 +44,55 @@ const T = {
     failed: 'Could not get your location right now. Choose your city or try again.',
     qibla: (d: string) => `Qibla: ${d}° from true north. `,
     note: 'Times are calculated astronomically on your device and may differ by a few minutes from your local official timetable. Your location is never sent to any server.',
-    hijri: 'en-u-ca-islamic-umalqura', greg: 'en-GB', settings: 'City, calculation & Jumuah', in: 'in',
+    hijri: 'en-u-ca-islamic-umalqura', greg: 'en-GB', settings: 'City, calculation & Jumuah', in: 'in', fajrEnds: 'Fajr ends (sunrise)', spear: 'Sun risen a spear’s length (≈ sunrise + 20 min)', midnight: 'Islamic midnight',
+  },
+  tr: {
+    names: { fajr: 'İmsak', sunrise: 'Güneş', dhuhr: 'Öğle', asr: 'İkindi', maghrib: 'Akşam', isha: 'Yatsı' } as Record<PrayerName, string>,
+    adhanOff: 'Bu cihazda ezan sesi açık değil.', adhanOn: 'Ezanı aç', jumuah: 'Cuma', jumuahNote: 'Cuma: hesaplanan öğle vakti Cuma vaktinin başlangıcıdır; hutbe ve namaz saatini caminiz belirler.', myJumuah: 'Camimdeki Cuma saati', clear: 'Temizle',
+    title: 'Namaz vakitleri', next: 'Sonraki namaz', current: 'Şu anki namaz', city: 'Şehir', method: 'Hesaplama yöntemi',
+    here: 'Konumunuz', near: (c: string) => `${c} yakını`,
+    gpsOn: (l: string, isHere: boolean) => `Bulunduğunuz konumun vakitleri${isHere ? '' : ` (${l})`}; her ziyarette yenilenir.`,
+    refresh: 'Şimdi yenile', locate: 'Konumumu kullan',
+    auto: (c: string) => `Cihazınızın saat dilimine göre ${c} vakitleri gösteriliyor.`, chosen: (c: string) => `${c} vakitleri gösteriliyor.`, exact: 'Tam konumunuz için:',
+    noGeo: 'Bu tarayıcı konumu desteklemiyor. Lütfen şehrinizi seçin.',
+    asking: 'Vakitleri bulunduğunuz yere göre ayarlamak için konumunuzu bir kez istiyoruz. Konum cihazınızdan çıkmaz.', locating: 'Konumunuz bulunuyor…',
+    denied: 'Konuma izin verilmedi; vakitler seçili şehre göre gösteriliyor. Daha sonra tarayıcı ayarlarından izin verip “Konumumu kullan”a dokunabilirsiniz.',
+    failed: 'Şu anda konumunuz alınamadı. Şehrinizi seçin veya tekrar deneyin.',
+    qibla: (d: string) => `Kıble: gerçek kuzeyden ${d}°. `,
+    note: 'Vakitler cihazınızda astronomik olarak hesaplanır ve resmî takvimden birkaç dakika farklı olabilir. Konumunuz hiçbir sunucuya gönderilmez.',
+    hijri: 'tr-u-ca-islamic-umalqura', greg: 'tr-TR', settings: 'Şehir, hesaplama ve Cuma', in: '', fajrEnds: 'İmsak vaktinin sonu (güneş doğuşu)', spear: 'Güneşin bir mızrak boyu yükselmesi (≈ doğuş + 20 dk)', midnight: 'Gecenin yarısı',
+  },
+  id: {
+    names: { fajr: 'Subuh', sunrise: 'Terbit', dhuhr: 'Zuhur', asr: 'Asar', maghrib: 'Magrib', isha: 'Isya' } as Record<PrayerName, string>,
+    adhanOff: 'Suara azan belum diaktifkan di perangkat ini.', adhanOn: 'Aktifkan azan', jumuah: 'Jumat', jumuahNote: 'Jumat: waktu Zuhur yang dihitung adalah awal waktu Jumat; jam khotbah dan salat ditentukan oleh masjid Anda.', myJumuah: 'Jumat di masjid saya', clear: 'Hapus',
+    title: 'Jadwal salat', next: 'Salat berikutnya', current: 'Salat saat ini', city: 'Kota', method: 'Metode perhitungan',
+    here: 'Lokasi Anda', near: (c: string) => `dekat ${c}`,
+    gpsOn: (l: string, isHere: boolean) => `Jadwal untuk lokasi Anda saat ini${isHere ? '' : ` (${l})`}, diperbarui setiap kunjungan.`,
+    refresh: 'Perbarui sekarang', locate: 'Gunakan lokasi saya',
+    auto: (c: string) => `Menampilkan jadwal ${c}, berdasarkan zona waktu perangkat Anda.`, chosen: (c: string) => `Menampilkan jadwal ${c}.`, exact: 'Untuk lokasi tepat Anda:',
+    noGeo: 'Browser ini tidak mendukung lokasi. Silakan pilih kota Anda.',
+    asking: 'Kami meminta lokasi Anda sekali untuk menyesuaikan jadwal dengan tempat Anda. Lokasi tidak pernah keluar dari perangkat Anda.', locating: 'Mencari lokasi Anda…',
+    denied: 'Lokasi tidak diizinkan, jadi jadwal mengikuti kota yang dipilih. Anda dapat mengizinkannya nanti di pengaturan browser, lalu ketuk “Gunakan lokasi saya”.',
+    failed: 'Lokasi Anda tidak dapat diperoleh saat ini. Pilih kota Anda atau coba lagi.',
+    qibla: (d: string) => `Kiblat: ${d}° dari utara sejati. `,
+    note: 'Jadwal dihitung secara astronomis di perangkat Anda dan bisa berbeda beberapa menit dari jadwal resmi setempat. Lokasi Anda tidak pernah dikirim ke server mana pun.',
+    hijri: 'id-u-ca-islamic-umalqura', greg: 'id-ID', settings: 'Kota, perhitungan & Jumat', in: 'di', fajrEnds: 'Akhir waktu Subuh (terbit)', spear: 'Matahari naik setinggi tombak (≈ terbit + 20 menit)', midnight: 'Tengah malam',
+  },
+  ur: {
+    names: { fajr: 'فجر', sunrise: 'طلوعِ آفتاب', dhuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء' } as Record<PrayerName, string>,
+    adhanOff: 'اس ڈیوائس پر اذان کی آواز فعال نہیں۔', adhanOn: 'اذان فعال کریں', jumuah: 'جمعہ', jumuahNote: 'جمعہ: حساب شدہ ظہر کا وقت جمعہ کے وقت کا آغاز ہے؛ خطبے اور نماز کا وقت آپ کی مسجد طے کرتی ہے۔', myJumuah: 'میری مسجد میں جمعہ', clear: 'صاف کریں',
+    title: 'نماز کے اوقات', next: 'اگلی نماز', current: 'موجودہ نماز', city: 'شہر', method: 'حساب کا طریقہ',
+    here: 'آپ کا مقام', near: (c: string) => `${c} کے قریب`,
+    gpsOn: (l: string, isHere: boolean) => `آپ کے موجودہ مقام کے اوقات${isHere ? '' : ` (${l})`}، ہر بار نئے سرے سے۔`,
+    refresh: 'ابھی تازہ کریں', locate: 'میرا مقام استعمال کریں',
+    auto: (c: string) => `آپ کی ڈیوائس کے ٹائم زون کے مطابق ${c} کے اوقات۔`, chosen: (c: string) => `${c} کے اوقات۔`, exact: 'آپ کے بالکل درست مقام کے لیے:',
+    noGeo: 'یہ براؤزر مقام کی سہولت نہیں دیتا۔ براہ کرم اپنا شہر منتخب کریں۔',
+    asking: 'اوقات کو آپ کے مقام کے مطابق کرنے کے لیے ہم ایک بار آپ کا مقام مانگتے ہیں۔ یہ آپ کی ڈیوائس سے باہر نہیں جاتا۔', locating: 'آپ کا مقام تلاش کیا جا رہا ہے…',
+    denied: 'مقام کی اجازت نہیں ملی، اس لیے اوقات منتخب شہر کے مطابق ہیں۔ بعد میں براؤزر کی ترتیبات سے اجازت دے کر «میرا مقام استعمال کریں» دبائیں۔',
+    failed: 'ابھی آپ کا مقام نہیں مل سکا۔ اپنا شہر منتخب کریں یا دوبارہ کوشش کریں۔',
+    qibla: (d: string) => `قبلہ: حقیقی شمال سے ${d}°۔ `,
+    note: 'اوقات آپ کی ڈیوائس پر فلکیاتی حساب سے نکالے جاتے ہیں اور سرکاری جدول سے چند منٹ مختلف ہو سکتے ہیں۔ آپ کا مقام کسی سرور کو نہیں بھیجا جاتا۔',
+    hijri: 'ur-u-ca-islamic-umalqura', greg: 'ur-PK', settings: 'شہر، حساب اور جمعہ', in: 'میں', fajrEnds: 'فجر کا آخری وقت (طلوعِ آفتاب)', spear: 'سورج کا ایک نیزے کے برابر بلند ہونا (≈ طلوع + 20 منٹ)', midnight: 'نصف شب',
   },
 };
 
@@ -190,15 +238,15 @@ export default function PrayerCard({ lang = 'ar' }: { lang?: Lang }) {
         ))}
       </ul>
       <p className="pp-extra">
-        <span>{lang === 'ar' ? 'آخر وقت الفجر (الشروق)' : 'Fajr ends (sunrise)'}: <b>{formatTime(day.times.sunrise, tz)}</b></span>
-        <span>{lang === 'ar' ? 'ارتفاع الشمس قدر رمح (≈ الشروق + ٢٠ د)' : 'Sun risen a spear’s length (≈ sunrise + 20 min)'}: <b>{formatTime(new Date(day.times.sunrise.getTime() + 20 * 60000), tz)}</b></span>
-        <span>{lang === 'ar' ? 'منتصف الليل' : 'Islamic midnight'}: <b>{formatTime(day.middleOfTheNight, tz)}</b></span>
+        <span>{lang === 'ar' ? 'آخر وقت الفجر (الشروق)' : t.fajrEnds}: <b>{formatTime(day.times.sunrise, tz)}</b></span>
+        <span>{lang === 'ar' ? 'ارتفاع الشمس قدر رمح (≈ الشروق + ٢٠ د)' : t.spear}: <b>{formatTime(new Date(day.times.sunrise.getTime() + 20 * 60000), tz)}</b></span>
+        <span>{lang === 'ar' ? 'منتصف الليل' : t.midnight}: <b>{formatTime(day.middleOfTheNight, tz)}</b></span>
         <span>{lang === 'ar' ? 'الثلث الأخير' : 'Last third'}: <b>{formatTime(day.lastThirdOfTheNight, tz)}</b></span>
         {lang === 'ar' && <a href="/fiqh/salah/15#m7">أوقات النهي</a>}
       </p>
       {saved.src !== 'gps' && <p className="pp-hint">{saved.src === 'auto' ? t.auto(placeLabel) : t.chosen(placeLabel)}{' '}{t.exact}{' '}<button type="button" className="linkish" onClick={() => locate()}>{t.locate}</button></p>}
       {geoMsg && <p className="note" role="status">{geoMsg}</p>}
-      {!adhanOn && <p className="pp-hint">{t.adhanOff} <a href={lang === 'en' ? '/en/adhan' : '/adhan'}>{t.adhanOn}</a></p>}
+      {!adhanOn && <p className="pp-hint">{t.adhanOff} <a href={lang === 'ar' ? '/adhan' : '/en/adhan'}>{t.adhanOn}</a></p>}
       {isFriday && <p className="note">{t.jumuahNote}</p>}
       <details className="pp-settings">
         <summary>{t.settings}</summary>
@@ -210,7 +258,7 @@ export default function PrayerCard({ lang = 'ar' }: { lang?: Lang }) {
           </select></div>
           <div className="field"><label htmlFor="method">{t.method}</label>
           <select id="method" value={saved.s.method} onChange={(e) => update({ ...saved, s: { ...saved.s, method: e.target.value as MethodId } })}>
-            {Object.entries(METHODS).map(([id, m]) => <option key={id} value={id}>{m[lang]}</option>)}
+            {Object.entries(METHODS).map(([id, m]) => <option key={id} value={id}>{m[lang === 'ar' ? 'ar' : 'en']}</option>)}
           </select></div>
           <div className="field"><label htmlFor="hadj">{lang === 'ar' ? 'تعديل التاريخ الهجري' : 'Hijri date adjustment'}</label>
           <select id="hadj" value={hadj} onChange={(e) => { const v = Number(e.target.value); setHadj(v); try { localStorage.setItem('noor.hadj', String(v)); } catch { /* ignore */ } }}>

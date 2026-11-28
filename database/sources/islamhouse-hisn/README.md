@@ -1,7 +1,7 @@
 # Hisn al-Muslim — Turkish and Indonesian (IslamHouse Word editions)
 
 Extracted verbatim with `apps/web/scripts/extract-hisn-doc.py` from the publisher's .doc files (LibreOffice text export).
-Only numbering prefixes and footnote markers were removed; nothing was reworded or machine-translated.
+Only numbering prefixes and footnote markers were removed, and the Indonesian file's symbol-font honorifics (private-use U+F072, F074, F075, F055) are written out in Arabic (ﷺ, رضي الله عنه, عليه السلام, سبحانه وتعالى); nothing was reworded or machine-translated.
 
 | file | IslamHouse item | edition | translator / reviewer | publisher | source .doc SHA-256 |
 |---|---|---|---|---|---|

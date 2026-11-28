@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> };
-type Lang = 'ar' | 'en';
+type Lang = 'ar' | 'en' | 'tr' | 'id' | 'ur';
 const T = {
   ar: { h: 'نور لأمي معك في كل مكان', p: 'ثبّته على موبايلك أو كمبيوترك كتطبيق، يفتح بلمسة ويعمل دون إنترنت.',
     phone: 'على الموبايل', phoneD: 'أيقونة على الشاشة الرئيسية، وتنبيه الأذان.', pc: 'على الكمبيوتر', pcD: 'نافذة مستقلة مثل أي برنامج.', ext: 'إضافة كروم', extD: 'المواقيت والأذان وتذكير الورد في المتصفح.',
@@ -14,6 +14,18 @@ const T = {
     phone: 'On your phone', phoneD: 'An icon on your home screen, with adhan alerts.', pc: 'On your computer', pcD: 'Its own window, like any program.', ext: 'Chrome extension', extD: 'Prayer times, adhan and reminders in your browser.',
     install: 'Install now', installed: 'Installed on this device', how: 'How to install', details: 'Details',
     ios: 'iPhone: open the site in Safari, tap Share ⎋, then “Add to Home Screen”.', android: 'Android: in Chrome’s ⋮ menu choose “Install app” or “Add to Home screen”.', desk: 'Computer: in Chrome or Edge click the install icon in the address bar.' },
+  tr: { h: 'Noor Li Ummi her yerde yanınızda', p: 'Telefonunuza veya bilgisayarınıza uygulama gibi kurun. Tek dokunuşla açılır, internetsiz çalışır.',
+    phone: 'Telefonda', phoneD: 'Ana ekranda bir simge ve ezan bildirimleri.', pc: 'Bilgisayarda', pcD: 'Her program gibi kendi penceresinde.', ext: 'Chrome uzantısı', extD: 'Tarayıcınızda namaz vakitleri, ezan ve hatırlatmalar.',
+    install: 'Şimdi kur', installed: 'Bu cihazda kurulu', how: 'Nasıl kurulur', details: 'Ayrıntılar',
+    ios: 'iPhone: siteyi Safari’de açın, Paylaş ⎋ düğmesine, ardından “Ana Ekrana Ekle”ye dokunun.', android: 'Android: Chrome’un ⋮ menüsünden “Uygulamayı yükle” veya “Ana ekrana ekle”yi seçin.', desk: 'Bilgisayar: Chrome veya Edge’de adres çubuğundaki yükleme simgesine tıklayın.' },
+  id: { h: 'Noor Li Ummi menemani Anda di mana saja', p: 'Pasang di ponsel atau komputer seperti aplikasi. Terbuka dengan sekali ketuk dan berfungsi tanpa internet.',
+    phone: 'Di ponsel', phoneD: 'Ikon di layar utama, dengan notifikasi azan.', pc: 'Di komputer', pcD: 'Jendela sendiri, seperti program lainnya.', ext: 'Ekstensi Chrome', extD: 'Jadwal salat, azan, dan pengingat di browser Anda.',
+    install: 'Pasang sekarang', installed: 'Sudah terpasang di perangkat ini', how: 'Cara memasang', details: 'Detail',
+    ios: 'iPhone: buka situs di Safari, ketuk Bagikan ⎋, lalu “Tambahkan ke Layar Utama”.', android: 'Android: di menu ⋮ Chrome pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.', desk: 'Komputer: di Chrome atau Edge klik ikon instal di bilah alamat.' },
+  ur: { h: 'نور لی امی ہر جگہ آپ کے ساتھ', p: 'اسے اپنے موبائل یا کمپیوٹر پر ایپ کی طرح انسٹال کریں۔ ایک ٹچ سے کھلتی ہے اور انٹرنیٹ کے بغیر چلتی ہے۔',
+    phone: 'موبائل پر', phoneD: 'ہوم اسکرین پر آئیکن، اذان کی اطلاع کے ساتھ۔', pc: 'کمپیوٹر پر', pcD: 'کسی بھی پروگرام کی طرح الگ ونڈو۔', ext: 'کروم ایکسٹینشن', extD: 'براؤزر میں نماز کے اوقات، اذان اور یاد دہانیاں۔',
+    install: 'ابھی انسٹال کریں', installed: 'اس ڈیوائس پر انسٹال ہے', how: 'انسٹال کرنے کا طریقہ', details: 'تفصیل',
+    ios: 'آئی فون: سائٹ سفاری میں کھولیں، شیئر ⎋ دبائیں، پھر «ہوم اسکرین میں شامل کریں»۔', android: 'اینڈرائیڈ: کروم کے ⋮ مینو سے «ایپ انسٹال کریں» یا «ہوم اسکرین میں شامل کریں» منتخب کریں۔', desk: 'کمپیوٹر: کروم یا ایج میں ایڈریس بار کے انسٹال آئیکن پر کلک کریں۔' },
 };
 
 function Art() {

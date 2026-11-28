@@ -1024,3 +1024,12 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -24px rgba(1
   .adm-body table { display: block; overflow-x: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .adm-body, .adm-login-card { animation: none; } .adm-side { transition: none; } }
+
+/* Language menu */
+.lang-menu { position: relative; }
+.lang-menu > summary { list-style: none; cursor: pointer; gap: 5px; }
+.lang-menu > summary::-webkit-details-marker { display: none; }
+.lang-menu ul { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 70; list-style: none; margin: 0; padding: 6px; min-width: 190px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); animation: fadeUp .18s var(--ease) both; }
+.lang-menu li a { display: block; padding: 9px 12px; border-radius: 9px; color: var(--text); text-decoration: none; font-size: .95rem; }
+.lang-menu li a:hover { background: var(--tint); }
+.lang-menu li a[aria-current] { background: var(--emerald-deep); color: var(--ivory); font-weight: 600; }
