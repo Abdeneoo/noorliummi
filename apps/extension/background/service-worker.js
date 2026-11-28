@@ -4,6 +4,10 @@
 import { NAMES, PRAYERS, placeOf, timesFor, fastReason } from '../lib/engine.js';
 import { ADHKAR } from '../lib/adhkar.js';
 import { BASE, DEFAULTS, getSettings, getState, setState } from '../lib/config.js';
+import { XL, xt, browserLang } from '../lib/xlang.js';
+let NL = 'ar'; // language of the notification being shown
+const XPATHS = ['/quran', '/adhkar', '/prayer', '/times', '/umrah', '/sections', '/search'];
+const xurl = (u) => { if (!u || !XL.includes(NL) || !u.startsWith(BASE)) return u; const path = u.slice(BASE.length); return XPATHS.some((p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`)) ? `${BASE}/${NL}${path}` : u; };
 
 const minutes = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + m; };
 const muted = (s) => Boolean(s.muteUntil && Date.now() < s.muteUntil);
@@ -13,7 +17,7 @@ function quiet(s, now = new Date()) {
   const a = minutes(s.sleepStart), b = minutes(s.sleepEnd), m = now.getHours() * 60 + now.getMinutes();
   return a <= b ? m >= a && m < b : m >= a || m < b;
 }
-const notify = (id, title, message, url, silent = false) => chrome.notifications.create(id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title, message, priority: silent ? 0 : 2, silent }, () => { if (url) setState({ [`url:${id}`]: url }); });
+const notify = (id, title0, message0, url0, silent = false) => { const title = xt(NL, title0), message = xt(NL, message0), url = xurl(url0); return chrome.notifications.create(id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title, message, priority: silent ? 0 : 2, silent }, () => { if (url) setState({ [`url:${id}`]: url }); }); };
 chrome.notifications.onClicked.addListener(async (id) => { const st = await getState(); const url = st[`url:${id}`]; if (url) chrome.tabs.create({ url }); chrome.notifications.clear(id); });
 
 let fxAudio = null; // Firefox: no offscreen documents, but its background page can play audio directly.
@@ -71,9 +75,9 @@ async function badge() {
 }
 /** Right-click a selection → search it on the site (only when the user chooses it). */
 function menus() { chrome.contextMenus.removeAll(() => chrome.contextMenus.create({ id: 'noor-search', title: 'ابحث في نور لأمي عن «%s»', contexts: ['selection'] })); }
-chrome.contextMenus.onClicked.addListener((info) => { if (info.menuItemId === 'noor-search' && info.selectionText) chrome.tabs.create({ url: `${BASE}/search?q=${encodeURIComponent(info.selectionText.trim().slice(0, 100))}` }); });
+chrome.contextMenus.onClicked.addListener((info) => { if (info.menuItemId === 'noor-search' && info.selectionText) chrome.tabs.create({ url: `${BASE}${XL.includes(NL) ? `/${NL}` : ''}/search?q=${encodeURIComponent(info.selectionText.trim().slice(0, 100))}` }); });
 
-chrome.runtime.onInstalled.addListener(async () => { const cur = await chrome.storage.local.get('settings'); if (!cur.settings) await chrome.storage.local.set({ settings: DEFAULTS }); menus(); await schedule(); badge(); });
+chrome.runtime.onInstalled.addListener(async () => { const cur = await chrome.storage.local.get('settings'); if (!cur.settings) await chrome.storage.local.set({ settings: { ...DEFAULTS, lang: browserLang() } }); menus(); await schedule(); badge(); });
 chrome.runtime.onStartup.addListener(() => { menus(); schedule(); badge(); });
 chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.settings) { schedule(); badge(); } });
 chrome.runtime.onMessage.addListener((msg, _s, reply) => {
@@ -83,7 +87,7 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
-  const s = await getSettings(); const now = new Date(); const lang = s.lang === 'en' ? 'en' : 'ar';
+  const s = await getSettings(); const now = new Date(); NL = s.lang || 'ar'; const lang = NL === 'ar' ? 'ar' : 'en';
   const city = placeOf(s); const cityName = lang === 'en' ? city.en : city.ar;
   const [kind, p] = alarm.name.split(':');
   if (kind === 'daily') return schedule();
