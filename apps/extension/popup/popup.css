@@ -201,3 +201,9 @@ html[dir="ltr"] .dhikr-text, html[dir="ltr"] #dhikrRef, html[dir="ltr"] #hadithR
 .seg3 { grid-template-columns: 1fr 1fr 1fr; }
 #epsBox strong { display: block; margin: 6px 0 8px; }
 [hidden] { display: none !important; }
+
+.radio-row { display: grid; gap: 6px; margin: 10px 0 0; }
+.radio-row > span { font-size: 12px; color: var(--gold); font-weight: 700; }
+.radio-btn { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; text-align: start; }
+.radio-btn i { width: 8px; height: 8px; border-radius: 50%; background: #ff5a4a; flex: none; animation: livePulse 1.4s ease-in-out infinite; }
+@keyframes livePulse { 50% { opacity: .3; } }

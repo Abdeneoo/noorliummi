@@ -99,6 +99,8 @@ export function bindListen(getLang) {
   $('plRate').onchange = (e) => cmd({ type: 'P_RATE', rate: Number(e.target.value) });
   $('plSeek').addEventListener('input', () => { seeking = true; if (state?.duration) $('plCur').textContent = fmt((Number($('plSeek').value) / 1000) * state.duration); });
   $('plSeek').addEventListener('change', () => { seeking = false; cmd({ type: 'P_SEEK', to: Number($('plSeek').value) / 1000 }); });
+  // Live radio: the broadcaster's official player in a small window (their streams cannot be embedded elsewhere).
+  document.querySelectorAll('[data-radio]').forEach((b) => { b.onclick = () => { chrome.runtime.sendMessage({ type: 'P_STATE' }).then((st) => { if (st?.playing) cmd({ type: 'P_TOGGLE' }); }).catch(() => {}); chrome.windows.create({ url: b.dataset.radio, type: 'popup', width: 460, height: 720 }); }; });
   $('mushafFilter').addEventListener('input', fillAlbums);
   $('playSurahBtn').onclick = playSurah;
   const seg = (k) => { for (const [b, t] of [['segQ', 'tabQ'], ['segS', 'tabS'], ['segL', 'tabL']]) { $(b).classList.toggle('on', b === k); $(t).classList.toggle('hidden', b !== k); }
