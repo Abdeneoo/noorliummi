@@ -72,7 +72,8 @@ export const locale = (l) => ({ ar: 'ar-EG', en: 'en-GB', tr: 'tr-TR', id: 'id-I
 /** Applies the dictionary to every element marked in the popup. */
 export function applyDom(l) {
   const d = t(l);
-  document.querySelectorAll('[data-t]').forEach((e) => { const v = d[e.dataset.t]; if (typeof v === 'string') e.textContent = v; });
+  // Icons are drawn beside the labels, so a leading emoji in a translation is dropped.
+  document.querySelectorAll('[data-t]').forEach((e) => { const v = d[e.dataset.t]; if (typeof v === 'string') e.textContent = v.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, ''); });
   document.querySelectorAll('[data-t-title]').forEach((e) => { const v = d[e.dataset.tTitle]; if (v) { e.title = v; e.setAttribute('aria-label', v); } });
   document.querySelectorAll('[data-t-ph]').forEach((e) => { const v = d[e.dataset.tPh]; if (v) e.placeholder = v; });
   document.querySelectorAll('[data-t-min]').forEach((e) => { e.textContent = `${num(l, e.dataset.tMin)} ${d.min}`; });

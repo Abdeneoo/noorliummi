@@ -2,6 +2,7 @@
 import { BASE } from '../lib/config.js';
 import { SURAHS } from '../lib/surahs.js';
 import { t as dict, num } from '../lib/i18n.js';
+import { svg, setIcon } from '../lib/icons.js';
 const $ = (id) => document.getElementById(id);
 let L = 'ar'; let state = null; let lessonPage = 1; let lessonCat = 0; let seeking = false;
 const T = () => dict(L);
@@ -17,9 +18,9 @@ async function cmd(msg) {
 function render(s) {
   state = s; const tr = s?.track; const d = T();
   $('plTitle').textContent = tr ? tr.title : d.nothing; $('plSub').textContent = tr ? tr.sub || '' : '';
-  $('plKind').textContent = tr ? (s.live ? '📻' : tr.kind === 'quran' ? '📖' : '🎓') : '🎧';
+  setIcon($('plKind'), tr ? (s.live ? 'radio' : tr.kind === 'quran' ? 'book' : 'cap') : 'headphones', 20);
   document.querySelectorAll('#radioList li').forEach((li) => li.classList.toggle('on-air', li.dataset.slug === s?.live));
-  $('plToggle').textContent = s?.playing ? '⏸' : '▶'; $('plLoading').hidden = !s?.loading;
+  setIcon($('plToggle'), s?.playing ? 'pause' : 'play', 22, true); $('plLoading').hidden = !s?.loading;
   if (!seeking) $('plSeek').value = s?.duration ? Math.round((s.time / s.duration) * 1000) : 0;
   $('plCur').textContent = fmt(s?.time); $('plDur').textContent = fmt(s?.duration);
   $('plRate').value = String(s?.rate || 1);
@@ -36,9 +37,9 @@ async function loadRadio() {
   if (!stations.length) { const li = document.createElement('li'); li.className = 'muted small'; li.textContent = d.offline || '—'; ul.append(li); return; }
   for (const s of stations) {
     const li = document.createElement('li'); li.dataset.slug = s.slug; const b = document.createElement('button'); b.type = 'button'; b.className = 'row';
-    const t = document.createElement('strong'); t.textContent = `▶ ${L === 'ar' || !s.title_en ? s.title_ar : s.title_en}`;
+    const t = document.createElement('strong'); t.textContent = L === 'ar' || !s.title_en ? s.title_ar : s.title_en;
     const n = document.createElement('span'); n.className = 'now'; n.textContent = s.now ? `${d.onAir}: ${s.programme ? `${s.programme} — ` : ''}${s.now.title}` : '';
-    b.append(t, n); b.onclick = () => { fetch(`${BASE}/api/radio/${s.slug}?listen=1`).catch(() => {}); cmd({ type: 'P_RADIO', slug: s.slug, api: `${BASE}/api/radio` }); };
+    const av = document.createElement('span'); av.className = 'avatar ic-av'; av.innerHTML = svg('radio', 16); const meta = document.createElement('span'); meta.className = 'row-meta'; meta.append(t, n); b.append(av, meta); b.onclick = () => { fetch(`${BASE}/api/radio/${s.slug}?listen=1`).catch(() => {}); cmd({ type: 'P_RADIO', slug: s.slug, api: `${BASE}/api/radio` }); };
     li.append(b); ul.append(li);
   }
   if (state) render(state);
@@ -58,11 +59,13 @@ function row(title, sub, onClick, extra) {
 function fillReciters() {
   const q = fold($('recSearch').value.trim()); const ul = $('recList'); ul.textContent = '';
   const list = q ? reciters.filter((r) => fold(r.name).includes(q) || fold(r.en).includes(q)) : reciters.slice(0, shown);
-  for (const r of list) { const ar = document.createElement('span'); ar.className = 'row-go'; ar.textContent = '‹'; ul.append(row(rName(r), r.versions.length > 1 ? `${num(L, r.versions.length)} ${T().versions}` : '', () => openReciter(r), ar)); }
+  for (const r of list) { const ar = document.createElement('span'); ar.className = 'row-go flip'; ar.innerHTML = svg('chevL', 16);
+    const li = row(rName(r), r.versions.length > 1 ? `${num(L, r.versions.length)} ${T().versions}` : '', () => openReciter(r), ar);
+    const av = document.createElement('span'); av.className = 'avatar'; av.textContent = (r.name.replace(/^(الشيخ|شيخ)\s+/, '').match(/[\p{L}]/u) || ['؟'])[0]; li.querySelector('.row').prepend(av); ul.append(li); }
   $('recMore').hidden = Boolean(q) || shown >= reciters.length; $('recMore').textContent = `${T().moreReciters} (${num(L, reciters.length)})`;
   $('recMsg').textContent = q && !list.length ? T().empty : '';
   const fav = $('recFav'); fav.textContent = '';
-  for (const id of favs) { const r = reciters.find((x) => x.id === id); if (!r) continue; const c = document.createElement('button'); c.className = 'chip on'; c.textContent = `★ ${rName(r)}`; c.onclick = () => openReciter(r); fav.append(c); }
+  for (const id of favs) { const r = reciters.find((x) => x.id === id); if (!r) continue; const c = document.createElement('button'); c.className = 'chip on'; c.innerHTML = `${svg('star', 13, true)}<span></span>`; c.lastChild.textContent = rName(r); c.onclick = () => openReciter(r); fav.append(c); }
 }
 async function loadReciters() {
   $('recMsg').textContent = T().loadingList;
@@ -81,12 +84,12 @@ async function fillSurahs() {
   try { curFiles = await filesFor(curVer); } catch { curFiles = []; $('recMsg').textContent = T().loadErr; }
   for (const f of curFiles) {
     if (q && !fold(sName(f.n)).includes(q) && !fold(SURAHS[f.n - 1][0]).includes(q) && String(f.n) !== q) continue;
-    const ic = document.createElement('span'); ic.className = 'row-go'; ic.textContent = '▶';
-    const li = row(`${num(L, f.n)} · ${L === 'ar' ? '' : ''}${sName(f.n)}`, '', () => playFrom(f.n), ic); li.dataset.url = f.url; ul.append(li);
+    const ic = document.createElement('span'); ic.className = 'row-go'; ic.innerHTML = svg('play', 14, true);
+    const li = row(sName(f.n), '', () => playFrom(f.n), ic); const no = document.createElement('span'); no.className = 'sno'; no.textContent = num(L, f.n); li.querySelector('.row').prepend(no); li.dataset.url = f.url; ul.append(li);
   }
   if (state) render(state);
 }
-function setStar() { const on = favs.includes(curRec.id); $('recStar').textContent = on ? '★' : '☆'; $('recStar').setAttribute('aria-pressed', String(on)); }
+function setStar() { const on = favs.includes(curRec.id); setIcon($('recStar'), 'star', 18, on); $('recStar').classList.toggle('active', on); $('recStar').setAttribute('aria-pressed', String(on)); }
 async function openReciter(r, verId) {
   curRec = r; curVer = r.versions.find((v) => v.id === verId) || r.versions[0];
   $('recBrowse').hidden = true; $('recPage').hidden = false; $('recName').textContent = rName(r); setStar();
@@ -104,14 +107,14 @@ async function playFrom(n) {
 let series = [];
 function showEps(x) {
   $('seriesList').hidden = true; $('epsBox').hidden = false; $('epsTitle').textContent = x.title; const ul = $('epsList'); ul.textContent = '';
-  x.eps.forEach((e, i) => { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'lesson-play'; b.textContent = '▶';
+  x.eps.forEach((e, i) => { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'lesson-play'; b.innerHTML = svg('play', 14, true);
     const m = document.createElement('div'); m.className = 'lesson-meta'; const ti = document.createElement('strong'); ti.textContent = `${num(L, i + 1)}. ${e.title}`; const sm = document.createElement('small'); sm.className = 'muted'; sm.textContent = fmt(e.s); m.append(ti, sm); li.append(b, m); ul.append(li);
     b.onclick = () => cmd({ type: 'P_PLAY', index: i, queue: x.eps.map((ep, k) => ({ url: ep.url, kind: 'lesson', title: ep.title, sub: `${x.title} · ${k + 1}/${x.eps.length}` })) }); });
 }
 async function loadSeries() {
   $('seriesMsg').textContent = T().loadingList;
   try { const j = await cached('noor.series', `${BASE}/api/v1/series`, 24); series = j.items || []; $('seriesBy').textContent = `${j.lecturer || ''} — ${T().seriesSrc}`; const ul = $('seriesList'); ul.textContent = '';
-    for (const x of series) { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'lesson-play'; b.textContent = '▶';
+    for (const x of series) { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'lesson-play'; b.innerHTML = svg('play', 14, true);
       const m = document.createElement('div'); m.className = 'lesson-meta'; const ti = document.createElement('strong'); ti.textContent = x.title; const sm = document.createElement('small'); sm.className = 'muted'; sm.textContent = `${num(L, x.eps.length)} ${T().eps} · ${x.about}`; m.append(ti, sm); li.append(b, m); ul.append(li);
       li.style.cursor = 'pointer'; m.onclick = () => showEps(x);
       b.onclick = () => cmd({ type: 'P_PLAY', index: 0, queue: x.eps.map((ep, k) => ({ url: ep.url, kind: 'lesson', title: ep.title, sub: `${x.title} · ${k + 1}/${x.eps.length}` })) }); }
@@ -126,7 +129,7 @@ async function loadLessons(reset) {
     const j = await cached(`ih.lessons.${lang}.${lessonCat}.${lessonPage}`, `${BASE}/api/v1/lessons?lang=${lang}&page=${lessonPage}${lessonCat ? `&cat=${lessonCat}` : ''}`, 6);
     const cats = $('lessonCats'); if (reset) { cats.textContent = ''; if ((j.cats || []).length) { const all = [[0, T().latest], ...j.cats]; for (const [id, title] of all) { const b = document.createElement('button'); b.className = `chip${id === lessonCat ? ' on' : ''}`; b.textContent = title; b.onclick = () => { lessonCat = id; loadLessons(true); }; cats.append(b); } } }
     for (const x of j.items || []) {
-      const li = document.createElement('li'); const btn = document.createElement('button'); btn.className = 'lesson-play'; btn.textContent = '▶';
+      const li = document.createElement('li'); const btn = document.createElement('button'); btn.className = 'lesson-play'; btn.innerHTML = svg('play', 14, true);
       const meta = document.createElement('div'); meta.className = 'lesson-meta'; const ti = document.createElement('strong'); ti.textContent = x.title; const by = document.createElement('small'); by.className = 'muted';
       by.textContent = [x.by?.join('، '), x.files.length > 1 ? `${num(L, x.files.length)} ${T().parts}` : ''].filter(Boolean).join(' · ');
       meta.append(ti, by); li.append(btn, meta); $('lessonList').append(li);

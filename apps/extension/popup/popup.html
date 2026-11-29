@@ -9,7 +9,7 @@
   <body data-theme="dark">
     <header class="header">
       <div class="brand">
-        <span class="brand-dot"></span>
+        <img class="brand-logo" src="../icons/icon48.png" alt="" width="30" height="30" />
         <div>
           <h1 id="brandTitle" data-t="brand">نور لأمي</h1>
           <p id="hijriDate" class="hijri">...</p>
@@ -17,60 +17,60 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="muteBtn" class="icon-btn" data-t-title="muteHour" title="كتم الإشعارات ساعة">🔔</button>
-        <button id="themeBtn" class="icon-btn" data-t-title="theme" title="تبديل المظهر">🌙</button>
-        <button id="tabToggleBtn" class="icon-btn" title="الإعدادات">⚙️</button>
+        <button id="muteBtn" class="icon-btn" data-t-title="muteHour" title="كتم الإشعارات ساعة" data-ic="bell"></button>
+        <button id="themeBtn" class="icon-btn" data-t-title="theme" title="تبديل المظهر"></button>
+        <button id="tabToggleBtn" class="icon-btn" title="الإعدادات"></button>
       </div>
     </header>
 
     <main id="homeView" class="view">
-      <button id="adhanStopBar" type="button" class="adhan-stop" hidden data-t="stopAdhanNow">⏹ إيقاف الأذان</button>
+      <button id="adhanStopBar" type="button" class="adhan-stop" hidden><span data-ic="stop"></span><span data-t="stopAdhanNow">إيقاف الأذان</span></button>
 
       <!-- Next prayer: one line; tap for today's times -->
       <button id="prayerStrip" type="button" class="prayer-strip" aria-expanded="false">
-        <span class="ps-name"><span id="nextPrayerLabel" class="muted small">الصلاة القادمة</span> <strong id="nextPrayerName">العصر</strong></span>
+        <span class="ps-ic" data-ic="clock"></span><span class="ps-name"><span id="nextPrayerLabel" class="muted small">الصلاة القادمة</span> <strong id="nextPrayerName">العصر</strong></span>
         <span id="countdown" class="countdown">00:00:00</span>
-        <span id="cityBadge" class="badge">الرياض</span>
+        <span class="badge"><span data-ic="pin" data-ic-size="12"></span><span id="cityBadge">الرياض</span></span>
       </button>
       <div id="prayerGrid" class="prayer-grid" hidden></div>
 
       <!-- The player: always here -->
       <section class="player-card" id="playerCard">
-        <div class="pl-head"><span class="pl-badge" id="plKind">🎧</span><div class="pl-meta"><strong id="plTitle" data-t="nothing">اختر قارئًا وسورة</strong><small id="plSub" class="muted small"></small></div>
-          <button id="plToggle" class="pl-btn pl-main" data-t-title="playPause" title="تشغيل / إيقاف">▶</button></div>
+        <div class="pl-head"><span class="pl-badge" id="plKind"></span><div class="pl-meta"><strong id="plTitle" data-t="nothing">اختر قارئًا وسورة</strong><small id="plSub" class="muted small"></small></div>
+          <button id="plToggle" class="pl-btn pl-main" data-t-title="playPause" title="تشغيل / إيقاف"></button></div>
         <input type="range" id="plSeek" min="0" max="1000" value="0" aria-label="seek" />
         <div class="pl-time"><span id="plCur">0:00</span><span id="plLoading" class="muted small" hidden>…</span><span id="plDur">0:00</span></div>
         <div class="pl-ctrls">
-          <button id="plPrev" class="pl-btn" data-t-title="prev" title="السابق">⏮</button>
-          <button id="plBack" class="pl-btn" data-t-title="back15" title="رجوع ١٥ ثانية">↺15</button>
-          <button id="plFwd" class="pl-btn" data-t-title="fwd15" title="تقديم ١٥ ثانية">15↻</button>
-          <button id="plNext" class="pl-btn" data-t-title="nextTrack" title="التالي">⏭</button>
+          <button id="plStop" class="pl-btn" data-t-title="stopPlay" title="إيقاف" data-ic="stop"></button>
+          <button id="plPrev" class="pl-btn" data-t-title="prev" title="السابق" data-ic="prev"></button>
+          <button id="plBack" class="pl-btn" data-t-title="back15" title="رجوع ١٥ ثانية"><span data-ic="back" data-ic-size="16"></span><small>15</small></button>
+          <button id="plFwd" class="pl-btn" data-t-title="fwd15" title="تقديم ١٥ ثانية"><small>15</small><span data-ic="fwd" data-ic-size="16"></span></button>
+          <button id="plNext" class="pl-btn" data-t-title="nextTrack" title="التالي" data-ic="next"></button>
           <select id="plRate" aria-label="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-          <button id="plStop" class="pl-btn" data-t-title="stopPlay" title="إيقاف">⏹</button>
         </div>
       </section>
       <button id="miniPlayer" hidden><span id="miniIcon"></span><span id="miniTitle"></span></button>
 
       <div class="seg seg4" role="tablist">
-        <button id="segQ" class="on" data-t="tQuran">القرآن</button>
-        <button id="segR" data-t="tRadio">الإذاعة</button>
-        <button id="segL" data-t="tLessons">الدروس</button>
-        <button id="segD" data-t="tToday">اليوم</button>
+        <button id="segQ" class="on"><span data-ic="book"></span><span data-t="tQuran">القرآن</span></button>
+        <button id="segR"><span data-ic="radio"></span><span data-t="tRadio">الإذاعة</span></button>
+        <button id="segL"><span data-ic="cap"></span><span data-t="tLessons">الدروس</span></button>
+        <button id="segD"><span data-ic="today"></span><span data-t="tToday">اليوم</span></button>
       </div>
 
       <!-- Quran: reciters, then surahs -->
       <section id="tabQ" class="tab">
         <div id="recBrowse">
-          <input id="recSearch" type="search" class="search" data-t-ph="findReciter" placeholder="ابحث عن قارئ…" />
+          <label class="search-box"><span data-ic="search" data-ic-size="16"></span><input id="recSearch" type="search" data-t-ph="findReciter" placeholder="ابحث عن قارئ…" /></label>
           <div id="recFav" class="chips"></div>
           <ul id="recList" class="list"></ul>
           <button id="recMore" class="mini-btn wide" hidden data-t="moreReciters">كل القرّاء</button>
           <p id="recMsg" class="muted small"></p>
         </div>
         <div id="recPage" hidden>
-          <div class="rp-head"><button id="recBack" class="icon-btn" aria-label="back">→</button><strong id="recName"></strong><button id="recStar" class="icon-btn" aria-pressed="false" title="المفضلة">☆</button></div>
+          <div class="rp-head"><button id="recBack" class="icon-btn flip" aria-label="back" data-ic="chevR"></button><strong id="recName"></strong><button id="recStar" class="icon-btn" aria-pressed="false" title="المفضلة"></button></div>
           <select id="recVersion" hidden></select>
-          <input id="surahSearch" type="search" class="search" data-t-ph="findSurah" placeholder="ابحث عن سورة…" />
+          <label class="search-box"><span data-ic="search" data-ic-size="16"></span><input id="surahSearch" type="search" data-t-ph="findSurah" placeholder="ابحث عن سورة…" /></label>
           <ul id="surahList" class="list surahs"></ul>
         </div>
       </section>
@@ -82,13 +82,13 @@
 
       <section id="tabL" class="tab hidden">
         <div id="seriesBox">
-          <p class="sec-title" data-t="lSeries">⭐ سلاسل</p>
+          <p class="sec-title"><span data-ic="star" data-ic-size="15"></span><span data-t="lSeries">سلاسل</span></p>
           <p class="muted small" id="seriesBy"></p>
           <ul id="seriesList" class="list"></ul>
-          <div id="epsBox" hidden><div class="rp-head"><button id="epsBack" class="icon-btn" aria-label="back">→</button><strong id="epsTitle"></strong></div><ul id="epsList" class="list"></ul></div>
+          <div id="epsBox" hidden><div class="rp-head"><button id="epsBack" class="icon-btn flip" aria-label="back" data-ic="chevR"></button><strong id="epsTitle"></strong></div><ul id="epsList" class="list"></ul></div>
           <p id="seriesMsg" class="muted small"></p>
         </div>
-        <p class="sec-title" data-t="lLessons">🎓 الدروس الصوتية</p>
+        <p class="sec-title"><span data-ic="cap" data-ic-size="15"></span><span data-t="lLessons">الدروس الصوتية</span></p>
         <select id="lessonLang"><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option><option value="fr">Français</option></select>
         <div id="lessonCats" class="chips"></div>
         <ul id="lessonList" class="list"></ul>
@@ -98,38 +98,38 @@
 
       <section id="tabD" class="tab hidden">
         <section class="card" id="ayahCard" hidden>
-          <div class="card-head"><span data-t="ayahDay">📖 آية اليوم</span><a id="ayahLink" class="text-btn" target="_blank" data-t="open">افتح</a></div>
+          <div class="card-head"><span class="ch"><span data-ic="book" data-ic-size="15"></span><span data-t="ayahDay">آية اليوم</span></span><a id="ayahLink" class="text-btn" target="_blank" data-t="open">افتح</a></div>
           <p id="ayahText" class="dhikr-text quran-text" lang="ar" dir="rtl"></p>
           <p id="ayahRef" class="muted small"></p>
         </section>
         <section class="card">
-          <div class="card-head"><span id="dhikrTitle" data-t="dhikrNow">🤲 ذكر الآن</span><button id="nextDhikrBtn" class="text-btn">تبديل</button></div>
+          <div class="card-head"><span class="ch"><span data-ic="hands" data-ic-size="15"></span><span id="dhikrTitle" data-t="dhikrNow">ذكر الآن</span></span><button id="nextDhikrBtn" class="text-btn">تبديل</button></div>
           <p id="dhikrText" class="dhikr-text"></p>
           <p id="dhikrRef" class="muted small"></p>
         </section>
         <section class="card" id="hadithCard" hidden>
-          <div class="card-head"><span data-t="hadithDay">📜 حديث اليوم</span><a id="hadithLink" class="text-btn" target="_blank" data-t="open">افتح</a></div>
+          <div class="card-head"><span class="ch"><span data-ic="scroll" data-ic-size="15"></span><span data-t="hadithDay">حديث اليوم</span></span><a id="hadithLink" class="text-btn" target="_blank" data-t="open">افتح</a></div>
           <p id="hadithText" class="dhikr-text"></p>
           <p id="hadithRef" class="muted small"></p>
         </section>
         <div class="two-col">
           <section class="card tasbeeh-card">
-            <div class="card-head"><span id="tasbeehTitle" data-t="tasbeeh">📿 المسبحة</span><button id="tasbeehResetBtn" class="text-btn">تصفير</button></div>
+            <div class="card-head"><span class="ch"><span data-ic="beads" data-ic-size="15"></span><span id="tasbeehTitle" data-t="tasbeeh">المسبحة</span></span><button id="tasbeehResetBtn" class="text-btn">تصفير</button></div>
             <button id="tasbeehBtn" class="tasbeeh-btn"><span id="tasbeehCount">0</span><small id="tasbeehSub">من 33</small></button>
             <div class="target-row" id="targetRow"><button data-tg="33" data-t-num="33">٣٣</button><button data-tg="70" data-t-num="70">٧٠</button><button data-tg="100" data-t-num="100">١٠٠</button></div>
           </section>
           <section class="card wird-card">
-            <div class="card-head"><span id="wirdTitle" data-t="wird">📖 الورد اليومي</span><span id="wirdProgressText" class="badge">0/4</span></div>
+            <div class="card-head"><span class="ch"><span data-ic="bookmark" data-ic-size="15"></span><span id="wirdTitle" data-t="wird">الورد اليومي</span></span><span id="wirdProgressText" class="badge">0/4</span></div>
             <div class="progress-bar"><div id="wirdBar" class="progress-fill"></div></div>
             <div class="wird-actions"><button id="wirdPlusBtn" class="mini-btn">+ صفحة</button><a href="https://noorliummi.io/quran" target="_blank" class="mini-link" id="openQuranLink">اقرأ</a></div>
           </section>
         </div>
         <section class="card qibla-card">
-          <div class="card-head"><span data-t="qibla">🧭 القبلة</span></div>
+          <div class="card-head"><span class="ch"><span data-ic="compass" data-ic-size="15"></span><span data-t="qibla">القبلة</span></span></div>
           <div style="display:flex;align-items:center;gap:14px"><div class="compass" aria-hidden="true"><span class="n" data-t="north">ش</span><span id="qiblaArrow" class="arrow">➤</span></div><p id="qiblaDeg" class="muted small" style="margin:0"></p></div>
         </section>
         <section class="card athar-card">
-          <div class="card-head"><span id="atharTitle">🌿 صفحة أثر مثبّتة</span><button id="editAtharBtn" class="text-btn">تعديل</button></div>
+          <div class="card-head"><span class="ch"><span data-ic="leaf" data-ic-size="15"></span><span id="atharTitle">صفحة أثر مثبّتة</span></span><button id="editAtharBtn" class="text-btn">تعديل</button></div>
           <div id="atharDisplay">
             <p id="atharDesc" class="muted small">لم تثبّت صفحة أثر بعد — أضف رابطاً لوالدتك أو من تحب.</p>
             <a id="atharOpenLink" href="https://noorliummi.io/athar" target="_blank" class="primary-link">زيارة أو إنشاء أثر</a>
@@ -152,7 +152,7 @@
           <span id="lblCity" data-t="city">المدينة</span>
           <select id="citySelect"></select>
         </label>
-        <div class="field"><button id="locateBtn" type="button" class="mini-btn" data-t="locate">📍 استخدم موقعي الحالي</button><span id="locateMsg" class="muted small"></span></div>
+        <div class="field"><button id="locateBtn" type="button" class="mini-btn" data-t="locate">استخدم موقعي الحالي</button><span id="locateMsg" class="muted small"></span></div>
         <label class="field"><span data-t="asr">حساب العصر</span><select id="asrSelect"><option value="shafi" data-t="shafi">الجمهور (ظل المثل)</option><option value="hanafi" data-t="hanafi">الحنفية (ظل المثلين)</option></select></label>
 
         <label class="field row">
@@ -230,7 +230,7 @@
         <fieldset class="field"><span data-t="focus">استراحة الذكر: جلسة عمل ثم تذكير بذكر لمدة ٣٠ ثانية</span>
           <div class="focus-row"><button type="button" class="mini-btn" data-focus="25" data-t-mins="25">٢٥ دقيقة</button><button type="button" class="mini-btn" data-focus="50" data-t-mins="50">٥٠ دقيقة</button><button type="button" class="mini-btn" data-focus="0" data-t="off">إيقاف</button><span id="focusState" class="muted small"></span></div></fieldset>
         <p class="muted small" data-t="searchTip">ظلّل أي نص في أي صفحة، ثم اختر من القائمة (الزر الأيمن) «ابحث في نور لأمي».</p>
-        <div class="two-col"><button id="testAdhanBtn" type="button" class="primary-btn" data-t="test">🔔 تجربة الأذان</button><button id="stopAdhanBtn" type="button" class="mini-btn" data-t="stop">إيقاف الصوت</button></div>
+        <div class="two-col"><button id="testAdhanBtn" type="button" class="primary-btn" data-t="test">تجربة الأذان</button><button id="stopAdhanBtn" type="button" class="mini-btn" data-t="stop">إيقاف الصوت</button></div>
         <p class="muted small" data-t="dedication">صدقة جارية عن روح أمل مجدي منير — نسألكم لها الدعاء بالرحمة والمغفرة.</p>
         <p class="muted small" data-t="note">المواقيت محسوبة على جهازك (نفس محرك موقع نور لأمي) وقد تختلف دقائق عن التقويم الرسمي المحلي. التاريخ الهجري بتقويم أم القرى. الأذكار من «حصن المسلم» بتخريجها. لا تُرسل الإضافة أي بيانات عنك.</p>
       </section>

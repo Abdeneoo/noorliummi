@@ -258,3 +258,69 @@ html[dir="ltr"] .dhikr-text, html[dir="ltr"] #dhikrRef, html[dir="ltr"] #hadithR
 .mini-btn.wide { width: 100%; }
 .src-note { text-align: center; margin: 8px 0 0; }
 html[dir="ltr"] .row-go, html[dir="ltr"] #recBack, html[dir="ltr"] #epsBack { transform: scaleX(-1); display: inline-block; }
+
+/* ===== 2.1 visual refresh: calmer palette, line icons, lighter lists ===== */
+:root { --bg: #0E1613; --surface: #15221D; --surface-2: #1C2D27; --border: rgba(255, 255, 255, 0.08); --text: #F3F1EA; --muted: #9DAEA6; --gold: #D6B46E; --gold-soft: rgba(214, 180, 110, 0.14); --on-gold: #14201B; }
+body[data-theme="light"] { --bg: #F5F3ED; --surface: #FFFFFF; --surface-2: #EFEBE1; --border: rgba(16, 61, 50, 0.10); --text: #15211C; --muted: #5E6C65; --gold: #977231; --gold-soft: rgba(151, 114, 49, 0.12); --on-gold: #FFFFFF; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Tahoma, "Noto Sans Arabic", sans-serif; font-size: 13.5px; }
+.ic { display: block; flex: none; }
+input[type="range"] { accent-color: var(--gold); }
+.header { background: transparent; border-bottom: 0; padding: 12px 14px 4px; }
+.brand-logo { width: 30px; height: 30px; border-radius: 9px; }
+.brand h1 { font-size: 15px; color: var(--text); letter-spacing: .2px; }
+.icon-btn { width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--muted); }
+.icon-btn:hover { color: var(--text); } .icon-btn.active { color: var(--gold); background: var(--gold-soft); }
+.view { padding: 8px 14px 12px; gap: 10px; }
+.adhan-stop { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--on-gold); }
+.prayer-strip { border: 0; background: var(--surface); border-radius: 14px; padding: 11px 12px; margin: 0; }
+.prayer-strip .ps-ic { color: var(--gold); }
+.prayer-strip strong { color: var(--text); font-size: 15px; }
+.prayer-strip .countdown { color: var(--gold); font-weight: 600; letter-spacing: .5px; }
+.prayer-strip .badge { display: inline-flex; align-items: center; gap: 3px; background: var(--surface-2); color: var(--muted); }
+.prayer-grid { grid-template-columns: repeat(6, 1fr); }
+.prayer-pill { background: var(--surface); border: 0; border-radius: 10px; padding: 6px 2px; }
+.prayer-pill.next { background: var(--gold-soft); color: var(--gold); }
+.player-card { border: 1px solid var(--gold-soft); background: var(--surface); border-radius: 18px; padding: 14px; margin: 0; }
+.player-card .pl-badge { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold); font-size: 0; }
+.player-card .pl-meta strong { font-size: 15px; }
+.player-card .pl-main { width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); cursor: pointer; }
+.player-card.idle .pl-main { background: var(--surface-2); color: var(--muted); }
+.player-card .pl-time { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.player-card .pl-ctrls { margin-top: 6px; }
+.player-card .pl-ctrls .pl-btn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: transparent; color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 1px; cursor: pointer; }
+.player-card .pl-ctrls .pl-btn:hover { background: var(--surface-2); }
+.player-card .pl-ctrls .pl-btn small { font-size: 10px; color: var(--muted); }
+.player-card .pl-ctrls select { border: 0; background: var(--surface-2); border-radius: 99px; padding: 5px 8px; }
+.player-card .pl-ctrls { direction: ltr; } /* media controls read left to right in every language, like the seek bar */
+html[dir="ltr"] .flip .ic, html[dir="ltr"] .flip { transform: none; }
+html[dir="ltr"] .row-go.flip .ic, html[dir="ltr"] #recBack .ic, html[dir="ltr"] #epsBack .ic { transform: scaleX(-1); }
+.seg4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; margin: 0; background: var(--surface); border-radius: 14px; }
+.seg4 button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 11.5px; cursor: pointer; }
+.seg4 button.on { background: var(--gold-soft); color: var(--gold); font-weight: 600; }
+.search-box { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: var(--surface); color: var(--muted); }
+.search-box input { flex: 1; min-width: 0; padding: 10px 0; border: 0; background: transparent; color: var(--text); font: inherit; outline: none; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border: 0; background: var(--surface); }
+.chip.on { background: var(--gold-soft); color: var(--gold); }
+.list { gap: 2px; max-height: 300px; padding: 2px; }
+.list .row, #radioList button { border: 0; border-radius: 12px; background: transparent; padding: 8px; gap: 10px; }
+.list .row:hover, #radioList button:hover { background: var(--surface); border: 0; }
+.list li.on-air .row { background: var(--gold-soft); }
+.list li.on-air .row strong, .list li.on-air .sno { color: var(--gold); }
+.avatar { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold); font-weight: 700; font-size: 14px; }
+.sno { width: 30px; height: 30px; flex: none; border-radius: 9px; display: grid; place-items: center; background: var(--surface); color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.row-meta strong { font-weight: 600; font-size: 13.5px; } .row-go { color: var(--muted); }
+.list li.on-air .row-go { color: var(--gold); }
+.rp-head { padding: 2px 0; } .rp-head strong { font-size: 16px; }
+#recStar.active { color: var(--gold); background: var(--gold-soft); }
+#recVersion, #lessonLang { border: 0; background: var(--surface); border-radius: 12px; padding: 9px 10px; }
+.sec-title { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+#seriesList li, #epsList li, #lessonList li { border: 0; background: transparent; border-radius: 12px; }
+#seriesList li:hover, #epsList li:hover, #lessonList li:hover { background: var(--surface); }
+.lesson-play { width: 34px; height: 34px; display: grid; place-items: center; color: var(--on-gold); }
+.card { border: 0; border-radius: 16px; padding: 12px 14px; }
+.card-head { font-size: 12.5px; } .ch { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); }
+.card-head .ch span:last-child { color: var(--text); }
+.tasbeeh-btn { border: 0; background: var(--gold-soft); border-radius: 14px; }
+.mini-btn { border-radius: 99px; }
+.footer-links { border-top: 1px solid var(--border); }
+.src-note { opacity: .8; }

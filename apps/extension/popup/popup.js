@@ -4,6 +4,7 @@ import { BASE, getSettings, saveSettings, getState, setState, safeAthar } from '
 import { XL, PN } from '../lib/xlang.js';
 import { t as dict, num, locale, applyDom, RTL } from '../lib/i18n.js';
 import { initListen, bindListen } from './listen.js';
+import { paintIcons, setIcon } from '../lib/icons.js';
 
 const $ = (id) => document.getElementById(id);
 const lg = () => (s.lang === 'en' || XL.includes(s.lang) ? s.lang : 'ar');
@@ -59,7 +60,7 @@ function showView(v) {
 function applyLang() {
   const lang = lg(); const t = T(); applyDom(lang);
   document.documentElement.lang = lang; document.documentElement.dir = RTL(lang) ? 'rtl' : 'ltr'; document.body.dataset.theme = s.theme || 'dark';
-  $('themeBtn').textContent = s.theme === 'light' ? '🌙' : '☀️'; $('tabToggleBtn').textContent = showingSettings ? '✕' : '⚙️'; $('tabToggleBtn').title = showingSettings ? t.back : t.settings; $('muteBtn').title = t.muteHour; $('themeBtn').title = t.theme;
+  setIcon($('themeBtn'), s.theme === 'light' ? 'moon' : 'sun'); setIcon($('tabToggleBtn'), showingSettings ? 'close' : 'settings'); $('tabToggleBtn').title = showingSettings ? t.back : t.settings; $('muteBtn').title = t.muteHour; $('themeBtn').title = t.theme;
   $('nextPrayerLabel').textContent = t.next; $('nextDhikrBtn').textContent = t.swap; $('tasbeehResetBtn').textContent = t.reset;
   $('wirdPlusBtn').textContent = t.plusPage; $('openQuranLink').textContent = t.read; $('atharTitle').textContent = t.athar; $('tasbeehResetBtn').textContent = t.reset; $('editAtharBtn').textContent = t.edit;
   document.querySelectorAll('.footer-links a').forEach((a) => { const k = a.dataset.i18n === 'athar' ? 'athar_' : a.dataset.i18n; if (t[k]) a.textContent = t[k]; a.href = `${BASE}${link(a.dataset.i18n, lang)}`; });
@@ -85,7 +86,7 @@ async function loadAyah() {
   const h = await daily('hadith-of-day'); if (h) { $('hadithText').textContent = h.text; $('hadithRef').textContent = `${h.book} — ${h.number}`; $('hadithLink').href = h.url; $('hadithCard').hidden = false; }
 }
 function renderMute() {
-  const on = s.muteUntil && Date.now() < s.muteUntil; $('muteBtn').classList.toggle('active', Boolean(on));
+  const on = s.muteUntil && Date.now() < s.muteUntil; $('muteBtn').classList.toggle('active', Boolean(on)); setIcon($('muteBtn'), on ? 'bellOff' : 'bell');
   $('muteState').textContent = on ? `${T().until} ${new Date(s.muteUntil).toLocaleTimeString(locale(lg()), { hour: '2-digit', minute: '2-digit' })}` : '';
 }
 async function renderFocus() { const a = await chrome.alarms.get('focus'); $('focusState').textContent = a ? `${T().ends} ${new Date(a.scheduledTime).toLocaleTimeString(locale(lg()), { hour: '2-digit', minute: '2-digit' })}` : ''; }
@@ -136,6 +137,7 @@ function bind() {
   $('stopAdhanBtn').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'STOP_ADHAN' }));
 }
 (async function init() {
+  paintIcons();
   s = await getSettings(); st = await getState();
   pool = ADHKAR.filter((x) => s.dhikrChapters.includes(x.ch)); di = Math.floor(Math.random() * Math.max(1, pool.length));
   fillSettings(); applyLang(); renderPrayer(); renderQibla(); renderDhikr(); renderCounters(); bind(); loadAyah();
