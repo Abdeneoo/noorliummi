@@ -18,8 +18,15 @@ function quiet(s, now = new Date()) {
   const a = minutes(s.sleepStart), b = minutes(s.sleepEnd), m = now.getHours() * 60 + now.getMinutes();
   return a <= b ? m >= a && m < b : m >= a || m < b;
 }
-const notify = (id, title0, message0, url0, silent = false) => { const title = xt(NL, title0), message = xt(NL, message0), url = xurl(url0); return chrome.notifications.create(id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title, message, priority: silent ? 0 : 2, silent }, () => { if (url) setState({ [`url:${id}`]: url }); }); };
-chrome.notifications.onClicked.addListener(async (id) => { const st = await getState(); const url = st[`url:${id}`]; if (url) chrome.tabs.create({ url }); chrome.notifications.clear(id); });
+const notify = (id, title0, message0, url0, silent = false, extra = {}) => { const title = xt(NL, title0), message = xt(NL, message0), url = xurl(url0); return chrome.notifications.create(id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title, message, priority: silent ? 0 : 2, silent, ...extra }, () => { if (url) setState({ [`url:${id}`]: url }); }); };
+/** Stops the adhan now (from the notification, its button, closing it, or the popup). */
+async function stopAdhan() {
+  if (fxAudio) { fxAudio.pause(); fxAudio.currentTime = 0; fxPlayer?.resumeAfterAdhan(); } else chrome.runtime.sendMessage({ type: 'STOP_ADHAN_NOW' }).catch(() => {});
+  chrome.storage.local.set({ adhanPlaying: 0 });
+}
+chrome.notifications.onClosed.addListener((id, byUser) => { if (byUser && id.startsWith('adhan-')) stopAdhan(); });
+chrome.notifications.onButtonClicked?.addListener((id) => { if (id.startsWith('adhan-')) { stopAdhan(); chrome.notifications.clear(id); } });
+chrome.notifications.onClicked.addListener(async (id) => { if (id.startsWith('adhan-')) stopAdhan(); const st = await getState(); const url = st[`url:${id}`]; if (url) chrome.tabs.create({ url }); chrome.notifications.clear(id); });
 
 let fxAudio = null; // Firefox: no offscreen documents, but its background page can play audio directly.
 let fxPlayer = null; // Firefox: the Quran/lessons player lives in the background page too.
@@ -28,9 +35,9 @@ async function ensurePlayer() {
   if (!(await chrome.offscreen.hasDocument())) await chrome.offscreen.createDocument({ url: 'offscreen/offscreen.html', reasons: ['AUDIO_PLAYBACK'], justification: 'Play the adhan, Quran recitations and audio lessons the user starts.' });
 }
 async function playAdhan(prayer) {
-  const s = await getSettings();
+  const s = await getSettings(); chrome.storage.local.set({ adhanPlaying: Date.now() });
   if (!chrome.offscreen) {
-    try { const src = prayer === 'fajr' && s.adhanFajrUrl ? s.adhanFajrUrl : s.adhanUrl; fxPlayer?.pauseForAdhan(); if (!fxAudio) { fxAudio = new Audio(); fxAudio.addEventListener('ended', () => fxPlayer?.resumeAfterAdhan()); } fxAudio.volume = Math.min(1, Math.max(0, Number(s.adhanVolume ?? 0.8))); fxAudio.src = src; await fxAudio.play(); } catch { /* blocked */ }
+    try { const src = prayer === 'fajr' && s.adhanFajrUrl ? s.adhanFajrUrl : s.adhanUrl; fxPlayer?.pauseForAdhan(); if (!fxAudio) { fxAudio = new Audio(); fxAudio.addEventListener('ended', () => { fxPlayer?.resumeAfterAdhan(); chrome.storage.local.set({ adhanPlaying: 0 }); }); } fxAudio.volume = Math.min(1, Math.max(0, Number(s.adhanVolume ?? 0.8))); fxAudio.src = src; await fxAudio.play(); } catch { /* blocked */ }
     return;
   }
   try {
@@ -92,7 +99,8 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
   if (fxPlayer && typeof msg?.type === 'string' && msg.type.startsWith('P_') && msg.type !== 'P_UPDATE') { reply(fxPlayer.handle(msg)); return; }
   if (msg?.type === 'TEST_ADHAN') { playAdhan(msg.prayer || 'dhuhr').then(() => reply({ ok: true })); return true; }
   if (msg?.type === 'FOCUS') { chrome.alarms.clear('focus', () => { if (msg.minutes > 0) chrome.alarms.create('focus', { delayInMinutes: msg.minutes }); reply({ ok: true }); }); return true; }
-  if (msg?.type === 'STOP_ADHAN') { if (fxAudio) { fxAudio.pause(); fxAudio.currentTime = 0; } else chrome.runtime.sendMessage({ type: 'STOP_ADHAN_NOW' }); reply({ ok: true }); }
+  if (msg?.type === 'STOP_ADHAN') { stopAdhan().then(() => reply({ ok: true })); return true; }
+  if (msg?.type === 'ADHAN_DONE') { chrome.storage.local.set({ adhanPlaying: 0 }); chrome.notifications.getAll?.((all) => Object.keys(all || {}).filter((k) => k.startsWith('adhan-')).forEach((k) => chrome.notifications.clear(k))); return; }
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
@@ -111,7 +119,9 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (Date.now() - alarm.scheduledTime > 10 * 60000) return; // the computer was asleep: do not ring late
     if (muted(s)) notify(`adhan-${p}-${alarm.scheduledTime}`, lang === 'en' ? `Time for ${NAMES[p].en}` : `حان وقت صلاة ${NAMES[p].ar}`, lang === 'en' ? 'Adhan muted for your meeting.' : 'الأذان مكتوم مؤقتًا (اجتماع).', `${BASE}/prayer`, true);
     else if (!quiet(s, now)) {
-      notify(`adhan-${p}-${alarm.scheduledTime}`, lang === 'en' ? `Time for ${NAMES[p].en}` : `حان وقت صلاة ${NAMES[p].ar}`, lang === 'en' ? `${NAMES[p].en} in ${cityName}` : `دخل وقت ${NAMES[p].ar} في ${cityName}`, `${BASE}/prayer`);
+      const stopLabel = { ar: '⏹ إيقاف الأذان', en: '⏹ Stop the adhan', tr: '⏹ Ezanı durdur', id: '⏹ Hentikan azan', ur: '⏹ اذان بند کریں' }[NL] || '⏹ إيقاف الأذان';
+      notify(`adhan-${p}-${alarm.scheduledTime}`, lang === 'en' ? `Time for ${NAMES[p].en}` : `حان وقت صلاة ${NAMES[p].ar}`, lang === 'en' ? `${NAMES[p].en} in ${cityName}` : `دخل وقت ${NAMES[p].ar} في ${cityName}`, `${BASE}/prayer`, false,
+        s.adhanEnabled && chrome.offscreen ? { buttons: [{ title: stopLabel }], requireInteraction: true } : {});
       if (s.adhanEnabled) await playAdhan(p);
     }
     if (p === 'isha') schedule();

@@ -141,6 +141,11 @@ function bind() {
   pool = ADHKAR.filter((x) => s.dhikrChapters.includes(x.ch)); di = Math.floor(Math.random() * Math.max(1, pool.length));
   fillSettings(); applyLang(); renderPrayer(); renderQibla(); renderDhikr(); renderCounters(); bind(); loadAyah();
   setInterval(renderPrayer, 1000);
+  // While the adhan plays: a stop button at the top of the home screen.
+  const bar = $('adhanStopBar'); const showBar = (v) => { bar.hidden = !(v && Date.now() - v < 10 * 60000); };
+  chrome.storage.local.get('adhanPlaying').then((r) => showBar(r.adhanPlaying));
+  chrome.storage.onChanged.addListener((c) => { if (c.adhanPlaying) showBar(c.adhanPlaying.newValue); });
+  bar.addEventListener('click', () => { chrome.runtime.sendMessage({ type: 'STOP_ADHAN' }); bar.hidden = true; });
   initListen(lg()); // shows the mini player on the home screen when something is playing
   try { if (localStorage.getItem('noor.view') === 'listen') showView('listen'); } catch { /* ignore */ }
 })();

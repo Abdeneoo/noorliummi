@@ -10,14 +10,15 @@ function chime() {
   } catch { /* ignore */ }
 }
 const adhan = document.getElementById('adhanAudio');
-adhan.addEventListener('ended', () => player.resumeAfterAdhan());
+const done = () => chrome.runtime.sendMessage({ type: 'ADHAN_DONE' }).catch(() => {});
+adhan.addEventListener('ended', () => { player.resumeAfterAdhan(); done(); });
 chrome.runtime.onMessage.addListener((msg, _s, reply) => {
   if (msg?.type === 'STOP_ADHAN_NOW') { adhan.pause(); adhan.currentTime = 0; player.resumeAfterAdhan(); return; }
   if (msg?.type === 'PLAY_ADHAN') {
     player.pauseForAdhan();
     adhan.volume = Math.min(1, Math.max(0, Number(msg.volume ?? 0.8)));
-    adhan.src = msg.src; adhan.play().catch(() => { chime(); player.resumeAfterAdhan(); });
-    adhan.onerror = () => { chime(); player.resumeAfterAdhan(); };
+    adhan.src = msg.src; adhan.play().catch(() => { chime(); player.resumeAfterAdhan(); done(); });
+    adhan.onerror = () => { chime(); player.resumeAfterAdhan(); done(); };
     return;
   }
   if (typeof msg?.type === 'string' && msg.type.startsWith('P_') && msg.type !== 'P_UPDATE' && msg.type !== 'P_ENSURE') { reply(player.handle(msg)); }
