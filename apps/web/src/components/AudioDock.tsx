@@ -18,11 +18,19 @@ export default function AudioDock({ lang = 'ar' }: { lang?: 'ar' | 'en' }) {
       <div className="ad-row">
         <button type="button" className="ad-btn ad-main" onClick={() => toggle()} aria-label={s.playing ? tx('إيقاف مؤقت', 'Pause') : tx('تشغيل', 'Play')}>{s.playing ? '❚❚' : '▶'}</button>
         <button type="button" className="ad-info" onClick={() => expand(!s.expanded)} aria-expanded={s.expanded}>
-          <strong>{tr.title}</strong><small>{tr.by}{s.queue.length > 1 ? ` · ${s.i + 1}/${s.queue.length}` : ''}</small></button>
+          <strong>{s.radio && <span className="ad-live"><i />{tx('مباشر', 'Live')}</span>}{s.loading ? tx('جارٍ الاتصال…', 'Connecting…') : tr.title}</strong><small>{tr.by}{s.queue.length > 1 ? ` · ${s.i + 1}/${s.queue.length}` : ''}</small></button>
         <button type="button" className="ad-btn" onClick={() => close()} aria-label={tx('إغلاق المشغّل', 'Close the player')}>✕</button>
       </div>
-      <div className="ad-bar"><span>{fmt(s.t)}</span><input type="range" min={0} max={Math.max(1, Math.floor(s.d))} value={Math.floor(s.t)} onChange={(e) => seekTo(Number(e.target.value))} aria-label={tx('موضع التشغيل', 'Playback position')} /><span>{fmt(s.d)}</span></div>
-      {s.expanded && (
+      {s.radio ? <div className="ad-bar ad-livebar"><span>{fmt(s.t)}</span><span className="ad-livefill" style={{ ['--p' as string]: `${s.d ? (s.t / s.d) * 100 : 0}%` }} /><span>{fmt(s.d)}</span></div> :
+      <div className="ad-bar"><span>{fmt(s.t)}</span><input type="range" min={0} max={Math.max(1, Math.floor(s.d))} value={Math.floor(s.t)} onChange={(e) => seekTo(Number(e.target.value))} aria-label={tx('موضع التشغيل', 'Playback position')} /><span>{fmt(s.d)}</span></div>}
+      {s.expanded && s.radio && (
+        <div className="ad-more"><div className="ad-row ad-ctl">
+          <span className="ad-note">{tx('بث مشترك: كل المستمعين يسمعون اللحظة نفسها.', 'Shared broadcast: every listener hears the same moment.')}</span>
+          <label>{tx('مؤقت النوم', 'Sleep timer')} <select value={s.sleepAt ? 'on' : 0} onChange={(e) => sleepIn(Number(e.target.value) || 0)}><option value={0}>{tx('إيقاف', 'Off')}</option>{s.sleepAt ? <option value="on">{tx('يعمل', 'On')}</option> : null}{[10, 15, 30, 45, 60].map((m) => <option key={m} value={m}>{m} {tx('دقيقة', 'min')}</option>)}</select></label>
+          <Link href={`/radio/${s.radio.slug}`} className="ad-link">{tx('جدول المحطة', 'Station schedule')}</Link>
+        </div></div>
+      )}
+      {s.expanded && !s.radio && (
         <div className="ad-more">
           <div className="ad-row ad-ctl">
             <button type="button" className="ad-btn" onClick={() => skip(-1)} disabled={s.i === 0} aria-label={tx('السابق', 'Previous')}>⏮</button>
@@ -47,5 +55,5 @@ export default function AudioDock({ lang = 'ar' }: { lang?: 'ar' | 'en' }) {
 /** After a reload: a small "resume" pill (never autoplays). */
 function hasLastResume(show: boolean) {
   if (!show || !hasLast()) return null;
-  return <button type="button" className="audio-resume" onClick={() => toggle(true)}>▶ تابع الاستماع</button>;
+  const r = getState().radio; return <button type="button" className="audio-resume" onClick={() => toggle(true)}>▶ {r ? `عُد إلى ${r.title}` : 'تابع الاستماع'}</button>;
 }

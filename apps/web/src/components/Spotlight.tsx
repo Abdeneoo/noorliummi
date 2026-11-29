@@ -4,6 +4,7 @@ import AtharDemo from './AtharDemo';
 import { SERIES, LECTURER } from '@/lib/series';
 import { arDigits } from '@/lib/quran';
 import RadioCards from './RadioCards';
+import RadioQuick from './RadioQuick';
 
 /** The best-known series first; all of them are on /series. */
 const PICK = ['seerah', 'sahaba', 'quran-stories', 'akhira', 'names', 'sunnah-stories', 'istiraha', 'majalis-27-29', 'majalis-kalam'];
@@ -24,7 +25,8 @@ export default function Spotlight() {
       <section className="spot-card spot-audio reveal" aria-labelledby="sp-audio">
         <div className="spot-head"><div><span className="spot-badge">استمع</span><h2 id="sp-audio">الدروس والتلاوات الصوتية</h2>
           <p>دروس ومحاضرات وسلاسل للمشايخ، وتلاوات القرّاء والمصاحف كاملة. تعمل في الخلفية والشاشة مطفأة، وتُحفظ للاستماع دون إنترنت.</p></div></div>
-        <div className="spot-series-head"><h3>📻 بث مباشر</h3><Link href="/radio">الإذاعات ←</Link></div>
+        <div className="spot-series-head"><h3>📻 إذاعة نور لأمي</h3><Link href="/radio">كل المحطات ←</Link></div>
+        <RadioQuick />
         <RadioCards compact />
         <div className="spot-series-head"><h3>الأكثر استماعًا: سلاسل {LECTURER}</h3><Link href="/series">كل السلاسل ←</Link></div>
         <ul className="spot-series">

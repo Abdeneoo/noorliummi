@@ -127,8 +127,7 @@
         </div>
         <div class="pl-extra"><select id="plRate" aria-label="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button id="plStop" class="mini-btn" data-t="stopPlay">إيقاف</button></div>
       </section>
-      <div class="radio-row"><span data-t="liveRadio">📻 بث مباشر</span><button type="button" class="radio-btn" data-radio="https://www.maspero.eg/stream/7"><i></i><span data-t="radioCairo">إذاعة القرآن الكريم — القاهرة</span></button><button type="button" class="radio-btn" data-radio="https://radioplus.sba.sa/channel/4"><i></i><span data-t="radioSaudi">إذاعة القرآن الكريم — السعودية</span></button></div>
-      <div class="seg seg3" role="tablist"><button id="segQ" class="on" data-t="lQuran">📖 القرآن</button><button id="segS" data-t="lSeries">⭐ سلاسل</button><button id="segL" data-t="lLessons">🎓 الدروس الصوتية</button></div>
+      <div class="seg seg4" role="tablist"><button id="segQ" class="on" data-t="lQuran">📖 القرآن</button><button id="segS" data-t="lSeries">⭐ سلاسل</button><button id="segL" data-t="lLessons">🎓 الدروس الصوتية</button><button id="segR" data-t="lRadio">📻 الإذاعة</button></div>
       <section id="tabQ" class="card">
         <label class="field"><span data-t="mushaf">المصحف المرتّل</span><input id="mushafFilter" type="search" data-t-ph="filterReciter" placeholder="ابحث باسم القارئ…" /><select id="mushafSelect" size="5" dir="rtl" lang="ar"></select></label>
         <label class="field"><span data-t="surah">السورة</span><select id="surahSelect"></select></label>
@@ -140,6 +139,12 @@
         <ul id="seriesList" class="lesson-list"></ul>
         <div id="epsBox" hidden><button id="epsBack" class="text-btn" data-t="back">رجوع</button><strong id="epsTitle"></strong><ul id="epsList" class="lesson-list"></ul></div>
         <p id="seriesMsg" class="muted small"></p>
+      </section>
+      <section id="tabR" class="card hidden">
+        <p class="radio-head" data-t="radioOwn">📻 إذاعة نور لأمي</p>
+        <ul id="radioList" class="lesson-list"></ul>
+        <p class="muted small" data-t="radioNote">بث مشترك: كل المستمعين يسمعون اللحظة نفسها، من تسجيلات مرخّصة وبلا إعلانات.</p>
+  <div class="radio-row"><span data-t="radioOfficial">الإذاعات الرسمية (تُفتح من منصاتها)</span><button type="button" class="radio-btn" data-radio="https://misrquran.gov.eg/"><i></i><span data-t="radioCairo">إذاعة القرآن الكريم — القاهرة</span></button><button type="button" class="radio-btn" data-radio="https://radioplus.sba.sa/ar/live/4"><i></i><span data-t="radioSaudi">إذاعة القرآن الكريم — السعودية</span></button></div>
       </section>
       <section id="tabL" class="card hidden">
         <label class="field"><span data-t="lessonLang">لغة الدروس</span><select id="lessonLang"><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option><option value="fr">Français</option></select></label>

@@ -13,18 +13,20 @@ import AdminRights from './AdminRights';
 import AdminReviews from './AdminReviews';
 import AdminVolunteers from './AdminVolunteers';
 import AdminAthar from './AdminAthar';
+import AdminRadio from './AdminRadio';
 import { REVIEW } from '@/lib/review-items';
 
 /** The admin console: sign-in (account or server token), a grouped sidebar with live badges, an overview, and one screen per task. */
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
 type Sum = { textReports: number; atharReports: number; atharFrozen: number; volunteersNew: number; reviewNotes: number; reviewers: number; users: number; usersWeek: number; athar: number; visitsToday: number; visitsWeek: number; visitsPrevWeek: number; updates: { at: string; changes: string[] } | null; me: string | null };
-type Key = 'home' | 'stats' | 'athar' | 'reports' | 'content' | 'adhan' | 'broadcast' | 'rights' | 'review' | 'users' | 'volunteers' | 'errors';
+type Key = 'home' | 'stats' | 'radio' | 'athar' | 'reports' | 'content' | 'adhan' | 'broadcast' | 'rights' | 'review' | 'users' | 'volunteers' | 'errors';
 const NAV: { group: string; items: { k: Key; t: string; icon: string; badge?: (s: Sum) => number }[] }[] = [
   { group: 'عام', items: [{ k: 'home', t: 'نظرة عامة', icon: 'grid' }, { k: 'stats', t: 'الإحصاءات', icon: 'clock' }] },
   { group: 'المحتوى', items: [
     { k: 'athar', t: 'صفحات الأثر', icon: 'sadaqah', badge: (s) => s.atharReports + s.atharFrozen },
     { k: 'reports', t: 'بلاغات الأخطاء', icon: 'shield', badge: (s) => s.textReports },
     { k: 'content', t: 'المحتوى والمصادر', icon: 'book' },
+    { k: 'radio', t: 'إذاعة نور لأمي', icon: 'live' },
     { k: 'broadcast', t: 'البث والدروس', icon: 'live' },
     { k: 'adhan', t: 'أصوات الأذان', icon: 'bell' },
   ] },
@@ -151,6 +153,7 @@ export default function AdminPanel() {
         <div className="adm-body" key={`${tab}-${tick}`}>
           {tab === 'home' && <Home s={s} go={go} />}
           {tab === 'stats' && <AdminStats />}
+          {tab === 'radio' && <AdminRadio />}
           {tab === 'athar' && <AdminAthar onChange={() => void load()} />}
           {tab === 'reports' && <AdminReports />}
           {tab === 'content' && <AdminContent />}

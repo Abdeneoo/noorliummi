@@ -17,13 +17,31 @@ async function cmd(msg) {
 function render(s) {
   state = s; const tr = s?.track; const d = T();
   $('plTitle').textContent = tr ? tr.title : d.nothing; $('plSub').textContent = tr ? tr.sub || '' : '';
-  $('plKind').textContent = tr ? (tr.kind === 'quran' ? '📖' : '🎓') : '🎧';
+  $('plKind').textContent = tr ? (s.live ? '📻' : tr.kind === 'quran' ? '📖' : '🎓') : '🎧';
+  $('playerCard').classList.toggle('live', !!s?.live);
+  document.querySelectorAll('#radioList li').forEach((li) => li.classList.toggle('on-air', li.dataset.slug === s?.live));
   $('plToggle').textContent = s?.playing ? '⏸' : '▶'; $('plLoading').hidden = !s?.loading;
   if (!seeking) $('plSeek').value = s?.duration ? Math.round((s.time / s.duration) * 1000) : 0;
   $('plCur').textContent = fmt(s?.time); $('plDur').textContent = fmt(s?.duration);
   $('plRate').value = String(s?.rate || 1);
   ['plPrev', 'plBack', 'plToggle', 'plFwd', 'plNext', 'plStop', 'plSeek'].forEach((id) => { $(id).disabled = !tr; });
   const mini = $('miniPlayer'); mini.hidden = !tr; if (tr) { $('miniTitle').textContent = tr.title; $('miniIcon').textContent = s.playing ? '⏸' : '▶'; }
+}
+// ---- إذاعة نور لأمي ----
+let stations = [];
+async function loadRadio() {
+  const ul = $('radioList'); const d = T();
+  try { const j = await (await fetch(`${BASE}/api/radio`, { cache: 'no-store' })).json(); stations = (j.stations || []).filter((s) => s.kind === 'virtual' && s.status === 'active' && s.live); } catch { stations = []; }
+  ul.textContent = '';
+  if (!stations.length) { const li = document.createElement('li'); li.className = 'muted small'; li.textContent = d.offline || '—'; ul.append(li); return; }
+  for (const s of stations) {
+    const li = document.createElement('li'); li.dataset.slug = s.slug; const b = document.createElement('button'); b.type = 'button';
+    const t = document.createElement('strong'); t.textContent = `▶ ${L === 'ar' || !s.title_en ? s.title_ar : s.title_en}`;
+    const n = document.createElement('span'); n.className = 'now'; n.textContent = s.now ? `${d.onAir}: ${s.programme ? `${s.programme} — ` : ''}${s.now.title}` : '';
+    b.append(t, n); b.onclick = () => { fetch(`${BASE}/api/radio/${s.slug}?listen=1`).catch(() => {}); cmd({ type: 'P_RADIO', slug: s.slug, api: `${BASE}/api/radio` }); };
+    li.append(b); ul.append(li);
+  }
+  if (state) render(state);
 }
 // ---- Quran ----
 function fillAlbums() {
@@ -103,9 +121,9 @@ export function bindListen(getLang) {
   document.querySelectorAll('[data-radio]').forEach((b) => { b.onclick = () => { chrome.runtime.sendMessage({ type: 'P_STATE' }).then((st) => { if (st?.playing) cmd({ type: 'P_TOGGLE' }); }).catch(() => {}); chrome.windows.create({ url: b.dataset.radio, type: 'popup', width: 460, height: 720 }); }; });
   $('mushafFilter').addEventListener('input', fillAlbums);
   $('playSurahBtn').onclick = playSurah;
-  const seg = (k) => { for (const [b, t] of [['segQ', 'tabQ'], ['segS', 'tabS'], ['segL', 'tabL']]) { $(b).classList.toggle('on', b === k); $(t).classList.toggle('hidden', b !== k); }
-    if (k === 'segL' && !$('lessonList').children.length) loadLessons(true); if (k === 'segS' && !series.length) loadSeries(); };
-  $('segQ').onclick = () => seg('segQ'); $('segS').onclick = () => seg('segS'); $('segL').onclick = () => seg('segL');
+  const seg = (k) => { for (const [b, t] of [['segQ', 'tabQ'], ['segS', 'tabS'], ['segL', 'tabL'], ['segR', 'tabR']]) { $(b).classList.toggle('on', b === k); $(t).classList.toggle('hidden', b !== k); }
+    if (k === 'segL' && !$('lessonList').children.length) loadLessons(true); if (k === 'segS' && !series.length) loadSeries(); if (k === 'segR') loadRadio(); };
+  $('segQ').onclick = () => seg('segQ'); $('segS').onclick = () => seg('segS'); $('segL').onclick = () => seg('segL'); $('segR').onclick = () => seg('segR');
   $('epsBack').onclick = () => { $('epsBox').hidden = true; $('seriesList').hidden = false; };
   $('lessonLang').onchange = () => { lessonCat = 0; loadLessons(true); };
   $('lessonMore').onclick = () => { lessonPage += 1; loadLessons(false); };
