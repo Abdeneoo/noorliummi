@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 export default async function Station({ params }: P) {
   const slug = (await params).slug; if (!/^[a-z0-9-]{2,40}$/.test(slug)) notFound();
-  const n = await nowPlaying(slug).catch(() => null); if (!n) notFound();
+  const n = await nowPlaying(slug).catch(() => null); if (!n || n.status === 'paused' || n.status === 'rejected') notFound();
   const schedule = await stationSchedule(slug).catch(() => []);
   return (
     <article style={{ maxWidth: 820, margin: '0 auto' }}>

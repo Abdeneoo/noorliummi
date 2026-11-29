@@ -3,7 +3,6 @@ import Icon from './Icon';
 import AtharDemo from './AtharDemo';
 import { SERIES, LECTURER } from '@/lib/series';
 import { arDigits } from '@/lib/quran';
-import RadioCards from './RadioCards';
 import RadioQuick from './RadioQuick';
 
 /** The best-known series first; all of them are on /series. */
@@ -27,7 +26,6 @@ export default function Spotlight() {
           <p>دروس ومحاضرات وسلاسل للمشايخ، وتلاوات القرّاء والمصاحف كاملة. تعمل في الخلفية والشاشة مطفأة، وتُحفظ للاستماع دون إنترنت.</p></div></div>
         <div className="spot-series-head"><h3>📻 إذاعة نور لأمي</h3><Link href="/radio">كل المحطات ←</Link></div>
         <RadioQuick />
-        <RadioCards compact />
         <div className="spot-series-head"><h3>الأكثر استماعًا: سلاسل {LECTURER}</h3><Link href="/series">كل السلاسل ←</Link></div>
         <ul className="spot-series">
           {PICK.map((slug) => SERIES.find((x) => x.slug === slug)).filter(Boolean).map((x, i) => (

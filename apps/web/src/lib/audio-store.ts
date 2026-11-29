@@ -90,7 +90,7 @@ export async function tune(slug: string, after?: string, count = false) {
   try {
     const r = await fetch(`/api/radio/${slug}?${after ? `after=${encodeURIComponent(after)}&` : ''}${count ? 'listen=1' : ''}`, { cache: 'no-store' }); const j = await r.json();
     if (my !== tuning || !wantRadio) return;
-    if (!j.live || !j.now) { set({ loading: false }); if (j.external_url) window.open(j.external_url, 'noor-radio', 'popup,width=460,height=720'); return; }
+    if (!j.live || !j.now) { set({ loading: false }); return; }
     const sent = Date.now(); const lag = Math.max(0, (sent - (j.serverTime ?? sent)) / 1000);
     st = { ...st, radio: { slug, title: j.title_ar, programme: j.programme }, queue: [{ id: `radio:${slug}:${j.now.src}`, src: j.now.src, title: j.now.title, by: `${j.title_ar}${j.programme ? ` · ${j.programme}` : ''} — ${j.now.by}`, page: `/radio/${slug}` }], i: 0 };
     load(0, true, after ? 0 : j.now.offset + lag);

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { getState, subscribe, toggle, tune } from '@/lib/audio-store';
 export interface RStation { slug: string; title_ar: string; title_en: string; about_ar: string; category: string; lang: string; kind: string; status: string; featured: boolean; external_url: string; live: boolean; programme: string | null; now: { title: string; by: string } | null }
-const CATS: [string, string][] = [['main', 'المحطة الرئيسية'], ['quran', 'القرآن الكريم'], ['reciter', 'محطات القرّاء'], ['adhkar', 'الأذكار والأدعية'], ['learning', 'السيرة والتعليم'], ['language', 'بلغات أخرى'], ['official', 'الإذاعات الرسمية']];
+const CATS: [string, string][] = [['main', 'المحطة الرئيسية'], ['quran', 'القرآن الكريم'], ['reciter', 'محطات القرّاء'], ['adhkar', 'الأذكار والأدعية'], ['learning', 'السيرة والتعليم'], ['language', 'بلغات أخرى']];
 const FAV = 'noor.radio.fav'; const REC = 'noor.radio.recent';
 const read = (k: string): string[] => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
 const write = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
@@ -12,7 +12,7 @@ export function useRadioPlay() {
   const s = useSyncExternalStore(subscribe, getState, () => SERVER);
   const play = (st: Pick<RStation, 'slug' | 'kind' | 'external_url' | 'status'>) => {
     if (st.status !== 'active' && st.external_url.startsWith('/')) { location.href = st.external_url; return; }
-    if (st.kind === 'external' || st.status === 'pending_permission') { const w = window.open(st.external_url, 'noor-radio', 'popup,width=460,height=720'); if (!w) location.href = st.external_url; return; }
+    if (st.kind === 'external' || st.status !== 'active') return;
     if (s.radio?.slug === st.slug) { toggle(); return; }
     write(REC, [st.slug, ...read(REC).filter((x) => x !== st.slug)].slice(0, 6)); void tune(st.slug, undefined, true);
   };
