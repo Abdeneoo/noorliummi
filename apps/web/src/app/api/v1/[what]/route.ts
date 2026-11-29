@@ -8,7 +8,7 @@ import { rateLimited } from '@/lib/db';
 import registry from '@/generated/adhan-registry.json';
 import { readyPlaylists } from '@/lib/playlists-ready';
 import { PEOPLE, TV_ITEMS, TVC, ihItem, person } from '@/lib/people';
-import { albums, album, readers } from '@/lib/ih-quran';
+import { albums, album, readers, isContinuous } from '@/lib/ih-quran';
 import { EA } from '@/lib/everyayah';
 import { FEATURED, audioLessons, item as ihGet } from '@/lib/islamhouse';
 import { SERIES, LECTURER, shortTitle } from '@/lib/series';
@@ -43,7 +43,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ what: st
     case 'reciter': { const p = person(q.get('slug') ?? ''); if (!p) return json({ error: 'unknown slug' }, 404);
       return json({ ...p, tvquran_items: TV_ITEMS.filter((x) => x.scholar_id != null && p.tv.includes(x.scholar_id)).map((x) => ({ ...x, category: TVC.categories.find((c) => c.id === x.cat)?.title, embed: `https://www.tvquran.com/ar/selection/${x.id}/embeddable` })),
         islamhouse: p.ih.map(ihItem).filter((x) => !!x).map((it) => ({ id: it.id, title: it.title, url: it.url, files: it.attachments.filter((a) => a.type === 'MP3'), background: true, offline: true })) }); }
-    case 'albums': return json({ source: 'IslamHouse-hosted Quran recitations: stream, background, and saving on the listener’s device (owner decision 26 Nov 2026; not re-hosted on our server).', items: albums().map((a) => ({ id: a.id, title: a.title, readers: readers(a), surahs: a.files.length, url: a.url })) });
+    case 'albums': return json({ source: 'IslamHouse-hosted Quran recitations: stream, background, and saving on the listener’s device (owner decision 26 Nov 2026; not re-hosted on our server).', items: albums().map((a) => ({ id: a.id, title: a.title, readers: readers(a), surahs: a.files.length, url: a.url, continuous: isContinuous(a) })) });
     case 'album': { const a = album(Number(q.get('id'))); if (!a) return json({ error: 'unknown id' }, 404); return json({ ...a, background: true, offline: true }); }
     case 'lessons': {
       // Audio lessons for the extension's player: IslamHouse audios in the listener's language, MP3 links only (streamed from IslamHouse).

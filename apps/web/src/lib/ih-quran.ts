@@ -10,4 +10,6 @@ export const albums = (): Album[] => (A ??= (JSON.parse(readFileSync(join(proces
 export const album = (id: number) => albums().find((a) => a.id === id);
 export const readers = (a: Album) => a.by.filter((b) => b.kind === 'author').map((b) => b.title);
 export const producers = (a: Album) => a.by.filter((b) => b.kind !== 'author').map((b) => b.title);
+/** Plain continuous recitation: not an ayah-by-ayah translation, a teaching mushaf (each verse repeated for learners) or a ten-qiraat compilation. */
+export const isContinuous = (a: Pick<Album, 'title'>) => !/ترجمة|المصحف المعلم|القراءات العشر|الختمة الزاهرة/.test(a.title);
 export const isHaramain = (a: Album) => /الحرم|المكي|النبوي|تراويح/.test(a.title);

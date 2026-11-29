@@ -50,7 +50,8 @@ function fillAlbums() {
   sel.value = cur && [...sel.options].some((o) => o.value === cur) ? cur : sel.options[0]?.value || '';
 }
 async function loadAlbums() {
-  try { const j = await cached('ih.albums', `${BASE}/api/v1/albums`, 24); albums = (j.items || []).filter((x) => x.surahs >= 114 || x.surahs > 0); fillAlbums();
+  try { const j = await cached('ih.albums2', `${BASE}/api/v1/albums`, 24); // Only plain continuous recitation: no ayah-by-ayah translations, teaching mushafs or ten-qiraat compilations.
+    albums = (j.items || []).filter((x) => x.surahs > 0 && x.continuous !== false && !/ترجمة|المصحف المعلم|القراءات العشر|الختمة الزاهرة/.test(x.title)); fillAlbums();
     const last = (await chrome.storage.local.get('lastAlbum')).lastAlbum; if (last && albums.some((a) => String(a.id) === String(last))) $('mushafSelect').value = String(last);
   } catch { $('mushafSelect').textContent = ''; $('mushafSelect').append(new Option(T().loadErr, '')); }
 }
