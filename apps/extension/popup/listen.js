@@ -3,7 +3,7 @@ import { BASE } from '../lib/config.js';
 import { SURAHS } from '../lib/surahs.js';
 import { t as dict, num } from '../lib/i18n.js';
 const $ = (id) => document.getElementById(id);
-let L = 'ar'; let state = null; let albums = []; let lessonPage = 1; let lessonCat = 0; let seeking = false;
+let L = 'ar'; let state = null; let lessonPage = 1; let lessonCat = 0; let seeking = false;
 const T = () => dict(L);
 const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return num(L, `${h ? `${h}:` : ''}${h ? String(m).padStart(2, '0') : m}:${String(x).padStart(2, '0')}`); };
 async function cached(key, url, hours) {
@@ -18,14 +18,14 @@ function render(s) {
   state = s; const tr = s?.track; const d = T();
   $('plTitle').textContent = tr ? tr.title : d.nothing; $('plSub').textContent = tr ? tr.sub || '' : '';
   $('plKind').textContent = tr ? (s.live ? '📻' : tr.kind === 'quran' ? '📖' : '🎓') : '🎧';
-  $('playerCard').classList.toggle('live', !!s?.live);
   document.querySelectorAll('#radioList li').forEach((li) => li.classList.toggle('on-air', li.dataset.slug === s?.live));
   $('plToggle').textContent = s?.playing ? '⏸' : '▶'; $('plLoading').hidden = !s?.loading;
   if (!seeking) $('plSeek').value = s?.duration ? Math.round((s.time / s.duration) * 1000) : 0;
   $('plCur').textContent = fmt(s?.time); $('plDur').textContent = fmt(s?.duration);
   $('plRate').value = String(s?.rate || 1);
   ['plPrev', 'plBack', 'plToggle', 'plFwd', 'plNext', 'plStop', 'plSeek'].forEach((id) => { $(id).disabled = !tr; });
-  const mini = $('miniPlayer'); mini.hidden = !tr; if (tr) { $('miniTitle').textContent = tr.title; $('miniIcon').textContent = s.playing ? '⏸' : '▶'; }
+  document.querySelectorAll('#surahList li').forEach((li) => li.classList.toggle('on-air', Boolean(tr) && li.dataset.url === tr.url));
+  $('playerCard').classList.toggle('idle', !tr); $('playerCard').classList.toggle('live', Boolean(s?.live));
 }
 // ---- إذاعة نور لأمي ----
 let stations = [];
@@ -35,7 +35,7 @@ async function loadRadio() {
   ul.textContent = '';
   if (!stations.length) { const li = document.createElement('li'); li.className = 'muted small'; li.textContent = d.offline || '—'; ul.append(li); return; }
   for (const s of stations) {
-    const li = document.createElement('li'); li.dataset.slug = s.slug; const b = document.createElement('button'); b.type = 'button';
+    const li = document.createElement('li'); li.dataset.slug = s.slug; const b = document.createElement('button'); b.type = 'button'; b.className = 'row';
     const t = document.createElement('strong'); t.textContent = `▶ ${L === 'ar' || !s.title_en ? s.title_ar : s.title_en}`;
     const n = document.createElement('span'); n.className = 'now'; n.textContent = s.now ? `${d.onAir}: ${s.programme ? `${s.programme} — ` : ''}${s.now.title}` : '';
     b.append(t, n); b.onclick = () => { fetch(`${BASE}/api/radio/${s.slug}?listen=1`).catch(() => {}); cmd({ type: 'P_RADIO', slug: s.slug, api: `${BASE}/api/radio` }); };
@@ -43,29 +43,62 @@ async function loadRadio() {
   }
   if (state) render(state);
 }
-// ---- Quran ----
-function fillAlbums() {
-  const f = $('mushafFilter').value.trim(); const sel = $('mushafSelect'); const cur = sel.value; sel.textContent = '';
-  for (const a of albums.filter((x) => !f || x.title.includes(f))) sel.append(new Option(a.title, a.id));
-  sel.value = cur && [...sel.options].some((o) => o.value === cur) ? cur : sel.options[0]?.value || '';
+// ---- Quran: every reciter (MP3Quran + IslamHouse, continuous recitation only), then the surahs ----
+let reciters = []; let shown = 40; let curRec = null; let curVer = null; let curFiles = []; let favs = [];
+const pad3 = (n) => String(n).padStart(3, '0');
+const sName = (n) => (L === 'ar' ? SURAHS[n - 1][0] : SURAHS[n - 1][1]);
+const rName = (r) => (L === 'ar' || !r.en ? r.name : r.en);
+const fold = (x) => (x || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u0652ـ]/g, '').toLowerCase();
+function row(title, sub, onClick, extra) {
+  const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; b.className = 'row';
+  const m = document.createElement('span'); m.className = 'row-meta'; const t = document.createElement('strong'); t.textContent = title; m.append(t);
+  if (sub) { const sm = document.createElement('small'); sm.className = 'muted'; sm.textContent = sub; m.append(sm); }
+  b.append(m); if (extra) b.append(extra); b.onclick = onClick; li.append(b); return li;
 }
-async function loadAlbums() {
-  try { const j = await cached('ih.albums2', `${BASE}/api/v1/albums`, 24); // Only plain continuous recitation: no ayah-by-ayah translations, teaching mushafs or ten-qiraat compilations.
-    albums = (j.items || []).filter((x) => x.surahs > 0 && x.continuous !== false && !/ترجمة|المصحف المعلم|القراءات العشر|الختمة الزاهرة/.test(x.title)); fillAlbums();
-    const last = (await chrome.storage.local.get('lastAlbum')).lastAlbum; if (last && albums.some((a) => String(a.id) === String(last))) $('mushafSelect').value = String(last);
-  } catch { $('mushafSelect').textContent = ''; $('mushafSelect').append(new Option(T().loadErr, '')); }
+function fillReciters() {
+  const q = fold($('recSearch').value.trim()); const ul = $('recList'); ul.textContent = '';
+  const list = q ? reciters.filter((r) => fold(r.name).includes(q) || fold(r.en).includes(q)) : reciters.slice(0, shown);
+  for (const r of list) { const ar = document.createElement('span'); ar.className = 'row-go'; ar.textContent = '‹'; ul.append(row(rName(r), r.versions.length > 1 ? `${num(L, r.versions.length)} ${T().versions}` : '', () => openReciter(r), ar)); }
+  $('recMore').hidden = Boolean(q) || shown >= reciters.length; $('recMore').textContent = `${T().moreReciters} (${num(L, reciters.length)})`;
+  $('recMsg').textContent = q && !list.length ? T().empty : '';
+  const fav = $('recFav'); fav.textContent = '';
+  for (const id of favs) { const r = reciters.find((x) => x.id === id); if (!r) continue; const c = document.createElement('button'); c.className = 'chip on'; c.textContent = `★ ${rName(r)}`; c.onclick = () => openReciter(r); fav.append(c); }
 }
-function fillSurahs() { const sel = $('surahSelect'); const cur = sel.value || '1'; sel.textContent = ''; SURAHS.forEach(([ar, tn], i) => sel.append(new Option(`${num(L, i + 1)}. ${L === 'ar' ? ar : `${tn} · ${ar}`}`, String(i + 1)))); sel.value = cur; }
-async function playSurah() {
-  const id = $('mushafSelect').value; const n = Number($('surahSelect').value); if (!id) return;
-  $('playSurahBtn').disabled = true;
+async function loadReciters() {
+  $('recMsg').textContent = T().loadingList;
   try {
-    const a = await cached(`ih.album.${id}`, `${BASE}/api/v1/album?id=${id}`, 72); await chrome.storage.local.set({ lastAlbum: id });
-    const files = (a.files || []).filter((f) => f.n >= 1 && f.n <= 114).sort((x, y) => x.n - y.n);
-    const queue = files.map((f) => ({ url: f.url, kind: 'quran', title: `${L === 'ar' ? 'سورة ' : ''}${L === 'ar' ? SURAHS[f.n - 1][0] : SURAHS[f.n - 1][1]}`, sub: a.title }));
-    const i = Math.max(0, files.findIndex((f) => f.n === n));
-    await cmd({ type: 'P_PLAY', queue, index: i });
-  } catch { $('plSub').textContent = T().loadErr; } finally { $('playSurahBtn').disabled = false; }
+    const j = await cached('noor.reciters1', `${BASE}/api/v1/quran-reciters`, 24); reciters = j.reciters || [];
+    favs = (await chrome.storage.local.get('favReciters')).favReciters || []; $('recMsg').textContent = ''; fillReciters();
+  } catch { $('recMsg').textContent = T().loadErr; }
+}
+async function filesFor(v) {
+  if (v.src === 'mq') return (v.list || Array.from({ length: 114 }, (_, i) => i + 1)).map((n) => ({ n, url: `${v.server}${pad3(n)}.mp3` }));
+  const a = await cached(`ih.album.${v.album}`, `${BASE}/api/v1/album?id=${v.album}`, 72);
+  return (a.files || []).filter((f) => f.n >= 1 && f.n <= 114).sort((x, y) => x.n - y.n).map((f) => ({ n: f.n, url: f.url }));
+}
+async function fillSurahs() {
+  const ul = $('surahList'); ul.textContent = ''; const q = fold($('surahSearch').value.trim());
+  try { curFiles = await filesFor(curVer); } catch { curFiles = []; $('recMsg').textContent = T().loadErr; }
+  for (const f of curFiles) {
+    if (q && !fold(sName(f.n)).includes(q) && !fold(SURAHS[f.n - 1][0]).includes(q) && String(f.n) !== q) continue;
+    const ic = document.createElement('span'); ic.className = 'row-go'; ic.textContent = '▶';
+    const li = row(`${num(L, f.n)} · ${L === 'ar' ? '' : ''}${sName(f.n)}`, '', () => playFrom(f.n), ic); li.dataset.url = f.url; ul.append(li);
+  }
+  if (state) render(state);
+}
+function setStar() { const on = favs.includes(curRec.id); $('recStar').textContent = on ? '★' : '☆'; $('recStar').setAttribute('aria-pressed', String(on)); }
+async function openReciter(r, verId) {
+  curRec = r; curVer = r.versions.find((v) => v.id === verId) || r.versions[0];
+  $('recBrowse').hidden = true; $('recPage').hidden = false; $('recName').textContent = rName(r); setStar();
+  const sel = $('recVersion'); sel.textContent = ''; sel.hidden = r.versions.length < 2;
+  for (const v of r.versions) sel.append(new Option(v.label, v.id)); sel.value = curVer.id;
+  $('surahSearch').value = ''; await fillSurahs();
+}
+async function playFrom(n) {
+  const files = curFiles.length ? curFiles : await filesFor(curVer); const sub = `${rName(curRec)}${curRec.versions.length > 1 ? ` · ${curVer.label.split(' — ')[0]}` : ''}`;
+  const queue = files.map((f) => ({ url: f.url, kind: 'quran', title: `${L === 'ar' ? 'سورة ' : ''}${sName(f.n)}`, sub }));
+  await chrome.storage.local.set({ lastReciter: { id: curRec.id, ver: curVer.id } });
+  await cmd({ type: 'P_PLAY', queue, index: Math.max(0, files.findIndex((f) => f.n === n)) });
 }
 // ---- Series (Ahmed Amer: Seerah, Companions, Quran stories…) ----
 let series = [];
@@ -103,9 +136,11 @@ async function loadLessons(reset) {
   } catch { $('lessonMsg').textContent = T().loadErr; }
 }
 export async function initListen(lang) {
-  L = lang; fillSurahs();
+  L = lang;
   const ll = $('lessonLang'); if (!ll.dataset.set) { ll.value = ['ar', 'en', 'tr', 'id', 'ur'].includes(lang) ? lang : 'ar'; ll.dataset.set = '1'; }
-  if (!albums.length) loadAlbums(); else fillAlbums();
+  if (!reciters.length) await loadReciters(); else fillReciters();
+  const last = (await chrome.storage.local.get('lastReciter')).lastReciter; const lr = last && reciters.find((r) => r.id === last.id);
+  if (lr && !curRec) { /* stay on the list; the last reciter is one tap away in favourites or search */ }
   const s = await chrome.runtime.sendMessage({ type: 'P_STATE' }).catch(() => null);
   if (s) render(s); else { const p = (await chrome.storage.local.get('player')).player; render(p?.queue?.length ? { track: p.queue[p.index], playing: false, time: p.time, duration: 0, rate: p.rate } : null); if (p?.queue?.length) $('plToggle').onclick = () => cmd({ type: 'P_PLAY', queue: p.queue, index: p.index, startAt: p.time, rate: p.rate }); }
 }
@@ -118,14 +153,20 @@ export function bindListen(getLang) {
   $('plRate').onchange = (e) => cmd({ type: 'P_RATE', rate: Number(e.target.value) });
   $('plSeek').addEventListener('input', () => { seeking = true; if (state?.duration) $('plCur').textContent = fmt((Number($('plSeek').value) / 1000) * state.duration); });
   $('plSeek').addEventListener('change', () => { seeking = false; cmd({ type: 'P_SEEK', to: Number($('plSeek').value) / 1000 }); });
-  $('mushafFilter').addEventListener('input', fillAlbums);
-  $('playSurahBtn').onclick = playSurah;
-  const seg = (k) => { for (const [b, t] of [['segQ', 'tabQ'], ['segS', 'tabS'], ['segL', 'tabL'], ['segR', 'tabR']]) { $(b).classList.toggle('on', b === k); $(t).classList.toggle('hidden', b !== k); }
-    if (k === 'segL' && !$('lessonList').children.length) loadLessons(true); if (k === 'segS' && !series.length) loadSeries(); if (k === 'segR') loadRadio(); };
-  $('segQ').onclick = () => seg('segQ'); $('segS').onclick = () => seg('segS'); $('segL').onclick = () => seg('segL'); $('segR').onclick = () => seg('segR');
+  $('recSearch').addEventListener('input', fillReciters);
+  $('recMore').onclick = () => { shown = reciters.length; fillReciters(); };
+  $('recBack').onclick = () => { $('recPage').hidden = true; $('recBrowse').hidden = false; fillReciters(); };
+  $('recVersion').onchange = async (e) => { curVer = curRec.versions.find((v) => v.id === e.target.value) || curVer; await fillSurahs(); };
+  $('surahSearch').addEventListener('input', () => { const q = fold($('surahSearch').value.trim()); document.querySelectorAll('#surahList li').forEach((li) => { li.hidden = Boolean(q) && !fold(li.textContent).includes(q); }); });
+  $('recStar').onclick = async () => { favs = favs.includes(curRec.id) ? favs.filter((x) => x !== curRec.id) : [curRec.id, ...favs].slice(0, 12); await chrome.storage.local.set({ favReciters: favs }); setStar(); };
+  const TABS = [['segQ', 'tabQ'], ['segR', 'tabR'], ['segL', 'tabL'], ['segD', 'tabD']];
+  const seg = (k) => { for (const [b, t] of TABS) { $(b).classList.toggle('on', b === k); $(t).classList.toggle('hidden', b !== k); }
+    try { localStorage.setItem('noor.tab', k); } catch { /* ignore */ }
+    if (k === 'segL') { if (!$('lessonList').children.length) loadLessons(true); if (!series.length) loadSeries(); } if (k === 'segR') loadRadio(); };
+  for (const [b] of TABS) $(b).onclick = () => seg(b);
+  let t0 = 'segQ'; try { t0 = localStorage.getItem('noor.tab') || 'segQ'; } catch { /* ignore */ } if (!TABS.some(([b]) => b === t0)) t0 = 'segQ'; seg(t0);
   $('epsBack').onclick = () => { $('epsBox').hidden = true; $('seriesList').hidden = false; };
   $('lessonLang').onchange = () => { lessonCat = 0; loadLessons(true); };
   $('lessonMore').onclick = () => { lessonPage += 1; loadLessons(false); };
-  $('miniPlayer').onclick = (e) => { if (e.target.id === 'miniIcon') { e.stopPropagation(); cmd({ type: 'P_TOGGLE' }); return; } document.dispatchEvent(new CustomEvent('noor:view', { detail: 'listen' })); };
   void getLang;
 }

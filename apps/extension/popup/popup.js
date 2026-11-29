@@ -52,15 +52,14 @@ function renderAthar() {
 }
 function showView(v) {
   view = v; showingSettings = v !== 'home';
-  for (const [id, k] of [['homeView', 'home'], ['listenView', 'listen'], ['settingsView', 'settings']]) $(id).classList.toggle('hidden', k !== v);
-  $('listenBtn').classList.toggle('active', v === 'listen'); applyLang();
-  if (v === 'settings') loadAdhans(); if (v === 'listen') initListen(lg());
-  try { localStorage.setItem('noor.view', v === 'listen' ? 'listen' : 'home'); } catch { /* ignore */ }
+  if (v !== 'settings') v = 'home'; view = v; showingSettings = v === 'settings';
+  for (const [id, k] of [['homeView', 'home'], ['settingsView', 'settings']]) $(id).classList.toggle('hidden', k !== v);
+  applyLang(); if (v === 'settings') loadAdhans();
 }
 function applyLang() {
   const lang = lg(); const t = T(); applyDom(lang);
   document.documentElement.lang = lang; document.documentElement.dir = RTL(lang) ? 'rtl' : 'ltr'; document.body.dataset.theme = s.theme || 'dark';
-  $('themeBtn').textContent = s.theme === 'light' ? '🌙' : '☀️'; $('tabToggleBtn').textContent = showingSettings ? t.back : t.settings; $('muteBtn').title = t.muteHour; $('themeBtn').title = t.theme;
+  $('themeBtn').textContent = s.theme === 'light' ? '🌙' : '☀️'; $('tabToggleBtn').textContent = showingSettings ? '✕' : '⚙️'; $('tabToggleBtn').title = showingSettings ? t.back : t.settings; $('muteBtn').title = t.muteHour; $('themeBtn').title = t.theme;
   $('nextPrayerLabel').textContent = t.next; $('nextDhikrBtn').textContent = t.swap; $('tasbeehResetBtn').textContent = t.reset;
   $('wirdPlusBtn').textContent = t.plusPage; $('openQuranLink').textContent = t.read; $('atharTitle').textContent = t.athar; $('tasbeehResetBtn').textContent = t.reset; $('editAtharBtn').textContent = t.edit;
   document.querySelectorAll('.footer-links a').forEach((a) => { const k = a.dataset.i18n === 'athar' ? 'athar_' : a.dataset.i18n; if (t[k]) a.textContent = t[k]; a.href = `${BASE}${link(a.dataset.i18n, lang)}`; });
@@ -102,7 +101,7 @@ function fillSettings() {
 }
 function bind() {
   $('tabToggleBtn').addEventListener('click', () => showView(showingSettings ? 'home' : 'settings'));
-  $('listenBtn').addEventListener('click', () => showView(view === 'listen' ? 'home' : 'listen'));
+  $('prayerStrip').addEventListener('click', () => { const g = $('prayerGrid'); g.hidden = !g.hidden; $('prayerStrip').setAttribute('aria-expanded', String(!g.hidden)); });
   document.addEventListener('noor:view', (e) => showView(e.detail));
   bindListen(lg);
   $('themeBtn').addEventListener('click', async () => { s.theme = s.theme === 'light' ? 'dark' : 'light'; applyLang(); await saveSettings(s); });
@@ -146,6 +145,5 @@ function bind() {
   chrome.storage.local.get('adhanPlaying').then((r) => showBar(r.adhanPlaying));
   chrome.storage.onChanged.addListener((c) => { if (c.adhanPlaying) showBar(c.adhanPlaying.newValue); });
   bar.addEventListener('click', () => { chrome.runtime.sendMessage({ type: 'STOP_ADHAN' }); bar.hidden = true; });
-  initListen(lg()); // shows the mini player on the home screen when something is playing
-  try { if (localStorage.getItem('noor.view') === 'listen') showView('listen'); } catch { /* ignore */ }
+  initListen(lg()); // the player and the reciters live on the home screen
 })();
