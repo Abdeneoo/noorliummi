@@ -1,0 +1,75 @@
+# نور لأمي — the Windows app (apps/desktop): tests, then the NSIS installer (.exe) and the MSIX package for the
+# Microsoft Store, for x64 and ARM64, kept as this run's artifacts with their SHA-256.
+# It publishes nothing: no GitHub Release, no Store submission (WINDOWS_HANDOFF §8, the owner approves each).
+# Nothing is signed (no paid certificate): the Store signs the MSIX; the .exe shows SmartScreen's warning.
+# The MSIX identity comes from Partner Center once the owner reserves the name, as repository variables
+# MSIX_IDENTITY_NAME, MSIX_PUBLISHER and MSIX_PUBLISHER_DISPLAY (not secrets: they are printed in the package).
+# Without them the package carries a test identity, which the Store will not accept.
+name: Windows desktop
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            target: x86_64-pc-windows-msvc
+          - arch: arm64
+            target: aarch64-pc-windows-msvc
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+      MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+      MSIX_PUBLISHER_DISPLAY: ${{ vars.MSIX_PUBLISHER_DISPLAY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add ${{ matrix.target }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: desktop-${{ matrix.target }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+      - run: pnpm install --frozen-lockfile --filter @noor/desktop...
+      - name: Tests (JS and Rust)
+        if: matrix.arch == 'x64'
+        working-directory: apps/desktop
+        run: |
+          pnpm test
+          cargo test --manifest-path src-tauri/Cargo.toml --lib
+      - name: Build (NSIS)
+        working-directory: apps/desktop
+        run: |
+          pnpm sync
+          pnpm exec tauri build --target ${{ matrix.target }}
+      - name: MSIX
+        working-directory: apps/desktop
+        shell: pwsh
+        run: ./scripts/make-msix.ps1 -Arch ${{ matrix.arch }} -Exe src-tauri/target/${{ matrix.target }}/release/noorliummi.exe -Out out/noorliummi-windows-$((Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version)-${{ matrix.arch }}.msix
+      - name: Collect
+        working-directory: apps/desktop
+        shell: pwsh
+        run: |
+          $v = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          Get-ChildItem src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*.exe | ForEach-Object { Copy-Item $_ "out/noorliummi-windows-$v-${{ matrix.arch }}-setup.exe" }
+          Get-ChildItem out | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content out/SHA256SUMS-${{ matrix.arch }}.txt
+          Get-Content out/SHA256SUMS-${{ matrix.arch }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noorliummi-windows-${{ matrix.arch }}
+          path: apps/desktop/out/
+          if-no-files-found: error

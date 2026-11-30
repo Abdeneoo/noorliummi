@@ -1,0 +1,36 @@
+[package]
+name = "noorliummi-desktop"
+version = "0.6.0"
+description = "نور لأمي — Noor Li Ummi for Windows"
+license = "AGPL-3.0-only"
+edition = "2021"
+publish = false
+
+[lib]
+name = "noorliummi_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+# Starting with Windows, for the current user only (never machine-wide, even when run as administrator).
+auto-launch = "0.6"
+tauri-plugin-opener = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-clipboard-manager = "2"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(windows)'.dependencies]
+# Windows notifications with buttons, removable by tag (toast.rs); the MSIX package identity and StartupTask (msix.rs).
+windows = { version = "0.62", features = ["Win32_Foundation", "Foundation_Collections", "Data_Xml_Dom", "UI_Notifications", "Win32_Storage_Packaging_Appx", "ApplicationModel", "ApplicationModel_Activation"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

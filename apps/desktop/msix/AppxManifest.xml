@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  نور لأمي — the MSIX package for the Microsoft Store (scripts/make-msix.ps1 fills the {{…}} values).
+  The identity (Name, Publisher) is the one Partner Center gives the app once the owner reserves its name there; until
+  then a test identity is used, which the Store does not accept. The Store signs the package; nothing is signed here.
+  - runFullTrust: a desktop (Win32) app, as the Store allows for packaged desktop apps.
+  - internetClient: noorliummi.io and the licensed audio sources only (the app's Content-Security-Policy).
+  - StartupTask «NoorStartup»: «start with Windows», off until the user agrees (msix.rs); Windows shows it in
+    Settings → Apps → Startup, where the user can turn it off.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity Name="{{IDENTITY_NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="{{ARCH}}" />
+
+  <Properties>
+    <DisplayName>نور لأمي — Noor Li Ummi</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>مواقيت الصلاة والأذان والتذكيرات والاستماع — صدقة جارية</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="ar" />
+    <Resource Language="en" />
+    <Resource Language="tr" />
+    <Resource Language="id" />
+    <Resource Language="ur" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="noorliummi.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="نور لأمي — Noor Li Ummi"
+        Description="مواقيت الصلاة والأذان والتذكيرات والاستماع — صدقة جارية"
+        BackgroundColor="#103D32"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Square71x71Logo="Assets\Square71x71Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="noorliummi.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="NoorStartup" Enabled="false" DisplayName="نور لأمي — Noor Li Ummi" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "نور لأمي — Noor Li Ummi",
+  "mainBinaryName": "noorliummi",
+  "version": "0.6.0",
+  "identifier": "io.noorliummi.desktop",
+  "build": {
+    "frontendDist": "../ui/dist",
+    "beforeDevCommand": "",
+    "beforeBuildCommand": ""
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "نور لأمي",
+        "url": "popup/index.html",
+        "width": 440,
+        "height": 720,
+        "minWidth": 380,
+        "minHeight": 560,
+        "visible": false,
+        "center": true,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --enable-features=HardwareMediaKeyHandling --autoplay-policy=no-user-gesture-required"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://noorliummi.io; connect-src 'self' ipc: http://ipc.localhost https://noorliummi.io; media-src 'self' https://noorliummi.io https://d1.islamhouse.com https://*.mp3quran.net https://api.spreaker.com https://d1bxy2pveef3fq.cloudfront.net"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "publisher": "Noor Li Ummi",
+    "copyright": "AGPL-3.0-only (code). The name, logo and dedication are not covered by the licence.",
+    "category": "Lifestyle",
+    "shortDescription": "مواقيت الصلاة والأذان والتذكيرات والاستماع — صدقة جارية",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  }
+}
