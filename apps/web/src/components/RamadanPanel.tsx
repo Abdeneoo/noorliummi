@@ -1,4 +1,5 @@
 'use client';
+import Loading from './Loading';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { formatTime, getDaySchedule, getPrayerStatus, type PrayerSettings } from '@noor/prayer-engine';
@@ -47,7 +48,7 @@ export default function RamadanPanel({ lang = 'ar' }: { lang?: 'ar' | 'en' }) {
     return () => timers.forEach(clearTimeout);
   }, [notify, ps, rows]);
 
-  if (!now || !start || !ps) return <p className="note">{L('جارٍ التحميل…', 'Loading…')}</p>;
+  if (!now || !start || !ps) return <Loading lang={L('ar', 'en') as 'ar' | 'en'} />;
   const end = addDays(start, 30); const inRamadan = now >= start && now < end;
   const dayNo = inRamadan ? Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - start.getTime()) / 86400000) + 1 : 0;
   const tz = ps.s.timezone; const tm = (d: Date) => formatTime(d, tz, loc);

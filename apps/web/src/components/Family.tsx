@@ -1,4 +1,5 @@
 'use client';
+import Loading from './Loading';
 import { useEffect, useState } from 'react';
 import { AGE_BANDS, KID_SECTIONS, PRESET_SURAHS, type Allowed, type KidSection } from '@/lib/family-rules';
 type Task = { id: number; title: string; period: 'daily' | 'weekly'; done: boolean };
@@ -33,7 +34,7 @@ export default function Family({ surahs, adhkar, book }: { surahs: [number, stri
   const post = async (body: object) => { const r = await fetch('/api/family', { method: 'POST', headers: H, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); setMsg(r.ok ? 'تم الحفظ.' : j.error || 'تعذّر الحفظ.'); await load(); return r.ok; };
   const body = (d: Draft) => ({ name: d.name, age_band: d.age_band, pin: d.pin, daily_minutes: d.daily_minutes === '' ? null : Number(d.daily_minutes), allowed: d.allowed });
   const start = async (id: number) => { if (!confirm('سيتحول هذا الجهاز إلى وضع الطفل، ولن يخرج منه إلا برقمك السري. متابعة؟')) return; const r = await fetch('/api/kids/session', { method: 'POST', headers: H, body: JSON.stringify({ child: id }) }); if (r.ok) location.href = '/kids'; else setMsg('تعذّر بدء وضع الطفل.'); };
-  if (list === null) return <p className="note">جارٍ التحميل…</p>;
+  if (list === null) return <Loading />;
   if (list === 'anon') return <section className="card"><p>هذه الصفحة لوليّ الأمر بعد تسجيل الدخول.</p><p><a className="btn" href="/account">تسجيل الدخول</a></p></section>;
   return (
     <>

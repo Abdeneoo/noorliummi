@@ -27,12 +27,13 @@ export default async function Names() {
                 {surahs.get(s)!.ayat[a - 1].t} <Link className="ayah-end" href={`/quran/${s}#a${a}`}>﴿{SURAHS[s - 1].name}: {arDigits(a)}﴾</Link>
               </p>
             ))}
-            {n.found && <p className="note">من آيات تجمع أسماء الله، لأن آيات الكتاب لهذا الاسم لا تذكره بلفظه.</p>}
+            {n.found && <p className="note">هذه الآية من بحثنا عن الاسم بلفظه في نص المصحف، وليست من الآيات التي استشهد بها الكتاب.</p>}
+            {n.refs.length === 0 && <p className="note">لا تُعرض هنا آية لهذا الاسم؛ دليله وشرحه في الكتاب {n.page ? ` (ص ${arDigits(n.page)})` : ''}.</p>}
             {n.refs.length > 3 && <p className="note">و{arDigits(n.refs.length - 3)} مواضع أخرى.</p>}
           </li>
         ))}
       </ol>
-      <p className="note">تُعرض الآية فقط إذا ورد فيها الاسم بلفظه.</p>
+      <p className="note">تُعرض تحت الاسم آية ورد فيها بلفظه كما ضُبط في الكتاب. الاسم الذي لا آية تحته ليس معناه أنه لا دليل له؛ دليله في شرح الكتاب.</p>
     </article>
   );
 }

@@ -1,3 +1,4 @@
+import BookResume from '@/components/BookResume';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -25,6 +26,7 @@ export default async function BookIndex({ params }: { params: Promise<{ book: st
   return (
     <article style={{ maxWidth: 820, margin: '0 auto' }}>
       <header className="page-head"><p className="eyebrow">المكتبة</p><h1>{b.ar}</h1><p>{b.title_full && b.title_full !== b.ar ? `${b.title_full} — ` : ''}{b.author}</p><p className="meta" style={{ justifyContent: 'flex-start' }}><span>{b.edition.replace('الطبعة بدون طبعة', 'دون رقم طبعة')}</span></p></header>
+      <BookResume slug={b.key} base="/library" label="أكمل من حيث توقفت: القسم" />
       {b.key === 'bidaya' && <p className="note">العناوين بين معقوفين من وضع محقق الطبعة، أُبقيت للتنقل. يعرض الكتاب أقوال المذاهب وأدلتها وأسباب اختلافها؛ ولا يُعدّ ما فيه فتوى من المنصة.</p>}
       {groups.map((gr, k) => (
         <section key={k} className="section">{gr.g && <h2>{gr.g}</h2>}

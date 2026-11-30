@@ -29,7 +29,7 @@ let corpus: { n: number; title: string; kitab: string; i: number; t: string; nt:
 export function searchFiqh(q: string, limit = 60) {
   const nq = normAr(q); if (nq.length < 2) return [];
   corpus ??= allAbwab().flatMap((b) => (bab(b.n)?.blocks ?? []).map((x, i) => ({ n: b.n, title: b.title, kitab: b.kitab, i, t: x.ar, nt: normAr(x.ar) })));
-  const words = nq.split(' ').filter((w) => w.length > 1);
+  const words = nq.split(' ').map((w) => (w.length > 4 && w.startsWith('و') ? w.slice(1) : w)).filter((w) => w.length > 1); // «والصلاة» is searched as «الصلاة»
   const hits = corpus.filter((c) => words.every((w) => c.nt.includes(w)));
   // Headings first, then paragraphs in book order.
   return hits.sort((a, b) => Number(b.t.length < 160 && /^(المسألة|الباب)/.test(b.t)) - Number(a.t.length < 160 && /^(المسألة|الباب)/.test(a.t))).slice(0, limit).map((h) => ({ ...h, total: hits.length }));

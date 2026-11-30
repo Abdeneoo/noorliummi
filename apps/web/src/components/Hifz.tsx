@@ -1,4 +1,5 @@
 'use client';
+import Loading from './Loading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Grade } from 'ts-fsrs';
 import surahs from '@/generated/surahs.json';
@@ -76,7 +77,7 @@ export default function Hifz({ lang = 'ar' }: { lang?: 'ar' | 'en' }) {
   }, [cs, tr, lang]);
   useEffect(() => { setShow(false); audio.current?.pause(); }, [cur]);
 
-  if (!st) return <p aria-busy="true">{t.loading}</p>;
+  if (!st) return <Loading lang={lang === 'en' ? 'en' : 'ar'} />;
   const info = stats(st, now);
   const surah = S[s - 1];
 

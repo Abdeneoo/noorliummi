@@ -1,4 +1,5 @@
 'use client';
+import Loading from './Loading';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import juzStart from '@/generated/juz.json';
@@ -49,7 +50,7 @@ export default function KhatmaBoard({ slug, dua }: { slug: string; dua: { masc: 
     await navigator.clipboard?.writeText(`${text} ${url}`); setCopied(true); setTimeout(() => setCopied(false), 2000);
   };
 
-  if (!k) return <p className="note" role="status">{err || 'جارٍ التحميل…'}</p>;
+  if (!k) return err ? <p className="note" role="alert">{err}</p> : <Loading />;
   if (k.kind !== 'quran') return <GroupDhikr g={{ ...k, kind: k.kind }} dua={dua} onShare={share} copied={copied} />;
   const by = new Map(k.juz.map((j) => [j.juz, j]));
   const done = k.juz.filter((j) => j.done).length; const taken = k.juz.length;

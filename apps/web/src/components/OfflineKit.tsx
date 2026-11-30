@@ -30,7 +30,7 @@ export default function OfflineKit({ lang = 'ar' }: { lang?: 'ar' | 'en' }) {
   return (
     <section className="card" aria-labelledby="ok-title">
       <h2 id="ok-title" style={{ marginTop: 0 }}>{ar ? 'التطبيق والعمل دون إنترنت' : 'App & offline use'}</h2>
-      <p className="note">{ar ? 'ثبّت الموقع كتطبيق على شاشة هاتفك، ونزّل نصوص المصحف والأذكار لتعمل دون اتصال. التلاوات الصوتية تحتاج إنترنت.' : 'Install the site as an app on your home screen, and download the mushaf and adhkar texts for offline use. Recitation audio needs a connection.'}</p>
+      <p className="note">{ar ? 'ثبّت الموقع كتطبيق على شاشة هاتفك، ونزّل نصوص المصحف والأذكار لتعمل دون اتصال. التلاوات الصوتية تحتاج إنترنت، إلا ما تحفظه أنت بزر «احفظ دون إنترنت» في صفحة السورة أو الأذكار.' : 'Install the site as an app on your home screen, and download the mushaf and adhkar texts for offline use. Recitation audio needs a connection, except what you save yourself with the “Save offline” button on a surah or adhkar page.'}</p>
       <div className="row">
         {canInstall && <button type="button" className="btn" onClick={install}>{ar ? 'ثبّت التطبيق' : 'Install app'}</button>}
         <button type="button" className={canInstall ? 'btn ghost' : 'btn'} onClick={download} disabled={prog !== null}>{prog !== null ? `${prog}%` : (ar ? 'تنزيل للأوفلاين' : 'Download for offline')}</button>

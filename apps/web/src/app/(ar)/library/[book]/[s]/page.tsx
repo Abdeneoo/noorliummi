@@ -1,3 +1,4 @@
+import BookResume from '@/components/BookResume';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -16,7 +17,9 @@ export default async function BookSection({ params }: { params: Promise<{ book: 
   for (const bl of sec.blocks) { if ('n' in bl) cards.push({ n: bl.n, blocks: [] }); else cards[cards.length - 1].blocks.push(bl); }
   return (
     <article className="reader">
-      <header><p className="eyebrow"><Link href={`/library/${b.key}`}>{b.ar}</Link>{meta.group ? ` · ${meta.group}` : ''}</p><h1 style={{ fontSize: '1.5rem' }}>{title}</h1></header>
+      <BookResume slug={b.key} n={i} />
+      <nav className="crumbs" aria-label="مسار الصفحة"><Link href="/knowledge">المعرفة</Link><span aria-hidden="true">‹</span><Link href="/library">المكتبة</Link><span aria-hidden="true">‹</span><Link href={`/library/${b.key}`}>{b.ar}</Link>{meta.group ? <><span aria-hidden="true">‹</span><span>{meta.group}</span></> : null}</nav>
+      <header><h1 style={{ fontSize: '1.5rem' }}>{title}</h1></header>
       <PageFilter target="#lib-list" />
       <ol id="lib-list" className="tafsir-list" style={{ listStyle: 'none', padding: 0 }}>
         {cards.filter((c) => c.blocks.length).map((c, k) => (
@@ -25,6 +28,7 @@ export default async function BookSection({ params }: { params: Promise<{ book: 
             {c.blocks.map((bl, j) => 'pg' in bl ? <p key={j} className="lib-pg" aria-label={`نهاية الصفحة ${bl.pg} من الطبعة`}>— ص {arDigits(Number(bl.pg))} —</p>
               : 'h' in bl ? <h2 key={j} style={{ fontSize: '1.05rem', color: 'var(--accent-strong)' }}>{bl.h}</h2>
               : 'v' in bl ? <p key={j} lang="ar" style={{ textAlign: 'center', lineHeight: 2.1 }}>{bl.v}</p>
+              : 'l' in bl ? <p key={j} lang="ar" style={{ lineHeight: 2.1, fontWeight: 600 }}>{bl.l}</p>
               : 'p' in bl ? <p key={j} lang="ar" style={{ lineHeight: 2.1 }}>{bl.p}</p> : null)}
           </li>
         ))}

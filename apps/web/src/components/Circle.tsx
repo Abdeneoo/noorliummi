@@ -1,4 +1,5 @@
 'use client';
+import Loading from './Loading';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import surahs from '@/generated/surahs.json';
@@ -13,7 +14,7 @@ export default function Circle({ slug }: { slug: string }) {
   const load = useCallback(async () => { const r = await fetch(`/api/circles/${slug}`, { cache: 'no-store' }); setV(r.ok ? await r.json() : null); }, [slug]);
   useEffect(() => { void load(); }, [load]);
   const act = async (body: Record<string, unknown>, ask?: string) => { if (ask && !confirm(ask)) return; const r = await fetch(`/api/circles/${slug}`, { method: 'POST', headers: H, body: JSON.stringify(body) }); if (!r.ok) setMsg((await r.json().catch(() => ({}))).error ?? 'تعذّر.'); else setMsg(''); void load(); };
-  if (v === undefined) return <p className="note">جارٍ التحميل…</p>;
+  if (v === undefined) return <Loading />;
   if (v === null) return <section className="card"><h1>الحلقة غير موجودة</h1></section>;
   const fam = v.kind === 'family';
   return (

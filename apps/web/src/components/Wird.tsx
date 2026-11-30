@@ -1,4 +1,5 @@
 'use client';
+import Loading from './Loading';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import pagesStart from '@/generated/pages.json';
@@ -28,7 +29,7 @@ export default function Wird() {
   const now = new Date();
   // Hadith of the day: one of an-Nawawi's forty-two, in order, by day of the year.
   const h = (nawawi as { n: number; t: string }[])[Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 1)) / 86400000) % 42];
-  if (st === undefined) return <p className="note" role="status">جارٍ التحميل…</p>;
+  if (st === undefined) return <Loading />;
   const done = st ? doneToday(st, now) : false; const r = st ? todayRange(st) : null; const sk = st ? streak(st, now) : 0;
   return (
     <div className="wird">

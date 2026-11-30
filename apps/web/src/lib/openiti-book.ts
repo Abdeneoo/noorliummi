@@ -2,7 +2,8 @@
  * Reader for whole books from OpenITI mARkdown (Riyad as-Salihin, al-Adhkar). Only technical markup is removed or
  * converted; no Arabic letter is dropped (tested). Page marks keep the printed edition's page numbers.
  */
-export type Block = { p: string } | { h: string } | { n: string } | { pg: string } | { v: string };
+/** l = a line the source file marks as a heading but that is the author's own list of what follows (kept in place, not an index entry). */
+export type Block = { p: string } | { h: string } | { n: string } | { pg: string } | { v: string } | { l: string };
 export interface Section { title: string; group?: string; blocks: Block[] }
 export interface Book { meta: Record<string, string>; sections: Section[]; body: string }
 const clean = (s: string) => s.replace(/\bms\d+[A-Za-z]?\b/g, ' ').replace(/@QB@\s*/g, '﴿').replace(/\s*@QE@/g, '﴾').replace(/\s*%~%\s*/g, '   *   ').replace(/\s+([.،,:؛])/g, '$1').replace(/\s+/g, ' ').trim();
@@ -42,7 +43,15 @@ export function parseBook(text: string, kind: BookKind): Book {
     }
     if (kind === 'bidaya') {
       // «بداية المجتهد»: each «[كتاب …]» heading starts a group; every heading inside it opens a section.
-      if ((m = p.match(/^### \| ?(.*)$/))) { const t = clean(m[1].replace(/PageV\d+P\d+/g, '')).replace(/^\[|\]$/g, '').trim(); if (/^كتاب /.test(t)) group = t; open(t || '—'); continue; }
+      // Only the editor's bracketed headings (and the few unbracketed «كتاب …» titles) are real divisions. The file also marks as
+      // headings the author's own list lines («الباب الأول: في معرفة…», «2 -») where he announces a book's chapters; those stay
+      // in the text as paragraphs, so the index no longer shows each chapter twice or a bare number as a title.
+      if ((m = p.match(/^### \| ?(.*)$/))) {
+        const raw = clean(m[1].replace(/PageV\d+P\d+/g, '')); const t = raw.replace(/^\[|\]$/g, '').trim();
+        const real = raw.startsWith('[') || raw.endsWith(']') || /^كتاب /.test(t);
+        if (!real && cur) { if (raw) (cur as Section).blocks.push({ l: raw }); continue; }
+        if (/^كتاب /.test(t)) group = t; open(t || '—'); continue;
+      }
     }
     if (kind === 'lataif') {
       // «لطائف المعارف»: «وظائف شهر …» / «وظيفة شهر …» start a month (group); each «مجلس»/«فصل» heading opens a section.

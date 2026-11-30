@@ -5,6 +5,7 @@ import AdminAdhan from './AdminAdhan';
 import AdminErrors from './AdminErrors';
 import AdminStats from './AdminStats';
 import AdminUsers from './AdminUsers';
+import AdminTotp from './AdminTotp';
 import AdminReports from './AdminReports';
 import AdminReview from './AdminReview';
 import AdminLessons from './AdminLessons';
@@ -166,7 +167,7 @@ export default function AdminPanel() {
           {tab === 'adhan' && <AdminAdhan />}
           {tab === 'rights' && <AdminRights />}
           {tab === 'review' && <AdminReviews titles={titles} />}
-          {tab === 'users' && <AdminUsers />}
+          {tab === 'users' && <><AdminUsers /><AdminTotp /></>}
           {tab === 'volunteers' && <AdminVolunteers />}
           {tab === 'errors' && <AdminErrors />}
         </div>

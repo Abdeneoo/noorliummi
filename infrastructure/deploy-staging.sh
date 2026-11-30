@@ -7,6 +7,9 @@
 # never restarts Caddy (graceful reload only, after validation), and rolls its own
 # Caddy file back if validation fails.
 set -euo pipefail
+# One deploy at a time: two builds in the same folders at once leave pages pointing at files that are not there.
+exec 9>/run/noorliummi-deploy.lock
+flock -n 9 || { echo "A deploy is already running on this server. Wait for it to finish; nothing was changed."; exit 1; }
 
 APP_HOME=/opt/noorliummi
 APP=$APP_HOME/app

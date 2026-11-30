@@ -107,7 +107,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           <Link className="util-btn" href={lp(lang, '/search')} aria-label={u.search} title={u.search} aria-current={path.endsWith('/search') ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
           </Link>
-          <Link className="util-btn acct" href="/account" aria-label={u.account} title={u.account} aria-current={path.startsWith('/account') ? 'page' : undefined}>
+          <Link className="util-btn acct" href={lang === 'en' ? '/en/account' : '/account'} aria-label={u.account} title={u.account} aria-current={/^(\/en)?\/account/.test(path) ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" /></svg>
           </Link>
           <LangMenu lang={lang} path={path} />
@@ -141,7 +141,7 @@ export function TabBar({ lang }: { lang: Lang }) {
           <SectionsGrid lang={lang} compact />
           <div className="sx-sheet-foot">
             <Link href={lang === 'ar' ? '/sources' : '/en/sources'}>{UI[lang].sources}</Link>
-            <Link href="/account">{UI[lang].account}</Link>
+            <Link href={lang === 'en' ? '/en/account' : '/account'}>{UI[lang].account}</Link>
             {ORDER.filter((l) => l !== lang).map((l) => <Link key={l} href={switchPath(path, l)} lang={l}>{NATIVE[l]}</Link>)}
           </div>
         </div>

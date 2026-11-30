@@ -6,11 +6,11 @@ import Icon from './Icon';
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> };
 type Lang = 'ar' | 'en' | 'tr' | 'id' | 'ur';
 const T = {
-  ar: { h: 'نور لأمي معك في كل مكان', p: 'ثبّته على موبايلك أو كمبيوترك كتطبيق، يفتح بلمسة ويعمل دون إنترنت.',
+  ar: { h: 'نور لأمي معك في كل مكان', p: 'ثبّته على موبايلك أو كمبيوترك كتطبيق، يفتح بلمسة، وتعمل نصوصه دون إنترنت بعد تنزيلها؛ التلاوات تحتاج اتصالًا إلا ما حفظته على جهازك.',
     phone: 'على الموبايل', phoneD: 'أيقونة على الشاشة الرئيسية، وتنبيه الأذان.', pc: 'على الكمبيوتر', pcD: 'نافذة مستقلة مثل أي برنامج.', ext: 'إضافة كروم', extD: 'المواقيت والأذان وتذكير الورد في المتصفح.',
     install: 'ثبّت الآن', installed: 'مثبّت على هذا الجهاز', how: 'طريقة التثبيت', details: 'التفاصيل',
     ios: 'على آيفون: افتح الموقع في سفاري، ثم زر المشاركة ⎋، ثم «إضافة إلى الشاشة الرئيسية».', android: 'على أندرويد: من قائمة كروم ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', desk: 'على الكمبيوتر: في كروم أو إيدج اضغط أيقونة التثبيت في شريط العنوان.' },
-  en: { h: 'Noor Li Ummi, wherever you are', p: 'Install it on your phone or computer like an app. Opens with one tap and works offline.',
+  en: { h: 'Noor Li Ummi, wherever you are', p: 'Install it on your phone or computer like an app. Opens with one tap; its texts work offline once downloaded, and audio needs a connection except what you saved on your device.',
     phone: 'On your phone', phoneD: 'An icon on your home screen, with adhan alerts.', pc: 'On your computer', pcD: 'Its own window, like any program.', ext: 'Chrome extension', extD: 'Prayer times, adhan and reminders in your browser.',
     install: 'Install now', installed: 'Installed on this device', how: 'How to install', details: 'Details',
     ios: 'iPhone: open the site in Safari, tap Share ⎋, then “Add to Home Screen”.', android: 'Android: in Chrome’s ⋮ menu choose “Install app” or “Add to Home screen”.', desk: 'Computer: in Chrome or Edge click the install icon in the address bar.' },

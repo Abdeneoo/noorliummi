@@ -17,7 +17,7 @@ export default function Fiqh() {
   const ib = x.kitabs.filter((k) => IBADAT.includes(k.slug)); const rest = x.kitabs.filter((k) => !IBADAT.includes(k.slug));
   return (
     <article style={{ maxWidth: 900, margin: '0 auto' }}>
-      <header className="page-head"><p className="eyebrow">المعرفة</p><h1>فقه العبادات</h1><p>أحكام الطهارة والصلاة والزكاة والصيام والحج، كل حكم بدليله من الكتاب والسنة، من كتاب «{x.title}» بنصه الكامل، ومعه كتب مختارة لابن باز وابن عثيمين.</p></header>
+      <header className="page-head"><p className="eyebrow">المعرفة</p><h1>فقه العبادات</h1><p>أحكام الطهارة والصلاة والزكاة والصيام والحج، كل حكم بدليله من الكتاب والسنة، من كتاب «{x.title}»: نص قسم الفقه منه كاملًا ({x.kitabs.length.toLocaleString('ar-EG')} كتابًا و{x.kitabs.reduce((t, k) => t + k.abwab.length, 0).toLocaleString('ar-EG')} بابًا)، ومعه كتب مختارة لابن باز وابن عثيمين.</p></header>
       <FiqhSearchBox />
       {how && <Link className="card home-promo" href="/books/how-to-pray" style={{ marginBottom: 16 }}><strong>كيف تصلي؟ — {how.title}</strong><span>{how.author}: صفة الصلاة خطوة بخطوة من الوضوء إلى التسليم، مع ترجماتها الأردية والتركية والإندونيسية.</span></Link>}
       <FiqhNotice />

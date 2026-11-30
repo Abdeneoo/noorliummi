@@ -9,7 +9,7 @@ import { LIBRARY } from '@/lib/library';
 import { ROUTES } from '@/lib/routes.gen';
 export const dynamic = 'force-dynamic';
 /** Pages that are private, per-visitor or deliberately kept out of search engines. */
-const SKIP = /^\/(account|admin|review|circle|recordings|report|display|offline|khatma|athar|gift|family|contribute|start|embed)(\/|$)|^\/duas\/more$|^\/(en\/)?(athar|playlists)(\/|$)/;
+const SKIP = /^\/(account|admin|review|circle|recordings|report|display|offline|khatma|athar|gift|family|contribute|start|embed)(\/|$)|^\/duas\/more$|^\/(en\/)?(athar|playlists|account)(\/|$)/;
 /** Empty on staging; the full list only when NOOR_PUBLIC=1 (after launch approval). Built from the real route list
  *  (src/lib/routes.gen.ts), so a new section is included without editing this file. */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const fixed = (['ar', 'en', 'tr', 'id', 'ur'] as const).flatMap((l) => ROUTES[l].filter((r) => !r.includes('*')).map((r) => (l === 'ar' ? r || '/' : `/${l}${r}`)));
   const gharib = S.filter((n) => existsSync(join(process.cwd(), 'src/generated/gharib', `${n}.json`)));
   const paths = [...fixed,
-    ...S.flatMap((n) => [`/quran/${n}`, `/tafsir/${n}`, `/en/quran/${n}`, `/tr/quran/${n}`, `/id/quran/${n}`, `/ur/quran/${n}`]),
+    ...S.flatMap((n) => [`/quran/${n}`, `/quran/${n}/words`, `/tafsir/${n}`, `/en/quran/${n}`, `/tr/quran/${n}`, `/id/quran/${n}`, `/ur/quran/${n}`]),
     ...ADHKAR.flatMap((c) => [`/adhkar/${c.id}`, `/tr/adhkar/${c.id}`, `/id/adhkar/${c.id}`, `/ur/adhkar/${c.id}`]),
     ...S.filter((n) => asbabFor(n).length).map((n) => `/asbab/${n}`),
     ...gharib.map((n) => `/gharib/${n}`),
