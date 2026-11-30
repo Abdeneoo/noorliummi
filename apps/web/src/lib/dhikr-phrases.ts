@@ -7,4 +7,4 @@ export const PHRASES = [
   { ar: 'أَسْتَغْفِرُ اللَّهَ', en: 'Astaghfirullah' },
   { ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', en: 'Allahumma salli ʿala Muhammad' },
 ];
-export const TARGETS = [1000, 10000, 100000, 0];
+export const GROUP_TARGETS = [1000, 10000, 100000, 0];

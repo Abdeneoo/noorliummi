@@ -43,23 +43,27 @@ const NAV: { group: string; items: { k: Key; t: string; icon: string; badge?: (s
 const TITLE = Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.k, i.t]))) as Record<Key, string>;
 const N = (n: number) => n.toLocaleString('ar-EG');
 
-function Login({ onDone }: { onDone: () => void }) {
-  const [token, setToken] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
-  const login = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true); setErr('');
-    const r = await fetch('/api/admin/login', { method: 'POST', headers: H, body: JSON.stringify({ token }) }); const j = await r.json().catch(() => ({})); setBusy(false);
-    if (!r.ok) { setErr(j.error ?? 'تعذّر الدخول.'); return; } setToken(''); onDone();
+function Login({ onDone, needCode }: { onDone: () => void; needCode: boolean }) {
+  const [token, setToken] = useState(''); const [code, setCode] = useState(''); const [ask, setAsk] = useState(needCode); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const send = async (body: Record<string, string>) => {
+    setBusy(true); setErr('');
+    const r = await fetch('/api/admin/login', { method: 'POST', headers: H, body: JSON.stringify({ ...body, ...(code ? { code } : {}) }) }); const j = await r.json().catch(() => ({})); setBusy(false);
+    if (!r.ok) { if (j.totp) setAsk(true); setErr(j.error ?? 'تعذّر الدخول.'); return; } setToken(''); setCode(''); onDone();
   };
+  const codeBox = ask ? <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7} placeholder="كود التحقق (6 أرقام)" value={code} onChange={(e) => setCode(e.target.value)} aria-label="كود التحقق من تطبيق المصادقة" dir="ltr" /> : null;
   return (
     <div className="adm-login">
       <div className="adm-login-card">
         <span className="adm-logo"><Icon name="grid" /></span>
         <h1>لوحة التحكم</h1>
         <p className="note">ادخل بحسابك في الموقع؛ إن كان حساب إدارة تدخل مباشرة.</p>
-        <a className="btn" href="/account">الدخول بالحساب</a>
+        {needCode
+          ? <form onSubmit={(e) => { e.preventDefault(); void send({ mode: 'account' }); }} style={{ display: 'grid', gap: 8 }}>{codeBox}<button className="btn" disabled={busy || code.replace(/\s/g, '').length !== 6}>دخول</button></form>
+          : <a className="btn" href="/account">الدخول بالحساب</a>}
         <details className="adm-token"><summary>الدخول بالرمز (أول مرة فقط)</summary>
-          <form onSubmit={login} style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+          <form onSubmit={(e) => { e.preventDefault(); void send({ token }); }} style={{ display: 'grid', gap: 8, marginTop: 10 }}>
             <input type="password" autoComplete="current-password" placeholder="رمز الإدارة" value={token} onChange={(e) => setToken(e.target.value)} aria-label="رمز الإدارة" />
+            {!needCode && codeBox}
             <button className="btn ghost" disabled={busy || !token}>دخول</button>
             <p className="note">إن كنت مسجّلًا بحسابك الآن، يُربط حسابك بالإدارة فلا تحتاج الرمز بعدها. الرمز على الخادم فقط؛ لا تكتبه في أي محادثة.</p>
           </form></details>
@@ -111,12 +115,13 @@ function Home({ s, go }: { s: Sum; go: (k: Key) => void }) {
 }
 
 export default function AdminPanel() {
-  const [s, setS] = useState<Sum | null>(null); const [need, setNeed] = useState(false); const [tab, setTab] = useState<Key>('home'); const [menu, setMenu] = useState(false); const [tick, setTick] = useState(0);
+  const [s, setS] = useState<Sum | null>(null); const [need, setNeed] = useState(false); const [needCode, setNeedCode] = useState(false); const [tab, setTab] = useState<Key>('home'); const [menu, setMenu] = useState(false); const [tick, setTick] = useState(0);
   const load = useCallback(async () => {
     let r = await fetch('/api/admin/summary', { cache: 'no-store' });
     if (r.status === 401) {
       const a = await fetch('/api/admin/login', { method: 'POST', headers: H, body: JSON.stringify({ mode: 'account' }) });
       if (a.ok) r = await fetch('/api/admin/summary', { cache: 'no-store' });
+      else { const j = await a.json().catch(() => ({})); setNeedCode(!!j.totp); }
     }
     if (!r.ok) { setNeed(true); setS(null); return; }
     setNeed(false); setS(await r.json());
@@ -124,7 +129,7 @@ export default function AdminPanel() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { try { const k = location.hash.slice(1) as Key; if (k && TITLE[k]) setTab(k); } catch { /* ignore */ } }, []);
   const go = (k: Key) => { setTab(k); setMenu(false); try { history.replaceState(null, '', `#${k}`); } catch { /* ignore */ } window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  if (need) return <Login onDone={() => void load()} />;
+  if (need) return <Login onDone={() => void load()} needCode={needCode} />;
   if (!s) return <p className="adm-loading" aria-busy="true">جارٍ التحميل…</p>;
   const titles = Object.fromEntries(REVIEW.flatMap((g) => g.items.map((i) => [i.key, i.title])));
   return (

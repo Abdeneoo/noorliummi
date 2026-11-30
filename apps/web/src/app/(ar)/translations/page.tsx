@@ -6,7 +6,9 @@ export const metadata: Metadata = { title: 'ترجمات معاني القرآن
 export const revalidate = 86400;
 export default async function Translations() {
   const L = await qeList(); const langs = [...new Set(L.map((t) => t.language_iso_code))].sort();
-  const dn = new Intl.DisplayNames(['ar'], { type: 'language' }); const name = (c: string) => { try { return dn.of(c) ?? c; } catch { return c; } };
+  const dn = new Intl.DisplayNames(['ar'], { type: 'language' }); // Languages the browser's own name list does not know are named here, so no bare code («mdh») is shown as a heading.
+  const EXTRA: Record<string, string> = { mdh: 'الماغينداناوية (الفلبين)', mrn: 'المرانَوية (الفلبين)', dag: 'الدغبانية (غانا)', mos: 'الموري (بوركينا فاسو)', lg: 'اللوغندية', nqo: 'نكو', bm: 'البمبارية', ff: 'الفولانية', yao: 'الياو', ln: 'اللينغالا', rn: 'الكيروندية', rw: 'الكينيارواندية', om: 'الأورومو', aa: 'العفرية', ti: 'التغرينية' };
+  const name = (c: string) => { let n = c; try { n = dn.of(c) ?? c; } catch { /* keep the code */ } return n.toLowerCase() === c.toLowerCase() ? (EXTRA[c] ?? `لغة (${c})`) : n; };
   return (
     <article style={{ maxWidth: 960, margin: '0 auto' }}>
       <header className="page-head"><p className="eyebrow"><Link href="/quran">القرآن</Link></p><h1>ترجمات معاني القرآن الكريم</h1>

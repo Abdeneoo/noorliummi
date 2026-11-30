@@ -1,0 +1,6 @@
+{
+  "_note": "Typing slips in the source's own REFERENCE notes (never in a dhikr text or a count). The source file hisn.json stays byte-identical (see SHA256SUMS); these corrections are applied only when the pages are built, and each one is listed here so anyone can check it. Field is always Reference.",
+  "items": [
+    { "chapter": 50, "item": 2, "from": "الحيدث", "to": "الحديث", "reason": "transposed letters in the word «الحديث» (the note ends: «…فيقول سبع مرّات الحديث إلّا عوفيَ»)", "date": "2026-11-30" }
+  ]
+}

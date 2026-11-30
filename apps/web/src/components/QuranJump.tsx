@@ -9,8 +9,8 @@ export default function QuranJump() {
   const J = juz as [number, number][]; const Q = quarters as [number, number][];
   return (
     <section className="card quran-jump">
-      <details open>
-        <summary><strong>الأجزاء</strong></summary>
+      <details>
+        <summary><strong>الأجزاء (٣٠ جزءًا)</strong></summary>
         <ul className="chips even">{J.map(([s, a], i) => <li key={i}><Link href={`/quran/${s}#a${a}`} title={`${name(s)} ${arDigits(a)}`}>الجزء {arDigits(i + 1)}</Link></li>)}</ul>
       </details>
       <details>

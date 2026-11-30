@@ -9,10 +9,10 @@ export const dynamic = 'force-dynamic';
 const deny = () => NextResponse.json({ error: 'غير مسموح.' }, { status: 401 });
 const bad = (e: string) => NextResponse.json({ error: e }, { status: 400 });
 const MIME: Record<string, string> = { 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/webm': 'webm' };
-export async function GET(req: Request) { if (!isAdmin(req)) return deny(); return NextResponse.json({ items: await listOwn(), dir: REC_DIR }, { headers: { 'cache-control': 'no-store' } }); }
+export async function GET(req: Request) { if (!(await isAdmin(req))) return deny(); return NextResponse.json({ items: await listOwn(), dir: REC_DIR }, { headers: { 'cache-control': 'no-store' } }); }
 /** Upload a recording (multipart): file + reciter_ar, reciter_en, title, dua_text, dua_source, consent, consent_date, rights[]. Lands in «review». */
 export async function POST(req: Request) {
-  if (!isAdmin(req) || !sameOrigin(req)) return deny();
+  if (!(await isAdmin(req)) || !sameOrigin(req)) return deny();
   const fd = await req.formData().catch(() => null); if (!fd) return bad('بيانات غير صالحة.');
   const f = fd.get('file'); if (!(f instanceof File)) return bad('أرفق ملف التسجيل.');
   const ext = MIME[f.type]; if (!ext) return bad('صيغة غير مدعومة (mp3, m4a, ogg, wav, webm).');
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
 }
 /** Review: status (review/approved/published/rejected), notes, rights. Publishing needs approved first and the «stream» right. */
 export async function PATCH(req: Request) {
-  if (!isAdmin(req) || !sameOrigin(req)) return deny();
+  if (!(await isAdmin(req)) || !sameOrigin(req)) return deny();
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>; const id = Number(b.id); if (!Number.isInteger(id)) return bad('رقم غير صحيح.');
   const st = ['review', 'approved', 'published', 'rejected'].includes(String(b.status)) ? String(b.status) : null;
   const cur = (await db().query<{ status: string; rights: string[] }>('SELECT status, rights FROM own_recordings WHERE id = $1', [id])).rows[0]; if (!cur) return bad('غير موجود.');

@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 const deny = () => NextResponse.json({ error: 'غير مسموح.' }, { status: 401 });
 /** Accounts list for the moderator: email, dates, status and how many athar pages each owns. */
 export async function GET(req: Request) {
-  if (!isAdmin(req)) return deny();
+  if (!(await isAdmin(req))) return deny();
   const q = (new URL(req.url).searchParams.get('q') ?? '').trim().toLowerCase().slice(0, 100);
   const r = await db().query(
     `SELECT u.id, u.email, u.status, u.created_at, u.last_login, (SELECT count(*) FROM memorial_pages p WHERE p.owner_id = u.id AND p.status <> 'removed')::int AS pages
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ rows: r.rows }, { headers: { 'cache-control': 'no-store' } });
 }
 export async function POST(req: Request) {
-  if (!isAdmin(req) || !sameOrigin(req)) return deny();
+  if (!(await isAdmin(req)) || !sameOrigin(req)) return deny();
   let b: { id?: unknown; action?: unknown } = {}; try { b = await req.json(); } catch { /* empty */ }
   const id = Number(b.id); if (!Number.isInteger(id) || id < 1) return NextResponse.json({ error: 'طلب غير صالح.' }, { status: 400 });
   const d = db();

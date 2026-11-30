@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { HE_LANGS, heOne, heSource, isHeLang, tidy } from '@/lib/hadeethenc';
 export const revalidate = 21600;
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> { const h = await heOne(Number((await params).id)); return { title: h?.title ?? 'حديث', description: h?.hadeeth?.slice(0, 160) }; }
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> { const h = await heOne(Number((await params).id)); const id = (await params).id; return { title: h?.title ? `${h.title} — حديث ${id}` : `حديث مشروح رقم ${id}`, description: h?.hadeeth?.slice(0, 160) }; }
 export default async function HeHadithPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lang?: string }> }) {
   const id = Number((await params).id); if (!Number.isInteger(id) || id < 1) notFound();
   const want = (await searchParams).lang; const raw = await heOne(id); if (!raw) notFound(); const h = tidy(raw);

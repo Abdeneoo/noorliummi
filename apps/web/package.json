@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "gen": "tsx scripts/build-quran-json.ts",
+    "gen": "tsx scripts/build-quran-json.ts && node scripts/gen-routes.mjs",
     "dev": "pnpm gen && next dev",
     "build": "pnpm gen && next build",
     "start": "next start -p 3040",

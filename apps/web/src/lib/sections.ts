@@ -12,8 +12,8 @@ export const SECTIONS: Record<'ar' | 'en', SecGroup[]> = {
       { href: '/adhkar', icon: 'adhkar', title: 'الأذكار', desc: 'الصباح والمساء وكل حال' },
       { href: '/duas', icon: 'heart', title: 'الأدعية', desc: 'من القرآن والسنة' },
       { href: '/tasbeeh', icon: 'adhkar', title: 'المسبحة' },
-      { href: '/today', icon: 'clock', title: 'يومي مع الله' },
-      { href: '/wird', icon: 'book', title: 'وِردي اليومي' },
+      { href: '/today', icon: 'clock', title: 'يومي مع الله', desc: 'ملخص يومك: الصلوات والأذكار وما قرأت' },
+      { href: '/wird', icon: 'book', title: 'وِردي اليومي', desc: 'خطة قراءة القرآن ومتابعة ختمتك' },
     ] },
     { id: 'taharah', title: 'الطهارة', items: [
       { href: '/ghusl', icon: 'drop', title: 'الغسل من الجنابة', desc: 'صفته وموجباته وأحكامه' },
@@ -33,6 +33,7 @@ export const SECTIONS: Record<'ar' | 'en', SecGroup[]> = {
       { href: '/reciters', icon: 'headphones', title: 'القرّاء', desc: 'تلاوات وأدعية بأصواتهم' },
       { href: '/mushafs', icon: 'quran', title: 'المصاحف المرتلة' },
       { href: '/duas/audio', icon: 'play', title: 'المكتبة الصوتية' },
+      { href: '/radio', icon: 'live', title: 'الإذاعة', desc: 'قرآن متواصل على مدار الساعة' },
       { href: '/live', icon: 'live', title: 'البث المباشر من الحرمين' },
       { href: '/series', icon: 'play', title: 'السلاسل المرئية' },
       { href: '/lessons', icon: 'headphones', title: 'الدروس والمحاضرات' },

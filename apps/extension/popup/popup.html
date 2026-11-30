@@ -30,8 +30,14 @@
       <button id="prayerStrip" type="button" class="prayer-strip" aria-expanded="false">
         <span class="ps-ic" data-ic="clock"></span><span class="ps-name"><span id="nextPrayerLabel" class="muted small">الصلاة القادمة</span> <strong id="nextPrayerName">العصر</strong></span>
         <span id="countdown" class="countdown">00:00:00</span>
-        <span class="badge"><span data-ic="pin" data-ic-size="12"></span><span id="cityBadge">الرياض</span></span>
+        <span class="badge" id="cityChip" data-t-title="changeCity" title="غيّر المدينة"><span data-ic="pin" data-ic-size="12"></span><span id="cityBadge">الرياض</span><span class="chev">▾</span></span>
       </button>
+      <!-- City: one tap on the city name, no need to open the settings -->
+      <div id="cityRow" class="city-row" hidden>
+        <select id="cityQuick" data-t-aria="changeCity" aria-label="غيّر المدينة"></select>
+        <button id="locateQuick" type="button" class="btn small"><span data-ic="pin" data-ic-size="13"></span><span data-t="useMyLocation">موقعي الحالي</span></button>
+        <small id="locateQuickMsg" class="muted small"></small>
+      </div>
       <div id="prayerGrid" class="prayer-grid" hidden></div>
 
       <!-- The player: always here -->

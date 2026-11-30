@@ -14,7 +14,11 @@ export default function HifzSync({ lang = 'ar' }: { lang?: 'ar' | 'en' }) {
   const [user, setUser] = useState<boolean | null>(null); const [on, setOn] = useState(false); const [server, setServer] = useState<string | null>(null); const [msg, setMsg] = useState('');
   useEffect(() => {
     try { setOn(localStorage.getItem(FLAG) === '1'); } catch { /* ignore */ }
-    fetch('/api/account/hifz', { cache: 'no-store' }).then(async (r) => { setUser(r.ok); if (r.ok) setServer((await r.json()).updated_at ?? null); }).catch(() => setUser(false));
+    // Ask who is signed in first (always 200), so a visitor without an account never triggers a 401 in the console.
+    fetch('/api/account', { cache: 'no-store' }).then(async (a) => {
+      const u = !!(await a.json().catch(() => ({}))).user; if (!u) { setUser(false); return; }
+      const r = await fetch('/api/account/hifz', { cache: 'no-store' }); setUser(r.ok); if (r.ok) setServer((await r.json()).updated_at ?? null);
+    }).catch(() => setUser(false));
   }, []);
   const toggle = async (v: boolean) => {
     setOn(v); try { localStorage.setItem(FLAG, v ? '1' : '0'); } catch { /* ignore */ }

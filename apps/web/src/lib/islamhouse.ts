@@ -29,7 +29,8 @@ export async function lessonControl() {
 export const resetLessonControl = () => { ctl = null; };
 const okUrl = (u: string) => /^https:\/\/[a-z0-9.-]*islamhouse\.com\//i.test(u);
 const cleanItem = (x: IhItem): IhItem => ({ ...x, attachments: (x.attachments ?? []).filter((a) => okUrl(a.url)) });
-async function vis(l: IhList | null): Promise<IhList | null> { if (!l) return null; const c = await lessonControl(); if (c.off) return null; return { ...l, data: l.data.filter((x) => !c.hidden.has(x.id) && !(x.prepared_by ?? []).some((p) => c.hidden.has(p.id))).map(cleanItem) }; }
+async function vis(l: IhList | null): Promise<IhList | null> { if (!l || !Array.isArray(l.data) || !l.links) return null; // an empty category answers with an error object, not a list
+  const c = await lessonControl(); if (c.off) return null; return { ...l, data: (Array.isArray(l.data) ? l.data : []).filter((x) => !c.hidden.has(x.id) && !(x.prepared_by ?? []).some((p) => c.hidden.has(p.id))).map(cleanItem) }; }
 const pruneTree = (t: IhCat, h: Set<number>): IhCat => ({ ...t, sub_categories: (t.sub_categories ?? []).filter((c) => !h.has(c.id)).map((c) => pruneTree(c, h)) });
 export async function categories() { const c = await lessonControl(); if (c.off) return null; const t = await get<IhCat>('get-categories-tree/ar/json'); return t ? pruneTree(t, c.hidden) : null; }
 export async function categoryItems(cat: number, type: IhType, page: number, per = 20) { if ((await lessonControl()).hidden.has(cat)) return null; return vis(await get<IhList>(`get-category-items/${cat}/${type}/ar/ar/${page}/${per}/json`)); }

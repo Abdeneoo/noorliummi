@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 /** Counts for the admin sidebar badges and the «needs attention» panel. Every query is independent: one missing table never breaks the rest. */
 export async function GET(req: Request) {
-  if (!isAdmin(req)) return NextResponse.json({ error: 'غير مسموح.' }, { status: 401 });
+  if (!(await isAdmin(req))) return NextResponse.json({ error: 'غير مسموح.' }, { status: 401 });
   const one = async (sql: string) => db().query(sql).then((r) => Number(Object.values(r.rows[0] ?? { v: 0 })[0] ?? 0)).catch(() => 0);
   const [textReports, atharReports, atharFrozen, volunteersNew, reviewNotes, reviewers, users, usersWeek, athar, visitsToday, visitsWeek, visitsPrevWeek] = await Promise.all([
     one("SELECT count(*) FROM text_reports WHERE status = 'open'"),

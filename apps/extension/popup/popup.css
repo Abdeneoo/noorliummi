@@ -324,3 +324,15 @@ html[dir="ltr"] .row-go.flip .ic, html[dir="ltr"] #recBack .ic, html[dir="ltr"] 
 .mini-btn { border-radius: 99px; }
 .footer-links { border-top: 1px solid var(--border); }
 .src-note { opacity: .8; }
+
+/* 2.1.1 — city picker under the prayer strip */
+.prayer-strip .badge { cursor: pointer; }
+.prayer-strip .badge .chev { font-size: 9px; opacity: .7; margin-inline-start: 2px; }
+.city-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin-top: 6px; background: var(--surface); border: 1px solid var(--line, rgba(255,255,255,.08)); border-radius: 12px; }
+.city-row select { flex: 1; min-width: 0; }
+.city-row .btn.small { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.city-row small { flex-basis: 100%; }
+.city-row select { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: var(--bg); color: inherit; font: inherit; }
+.city-row #locateQuick { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font: inherit; font-size: 12.5px; cursor: pointer; }
+.city-row small:empty { display: none; }
+html[data-theme='light'] .city-row select { border-color: rgba(0,0,0,.16); }

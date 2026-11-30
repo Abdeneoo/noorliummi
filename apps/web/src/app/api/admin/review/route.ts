@@ -4,9 +4,9 @@ import { db } from '@/lib/db';
 import { REVIEW_SECTIONS, REVIEW_STATES } from '@/lib/review';
 export const dynamic = 'force-dynamic';
 const deny = () => NextResponse.json({ error: 'غير مسموح.' }, { status: 401 });
-export async function GET(req: Request) { if (!isAdmin(req)) return deny(); const r = await db().query("SELECT section, status, reviewer, note, to_char(reviewed_at, 'YYYY-MM-DD') AS reviewed_at FROM review_status"); return NextResponse.json({ rows: r.rows }, { headers: { 'cache-control': 'no-store' } }); }
+export async function GET(req: Request) { if (!(await isAdmin(req))) return deny(); const r = await db().query("SELECT section, status, reviewer, note, to_char(reviewed_at, 'YYYY-MM-DD') AS reviewed_at FROM review_status"); return NextResponse.json({ rows: r.rows }, { headers: { 'cache-control': 'no-store' } }); }
 export async function POST(req: Request) {
-  if (!isAdmin(req) || !sameOrigin(req)) return deny();
+  if (!(await isAdmin(req)) || !sameOrigin(req)) return deny();
   let b: Record<string, unknown> = {}; try { b = await req.json(); } catch { /* empty */ }
   const section = String(b.section ?? ''); const status = String(b.status ?? ''); const reviewer = String(b.reviewer ?? '').trim().slice(0, 120); const note = String(b.note ?? '').trim().slice(0, 1000);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.reviewed_at ?? '')) ? String(b.reviewed_at) : null;

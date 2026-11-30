@@ -1111,3 +1111,49 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -24px rgba(1
 .adm-check { display: inline-flex !important; align-items: center; gap: 6px; }
 .adm-list { font-size: .85rem; padding-inline-start: 18px; } .adm-card h3 { margin: 0 0 10px; font-size: 1.02rem; }
 .rs-nowbox .ad-live { justify-self: start; }
+
+/* Privacy table: one row per feature that keeps anything */
+.privacy-table { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.75; min-width: 720px; }
+.privacy-table th, .privacy-table td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: start; }
+.privacy-table thead th { background: var(--tint); white-space: nowrap; }
+.privacy-table tbody th { font-weight: 600; min-width: 130px; }
+.lang-menu .lang-home { opacity: .7; font-size: .78em; }
+
+/* Reading long works: where am I, and a fold-away table of contents */
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .85rem; color: var(--muted); margin-bottom: 10px; }
+.crumbs a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.book-toc-fold { border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; margin: 12px 0; background: var(--surface); }
+.book-toc-fold summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.book-toc-fold ol { margin: 8px 0 4px; padding-inline-start: 22px; max-height: 50vh; overflow: auto; line-height: 2; }
+.sx-lang { display: inline-block; font-style: normal; font-size: .68rem; font-weight: 500; line-height: 1.5; padding: 0 7px; margin-inline-start: 6px; border: 1px solid var(--line-strong, var(--line)); border-radius: 999px; color: var(--muted); vertical-align: middle; white-space: nowrap; }
+
+/* ---- Audit fixes, 30 Nov 2026 ---- */
+/* The site name stays visible in the English header on narrow phones; the buttons shrink instead. */
+@media (max-width: 400px) {
+  html[dir='ltr'] .brand .wordmark { display: inline; font-size: .88rem; white-space: nowrap; }
+  html[dir='ltr'] header.site .wrap { padding-inline: 10px; gap: 6px; }
+  html[dir='ltr'] .utils { gap: 3px; }
+  html[dir='ltr'] .util-btn, html[dir='ltr'] .utils .lang-switch { width: auto; min-width: 34px; height: 34px; padding: 0 7px; }
+  html[dir='ltr'] .utils .font-size button { min-width: 25px; min-height: 34px; }
+  html[dir='ltr'] .utils .theme-toggle { min-height: 34px; padding: 0 7px; font-size: .74rem; }
+}
+/* Long option names (reciter, riwayah) end with «…» instead of being cut at the edge. */
+select { max-width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+/* Prayer times in the light theme: each time sits in an outlined cell and its name uses the text colour. */
+.times li { border: 1px solid var(--line); }
+.times li[aria-current='true'] { border-color: transparent; }
+.times .n { color: var(--text); opacity: .82; }
+/* The illustrated logo fades into the cover instead of ending in a dark square edge; the arch stays centred on it. */
+.cover .logo { -webkit-mask-image: radial-gradient(closest-side, #000 86%, transparent 100%); mask-image: radial-gradient(closest-side, #000 86%, transparent 100%); margin-inline: auto; display: block; }
+/* Comfortable tap targets for small chips and inline controls on touch screens. */
+@media (pointer: coarse) {
+  .chips a, .chips button, .chip, .hizb-list a, .pager a, .btn.small, .lang-menu li a, .meta a { min-height: 40px; display: inline-flex; align-items: center; }
+  .hizb-list a { padding-inline: 10px; }
+  .surah-list a { min-height: 48px; }
+}
+/* The mobile «sections» sheet: no sideways scrolling, a clear close button, links wrap. */
+.more-sheet.sx-sheet { overflow-x: hidden; }
+.sx-sheet-foot { flex-wrap: wrap; }
+.more-sheet.sx-sheet .sx-close { position: sticky; top: 0; display: block; margin-inline-start: auto; margin-bottom: -40px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 1rem; cursor: pointer; }
+.more-sheet.sx-sheet .sx-group:first-of-type h3 { padding-inline-end: 48px; }
+@media (max-width: 480px) { select { font-size: .88rem; } }

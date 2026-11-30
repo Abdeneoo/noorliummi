@@ -11,7 +11,7 @@ const srcOk = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 60 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 /** Admin: stations, schedule, rights register, link health and anonymous listening counts. */
 export async function GET(req: Request) {
-  if (!isAdmin(req)) return deny(); await ensureRadioSeed(); const d = db();
+  if (!(await isAdmin(req))) return deny(); await ensureRadioSeed(); const d = db();
   const [st, sc, ri, ch, li] = await Promise.all([
     d.query('SELECT id::int, slug, title_ar, title_en, about_ar, category, lang, kind, external_url, sources, play_order, tz, status, rights_status, rights_note, sort, featured, updated_at FROM radio_stations ORDER BY sort, id'),
     d.query('SELECT id::int, station_id::int, title_ar, days, start_min, end_min, sources, play_order, active FROM radio_schedule ORDER BY station_id, start_min'),
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ stations: st.rows, schedule: sc.rows, rights: ri.rows, checks: ch.rows[0], broken: broken.rows, listens: li.rows, libraries: libs }, { headers: { 'cache-control': 'no-store' } });
 }
 export async function POST(req: Request) {
-  if (!isAdmin(req) || !sameOrigin(req)) return deny();
+  if (!(await isAdmin(req)) || !sameOrigin(req)) return deny();
   let b: Record<string, unknown> = {}; try { b = await req.json(); } catch { return bad(); }
   const d = db(); await ensureRadioSeed();
   switch (b.action) {

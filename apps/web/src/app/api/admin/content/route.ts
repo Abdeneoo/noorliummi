@@ -13,7 +13,7 @@ const deny = () => NextResponse.json({ error: 'غير مسموح.' }, { status: 
 const K = 'paV29H2gm56kvLPy';
 /** Content inventory for moderators: what is imported from where, audio coverage, hidden items. */
 export async function GET(req: Request) {
-  if (!isAdmin(req)) return deny();
+  if (!(await isAdmin(req))) return deny();
   let opendua = 0, hisnItems = 0;
   for (const c of ADHKAR) { const d = await loadAdhkar(c.id); hisnItems += d.items.length; opendua += d.items.filter((x) => x.a).length; }
   const ihTracks = IHA.reduce((t, it) => { const f = it.attachments.filter((a) => a.type === 'MP3'); return t + (f.length > 1 ? f.filter((a) => !/كامل/.test(a.desc ?? '')).length : f.length); }, 0);
@@ -31,7 +31,7 @@ export async function GET(req: Request) {
 }
 /** { action: 'hide' | 'show', id } hides a dua (q<n>) or a recording; { action: 'check' } tests every streamed recording link; { action: 'updates' } compares IslamHouse with the snapshot. */
 export async function POST(req: Request) {
-  if (!isAdmin(req) || !sameOrigin(req)) return deny();
+  if (!(await isAdmin(req)) || !sameOrigin(req)) return deny();
   let b: { action?: string; id?: string } = {}; try { b = await req.json(); } catch { /* empty */ }
   if ((b.action === 'hide' || b.action === 'show') && typeof b.id === 'string' && /^[a-z0-9:-]{1,40}$/.test(b.id)) {
     resetHidden(); const h = await hiddenDuas(); if (b.action === 'hide') h.add(b.id); else h.delete(b.id);

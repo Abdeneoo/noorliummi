@@ -16,6 +16,9 @@ export function FeaturedSections({ lang = 'ar', pick, all }: { lang?: Lang; pick
 export default function SectionsGrid({ lang = 'ar', compact = false, only }: { lang?: Lang; compact?: boolean; only?: string[] }) {
   const groups = sectionsFor(lang).filter((g) => !only || only.includes(g.id));
   let i = 0;
+  // A link that leaves the visitor's language says so before the click («English», «العربية»).
+  const OTHER: Record<string, string> = { ar: 'العربية', en: 'English' };
+  const other = (href: string): 'ar' | 'en' | null => { const m = /^\/(en|tr|id|ur)(?=\/|$)/.exec(href); const l = m ? m[1] : 'ar'; return l === lang || (l !== 'ar' && l !== 'en') ? null : (l as 'ar' | 'en'); };
   return (
     <div className={`sx${compact ? ' sx-compact' : ''}`}>
       {groups.map((g) => (
@@ -23,7 +26,7 @@ export default function SectionsGrid({ lang = 'ar', compact = false, only }: { l
           <h3 id={`sx-${g.id}`}>{g.title}</h3>
           <ul>{g.items.map((it) => (
             <li key={it.href} style={{ '--i': i++ } as React.CSSProperties}>
-              <Link href={it.href} className="sx-tile"><span className="sx-ico"><Icon name={it.icon} /></span><span className="sx-t"><strong>{it.title}</strong>{!compact && it.desc && <small>{it.desc}</small>}</span></Link>
+              <Link href={it.href} className="sx-tile"><span className="sx-ico"><Icon name={it.icon} /></span><span className="sx-t"><strong>{it.title}{other(it.href) && <em className="sx-lang" lang={other(it.href)!}>{OTHER[other(it.href)!]}</em>}</strong>{!compact && it.desc && <small>{it.desc}</small>}</span></Link>
             </li>))}</ul>
         </section>
       ))}

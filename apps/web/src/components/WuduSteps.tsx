@@ -41,7 +41,7 @@ export default function WuduSteps() {
     <section className="card wd" aria-label="خطوات الوضوء بالرسوم">
       <div className="wd-stage"><Art key={s.k} k={s.k} /><span className="wd-count">{s.n > 1 ? `${N(s.n)} مرات` : 'مرة واحدة'}</span></div>
       <p className="wd-title"><span>{N(i + 1)}</span>{s.t}</p>
-      <ol className="wd-dots">{STEPS.map((x, k) => <li key={x.k}><button type="button" className={k === i ? 'on' : ''} onClick={() => { setI(k); setPlay(false); }} aria-label={x.t} aria-current={k === i ? 'step' : undefined}>{N(k + 1)}</button></li>)}</ol>
+      <ol className="wd-dots">{STEPS.map((x, k) => <li key={x.k}><button type="button" className={k === i ? 'on' : ''} onClick={() => { setI(k); setPlay(false); }} aria-label={x.t} title={x.t} aria-current={k === i ? 'step' : undefined}>{N(k + 1)}</button></li>)}</ol>
       <div className="row" style={{ justifyContent: 'center' }}>
         <button type="button" className="btn ghost small" onClick={() => { setI((i + STEPS.length - 1) % STEPS.length); setPlay(false); }}>السابق</button>
         <button type="button" className="btn small" onClick={() => setPlay((p) => !p)}>{play ? '❚❚ إيقاف' : '▶ تشغيل'}</button>

@@ -3,7 +3,7 @@ import { isAdmin } from '@/lib/admin';
 import { db } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
-  if (!isAdmin(req)) return NextResponse.json({ error: 'غير مسموح.' }, { status: 401 });
+  if (!(await isAdmin(req))) return NextResponse.json({ error: 'غير مسموح.' }, { status: 401 });
   const d = db();
   const [daily, sections, totals] = await Promise.all([
     d.query("SELECT to_char(day, 'YYYY-MM-DD') AS day, sum(views) FILTER (WHERE section <> '_visit')::int AS views, coalesce(sum(views) FILTER (WHERE section = '_visit'), 0)::int AS visits FROM page_stats WHERE day > current_date - 30 GROUP BY day ORDER BY day"),

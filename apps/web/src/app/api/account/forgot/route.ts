@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { newResetToken, normEmail, sameSite } from '@/lib/auth';
 import { mailEnabled, sendMail } from '@/lib/mail';
-import { rateLimited } from '@/lib/db';
+import { rateLimitedDb } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 const SITE = () => (process.env.SITE_URL || 'https://staging.noorliummi.io').replace(/\/$/, '');
 export async function POST(req: Request) {
   if (!sameSite(req)) return NextResponse.json({ error: 'طلب غير صالح.' }, { status: 400 });
   if (!mailEnabled()) return NextResponse.json({ error: 'استعادة كلمة المرور بالبريد غير مفعّلة الآن.' }, { status: 503 });
-  if (rateLimited(req, 'forgot', 6, 3600_000)) return NextResponse.json({ error: 'محاولات كثيرة. حاول بعد ساعة.' }, { status: 429 });
+  if (await rateLimitedDb(req, 'forgot', 6, 3600_000)) return NextResponse.json({ error: 'محاولات كثيرة. حاول بعد ساعة.' }, { status: 429 });
   let b: { email?: unknown } = {}; try { b = await req.json(); } catch { /* empty */ }
   const email = normEmail(b.email);
   if (!email) return NextResponse.json({ error: 'اكتب بريدًا إلكترونيًا صحيحًا.' }, { status: 400 });

@@ -6,7 +6,8 @@ import { ADHKAR, loadAdhkar } from '@/lib/adhkar';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return ADHKAR.map((c) => ({ id: String(c.id) })); }
-export const metadata: Metadata = { title: 'Adhkar' };
+/** Each chapter carries its own title (the chapter's Arabic name, as in the source, with its number) instead of one shared «Adhkar». */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> { const id = Number((await params).id); const c = ADHKAR.find((x) => x.id === id); return { title: c ? `Adhkar ${id}: ${c.title}` : 'Adhkar' }; }
 export default async function Cat({ params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id); const c = ADHKAR.find((x) => x.id === id); if (!c) notFound();
   const data = await loadAdhkar(id);

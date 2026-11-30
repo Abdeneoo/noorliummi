@@ -120,7 +120,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=$HOME_P/backups
+ReadWritePaths=$HOME_P/backups -/opt/noorliummi/secrets/rclone.conf
 BEOF
 cat > /etc/systemd/system/noorliummi-prod-backup.timer <<BEOF
 [Unit]
@@ -186,6 +186,8 @@ grep -Eq '^\s*import\s+.*sites/' /etc/caddy/Caddyfile || { echo "Caddyfile does 
 NEW=$(mktemp); cat > "$NEW" <<CADDYEOF
 $DOMAIN {
 	encode zstd gzip
+	header -Server
+	header -Via
 	reverse_proxy 127.0.0.1:$PORT
 }
 $WWW {

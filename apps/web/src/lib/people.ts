@@ -10,7 +10,11 @@ import { EA } from './everyayah';
  */
 export type TvItem = { id: number; title: string; scholar_id: number | null; cat: number; plays: number };
 export type TvCat = { id: number; title: string };
-export const TVC = catalog as { categories: TvCat[]; scholars: { id: number; ar: string; en: string }[]; items: TvItem[]; embed: string; fetched: string };
+type TvCatalog = { categories: TvCat[]; scholars: { id: number; ar: string; en: string }[]; items: TvItem[]; embed: string; fetched: string };
+/** The source marks a name it has no English spelling for with a placeholder («-- NOT-TRANSLATED-TO-THIS-LOCALE --»); we show no
+ *  English name then (the Arabic name is used), rather than the placeholder or a spelling of our own. */
+const noPlaceholder = (c: TvCatalog): TvCatalog => ({ ...c, scholars: c.scholars.map((s) => (/NOT-TRANSLATED/i.test(s.en) ? { ...s, en: '' } : s)) });
+export const TVC = noPlaceholder(catalog as TvCatalog);
 export const TV_ITEMS = TVC.items;
 export const tvCat = (id: number) => TVC.categories.find((c) => c.id === id)?.title ?? '';
 /** Categories that hold duas, adhkar, ruqyah and adhan/takbeer (the rest are Quran recitation clips). */

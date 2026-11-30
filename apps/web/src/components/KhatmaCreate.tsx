@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { PHRASES, TARGETS } from '@/lib/dhikr-phrases';
+import { PHRASES, GROUP_TARGETS } from '@/lib/dhikr-phrases';
 export default function KhatmaCreate({ athar }: { athar?: { slug: string; name: string } }) {
   const [name, setName] = useState(athar?.name ?? ''); const [fem, setFem] = useState(false); const [err, setErr] = useState(''); const [kind, setKind] = useState<'quran' | 'dhikr' | 'dua'>('quran'); const [phrase, setPhrase] = useState(4); const [target, setTarget] = useState(1000); const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -20,7 +20,7 @@ export default function KhatmaCreate({ athar }: { athar?: { slug: string; name: 
         </ul></fieldset>
       {kind === 'dhikr' && <div className="row" style={{ marginTop: 0 }}>
         <div className="field"><label htmlFor="kp">الذكر</label><select id="kp" value={phrase} onChange={(e) => setPhrase(Number(e.target.value))}>{PHRASES.map((p, i) => <option key={i} value={i}>{p.ar}</option>)}</select></div>
-        <div className="field"><label htmlFor="kt">العدد المستهدف</label><select id="kt" value={target} onChange={(e) => setTarget(Number(e.target.value))}>{TARGETS.map((x) => <option key={x} value={x}>{x ? x.toLocaleString('ar-EG') : 'بلا حد'}</option>)}</select></div></div>}
+        <div className="field"><label htmlFor="kt">العدد المستهدف</label><select id="kt" value={target} onChange={(e) => setTarget(Number(e.target.value))}>{GROUP_TARGETS.map((x) => <option key={x} value={x}>{x ? x.toLocaleString('ar-EG') : 'بلا حد'}</option>)}</select></div></div>}
       <div className="field"><label htmlFor="kn">مُهداة إلى</label><input id="kn" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلًا: أمي الغالية" /></div>
       <fieldset className="row" style={{ border: 0, padding: 0 }}><legend className="note">صيغة الدعاء</legend>
         <label><input type="radio" name="g" checked={!fem} onChange={() => setFem(false)} /> له</label>

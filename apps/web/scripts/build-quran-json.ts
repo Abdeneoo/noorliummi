@@ -52,6 +52,9 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
   const dir = resolve(here, '../../../database/sources/hisn-al-muslim');
   const [sum] = readFileSync(`${dir}/SHA256SUMS`, 'utf8').trim().split(/\s+/);
   if (sha256File(`${dir}/hisn.json`) !== sum) throw new Error('Checksum mismatch for hisn.json — refusing to build');
+  // Documented typing slips in reference notes only (database/sources/hisn-al-muslim/ERRATA.json); dhikr texts and counts are never touched.
+  const errata = (JSON.parse(readFileSync(`${dir}/ERRATA.json`, 'utf8')) as { items: { chapter: number; item: number; from: string; to: string }[] }).items;
+  const fixRef = (ch: number, it: number, r: string) => errata.filter((e) => e.chapter === ch && e.item === it).reduce((x, e) => { if (!x.includes(e.from)) throw new Error(`ERRATA ${ch}:${it} no longer matches the source`); return x.replace(e.from, e.to); }, r);
   const raw = JSON.parse(readFileSync(`${dir}/hisn.json`, 'utf8')) as Record<string, { Adhkar: { Text: string; Count: number; Reference?: string }[] }>;
   // OpenDua recordings (CC BY 4.0) attached only on an exact match of the Arabic text after removing diacritics/punctuation.
   const od = resolve(here, '../../../database/sources/opendua');
@@ -74,7 +77,7 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
       // Near-exact matches (letters-only similarity ≥ 0.93, listed with their ratio in database/sources/opendua/fuzzy-map.json for review).
       const fz = fuzzy[`${i + 1}:${j + 1}`]; const fa = !a && fz?.a?.length === 1 ? fz.a[0] : undefined; const fe = !e && fz ? { en: fz.en, tl: fz.tl } : undefined;
       if (fa) withAudio++; if (fe) withEnglish++;
-      return { n: j + 1, t: d.Text.replace(/\r\n/g, '\n'), c: d.Count, r: d.Reference ?? '', ...(a ? { a } : fa ? { a: fa } : {}), ...(e ? { en: e.en, tl: e.tl } : fe ? fe : {}) };
+      return { n: j + 1, t: d.Text.replace(/\r\n/g, '\n'), c: d.Count, r: fixRef(i + 1, j + 1, d.Reference ?? ''), ...(a ? { a } : fa ? { a: fa } : {}), ...(e ? { en: e.en, tl: e.tl } : fe ? fe : {}) };
     }),
   }));
   console.log(`Adhkar with OpenDua audio: ${withAudio}, with English: ${withEnglish}`);
@@ -652,7 +655,7 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
   if (sha256File(`${dir}/ibn-qutayba.txt`) !== readFileSync(`${dir}/SHA256SUMS`, 'utf8').trim().split(/\s+/)[0]) throw new Error('Checksum mismatch for ibn-qutayba.txt');
   const raw = readFileSync(`${dir}/ibn-qutayba.txt`, 'utf8').split('#META#Header#End#')[1];
   const lines = raw.replace(/\r/g, '').replace(/\n~~/g, ' ').split('\n');
-  const clean = (t: string) => t.replace(/PageV\d+P\d+/g, '').replace(/\s*[«(]\d{1,2}[»)]/g, '').replace(/\s+/g, ' ').trim();
+  const clean = (t: string) => t.replace(/PageV\d+P\d+/g, '').replace(/(^|\s)ms\d{2,4}(?=\s|$)/g, '$1').replace(/\s*[«(]\d{1,2}[»)]/g, '').replace(/\s+/g, ' ').trim();
   const order = ['الحمد', ...meta.slice(1).map((m) => m.name)];
   const ALIAS: Record<string, number> = { 'الحمد': 1, 'بني إسرائيل': 17, 'المؤمن': 40, 'الدهر': 76, 'الانشراح': 94, 'اللهب': 111 };
   const nk = (t: string) => normDhikr(t).replace(/[ءأإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/^ال/, '').replace(/\s+/g, '');
@@ -681,7 +684,11 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
   for (const f of ['sijistani.txt', 'sijistani-aligned.json']) if (sha256File(`${dir}/${f}`) !== sums[f]) throw new Error(`Checksum mismatch for ${f}`);
   const sij = JSON.parse(readFileSync(`${dir}/sijistani-aligned.json`, 'utf8')) as { entries: { q: string; t: string; s: number; a: number; w: [number, number] }[] };
   const sijW: E[] = [];
-  for (const e of sij.entries) { const m = res.get(e.s) ?? new Map(); res.set(e.s, m); const x: E = { q: e.q, t: e.t, b: 's' }; m.set(e.a, [...(m.get(e.a) ?? []), x]); sijW.push(Object.assign(x, { _w: e.w }) as E); }
+  // A sentence that only continues the entry before it («وقيل: …», «ومنه: …») is not a headword: the offline alignment filed such
+  // sentences under any ayah containing the word «قيل», far from their entry. They are left out rather than shown in the wrong place.
+  const CONT = /^[)\s]*(و?قيل|و?يقال|ومنه|وقال)$/;
+  let sijSkipped = 0;
+  for (const e of sij.entries) { if (CONT.test(e.q.trim())) { sijSkipped++; continue; } const m = res.get(e.s) ?? new Map(); res.set(e.s, m); const x: E = { q: e.q, t: e.t, b: 's' }; m.set(e.a, [...(m.get(e.a) ?? []), x]); sijW.push(Object.assign(x, { _w: e.w }) as E); }
   let linked = 0;
   mkdirSync(`${out}/gharib`, { recursive: true });
   const BWA: Record<string, string> = { "'": 'ء', A: 'ا', b: 'ب', t: 'ت', v: 'ث', j: 'ج', H: 'ح', x: 'خ', d: 'د', '*': 'ذ', r: 'ر', z: 'ز', s: 'س', $: 'ش', S: 'ص', D: 'ض', T: 'ط', Z: 'ظ', E: 'ع', g: 'غ', f: 'ف', q: 'ق', k: 'ك', l: 'ل', m: 'م', n: 'ن', h: 'ه', w: 'و', y: 'ي' };
@@ -702,7 +709,7 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
     writeFileSync(`${out}/gharib/${sn}.json`, JSON.stringify(obj));
   }
   if (total < 2000) throw new Error(`gharib: only ${total} entries parsed`);
-  console.log(`Gharib: Ibn Qutayba ${total} + Sijistani ${sijW.length} entries in ${res.size} surahs, ${linked} linked to words`);
+  console.log(`Gharib: Ibn Qutayba ${total} + Sijistani ${sijW.length} entries (${sijSkipped} continuation sentences left out) in ${res.size} surahs, ${linked} linked to words`);
   // Third book, by root: al-Samin al-Halabi, 'Umdat al-Huffaz (OpenITI, ed. Muhammad Basil 'Uyun al-Sud). Text verbatim per root heading.
   if (sha256File(`${dir}/samin-umda.txt`) !== sums['samin-umda.txt']) throw new Error('Checksum mismatch for samin-umda.txt');
   const sm = readFileSync(`${dir}/samin-umda.txt`, 'utf8').split('#META#Header#End#')[1].replace(/\r/g, '').replace(/\n~~/g, ' ').split('\n');
@@ -712,7 +719,7 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
   for (const l0 of sm) { const l = l0.trim(); const m = /^#\s+((?:[\u0621-\u064A]\s?){2,5})\s*:\s*$/.exec(l);
     if (m) { sflush(); sr = m[1].replace(/\s/g, ''); sb = []; continue; }
     if (l.startsWith('###')) { sflush(); sr = ''; sb = []; continue; }
-    if (sr && l.startsWith('#')) sb.push(l.slice(1).replace(/PageV\d+P\d+/g, '').replace(/# /g, ' ')); }
+    if (sr && l.startsWith('#')) sb.push(l.slice(1).replace(/PageV\d+P\d+/g, '').replace(/(^|\s)ms\d{2,4}(?=\s|$)/g, '$1').replace(/# /g, ' ')); }
   sflush();
   if (Object.keys(samin).length < 1500) throw new Error(`samin: only ${Object.keys(samin).length} roots`);
   mkdirSync(`${out}/gharib-root`, { recursive: true }); writeFileSync(`${out}/gharib-root/samin.json`, JSON.stringify(samin));

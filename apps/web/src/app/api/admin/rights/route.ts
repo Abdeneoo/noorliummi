@@ -4,11 +4,11 @@ import { db } from '@/lib/db';
 import { listRights } from '@/lib/rights';
 export const dynamic = 'force-dynamic';
 const deny = () => NextResponse.json({ error: 'غير مسموح.' }, { status: 401 });
-export async function GET(req: Request) { if (!isAdmin(req)) return deny(); return NextResponse.json({ rights: await listRights() }, { headers: { 'cache-control': 'no-store' } }); }
+export async function GET(req: Request) { if (!(await isAdmin(req))) return deny(); return NextResponse.json({ rights: await listRights() }, { headers: { 'cache-control': 'no-store' } }); }
 const STATUS = ['not_requested', 'requested', 'approved', 'partial', 'refused']; const PUB = ['held', 'link_only', 'embed_only', 'stream', 'published'];
 /** Update one record: status, request date, approval document (link or note), publish status, notes. */
 export async function POST(req: Request) {
-  if (!isAdmin(req) || !sameOrigin(req)) return deny();
+  if (!(await isAdmin(req)) || !sameOrigin(req)) return deny();
   let b: Record<string, unknown> = {}; try { b = await req.json(); } catch { /* empty */ }
   const key = String(b.key ?? ''); if (!/^[a-z0-9-]{2,40}$/.test(key)) return NextResponse.json({ error: 'مفتاح غير صحيح.' }, { status: 400 });
   const status = STATUS.includes(String(b.status)) ? String(b.status) : null; const pub = PUB.includes(String(b.publish_status)) ? String(b.publish_status) : null;

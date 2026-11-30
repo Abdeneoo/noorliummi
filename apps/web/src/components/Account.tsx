@@ -6,7 +6,7 @@ import { readMine, rememberPage } from './AtharForm';
 type Page = { slug: string; display_name: string; listed: boolean; status: string };
 type Data = { user: { email: string; password?: boolean } | null; pages?: Page[]; mail: boolean };
 const H = { 'content-type': 'application/json', 'x-noor': '1' };
-const post = async (url: string, body: unknown) => { const r = await fetch(url, { method: 'POST', headers: H, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); return { ok: r.ok, error: (j as { error?: string }).error }; };
+const post = async (url: string, body: unknown) => { const r = await fetch(url, { method: 'POST', headers: H, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); return { ok: r.ok, error: (j as { error?: string }).error, verify: !!(j as { verify?: boolean }).verify }; };
 
 /** Password field with a show/hide toggle. */
 export function Pw({ id, label, value, set, auto }: { id: string; label: string; value: string; set: (v: string) => void; auto: string }) {
@@ -48,7 +48,8 @@ export default function Account() {
     const r = mode === 'forgot' ? await post('/api/account/forgot', { email }) : await post(mode === 'up' ? '/api/account/register' : '/api/account/signin', { email, password: pw });
     setBusy(false);
     if (!r.ok) { setMsg(r.error ?? 'تعذّر الطلب. حاول مرة أخرى.'); return; }
-    if (mode === 'forgot') setSent(true); else { setPw(''); setPw2(''); await load(); }
+    if (mode === 'forgot' || r.verify) setSent(true); else { setPw(''); setPw2(''); await load(); }
+    if (r.verify) { setPw(''); setPw2(''); }
   };
   const change = async (e: React.FormEvent) => {
     e.preventDefault(); setPmsg('');
@@ -64,7 +65,9 @@ export default function Account() {
         <button type="button" role="tab" aria-selected={mode === 'up'} className={mode === 'up' ? 'btn' : 'btn ghost'} onClick={() => { setMode('up'); setMsg(''); setSent(false); }}>إنشاء حساب</button>
       </div>
       <h2>{mode === 'up' ? 'إنشاء حساب جديد' : mode === 'forgot' ? 'نسيت كلمة المرور' : 'تسجيل الدخول'}</h2>
-      {mode === 'forgot' && sent ? (
+      {mode === 'up' && sent ? (
+        <p role="status">أرسلنا إلى <strong dir="ltr">{email}</strong> رسالة فيها رابط التفعيل، صالح 24 ساعة. افتحه ليكتمل إنشاء الحساب. انظر أيضًا في الرسائل غير المرغوب فيها. إن كان لهذا البريد حساب من قبل فستصله رسالة تذكّره بذلك.</p>
+      ) : mode === 'forgot' && sent ? (
         <p role="status">إن كان للبريد <strong dir="ltr">{email}</strong> حساب، فستصله رسالة فيها رابط لتعيين كلمة مرور جديدة خلال 30 دقيقة. انظر أيضًا في الرسائل غير المرغوب فيها.</p>
       ) : (
         <form onSubmit={submit} className="grid" style={{ gap: 12 }}>
@@ -92,6 +95,7 @@ export default function Account() {
         <div className="row">
           <Link className="btn" href="/athar#new">اصنع صفحة جديدة</Link>
           <button type="button" className="btn ghost" onClick={async () => { await fetch('/api/account/logout', { method: 'POST', headers: H }); location.reload(); }}>تسجيل الخروج</button>
+          <button type="button" className="btn ghost" onClick={async () => { const r = await fetch('/api/account/sessions', { method: 'DELETE', headers: H }); const j = await r.json().catch(() => ({})); setMsg(r.ok ? (j.ended ? `تم تسجيل الخروج من ${j.ended} جهاز آخر. هذا الجهاز ما زال داخلًا.` : 'لا توجد أجهزة أخرى داخلة بهذا الحساب.') : (j.error ?? 'تعذّر الطلب.')); }}>الخروج من كل الأجهزة الأخرى</button>
         </div>
       </section>
       <section className="card">

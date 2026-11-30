@@ -5,7 +5,7 @@ import { TYPES, item, sourceUrl } from '@/lib/islamhouse';
 import { SourceNote } from '@/components/LessonParts';
 import LessonPlayer from '@/components/LessonPlayer';
 export const dynamic = 'force-dynamic';
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> { const x = await item(Number((await params).id)); return { title: x?.title ?? 'درس', description: x?.description?.slice(0, 160) ?? undefined }; }
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> { const x = await item(Number((await params).id)); return { title: x?.title ?? `درس رقم ${(await params).id}`, description: x?.description?.slice(0, 160) ?? undefined }; }
 export default async function Lesson({ params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id); if (!Number.isInteger(id)) notFound(); const x = await item(id); if (!x) notFound();
   const att = x.attachments ?? [];

@@ -18,7 +18,7 @@ async function openSession(userId: string | number): Promise<string> {
   await db().query('UPDATE users SET last_login = now() WHERE id = $1', [userId]);
   return s;
 }
-/** New account. An address that already has an account cannot be registered again (sign in, or reset the password). */
+/** New account when email is not configured on this server: opens straight away (an address that already has one is refused). */
 export async function register(email: string, pw: string): Promise<Result> {
   const bad = passwordProblem(pw, email); if (bad) return { error: bad, status: 400 };
   const hash = await hashPassword(pw);
@@ -26,22 +26,55 @@ export async function register(email: string, pw: string): Promise<Result> {
   if (!r.rowCount) return { error: 'هذا البريد له حساب بالفعل. سجّل الدخول، أو استخدم «نسيت كلمة المرور».', status: 409 };
   return { session: await openSession(r.rows[0].id) };
 }
+/** New account with email confirmation. The answer to the browser is the same whether the address is new, waiting, or already
+ *  registered, so the form never tells anyone which addresses have accounts; the difference goes only to that mailbox.
+ *  Returns what to send: a confirmation link, a "you already have an account" note, or nothing (too many requests). */
+export async function registerPending(email: string, pw: string): Promise<{ error: string; status: number } | { mail: 'verify'; token: string } | { mail: 'exists' } | { mail: 'none' }> {
+  const bad = passwordProblem(pw, email); if (bad) return { error: bad, status: 400 };
+  const recent = await db().query("SELECT count(*)::int AS n FROM login_links WHERE email = $1 AND created_at > now() - interval '15 minutes'", [email]);
+  const cur = await db().query<{ id: string; status: string }>('SELECT id, status FROM users WHERE email = $1', [email]);
+  if (cur.rows[0] && cur.rows[0].status !== 'pending') return recent.rows[0].n >= 3 ? { mail: 'none' } : (await db().query("INSERT INTO login_links (token_hash, email, expires_at, purpose, used_at) VALUES ($1, $2, now(), 'verify', now())", [h(randomBytes(32).toString('hex')), email]), { mail: 'exists' });
+  if (recent.rows[0].n >= 3) return { mail: 'none' };
+  const hash = await hashPassword(pw);
+  // A waiting sign-up belongs to nobody yet: the newest password replaces the old one, and only the mailbox owner can activate it.
+  await db().query("INSERT INTO users (email, password_hash, password_set_at, status) VALUES ($1, $2, now(), 'pending') ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash, password_set_at = now() WHERE users.status = 'pending'", [email, hash]);
+  const t = randomBytes(32).toString('hex');
+  await db().query("INSERT INTO login_links (token_hash, email, expires_at, purpose) VALUES ($1, $2, now() + interval '24 hours', 'verify')", [h(t), email]);
+  await db().query("DELETE FROM users WHERE status = 'pending' AND created_at < now() - interval '7 days'").catch(() => {});
+  return { mail: 'verify', token: t };
+}
+/** Uses a confirmation link: the account becomes active and a session opens on this device. */
+export async function useVerifyToken(t: string): Promise<Result> {
+  if (!/^[a-f0-9]{64}$/.test(t)) return { error: 'الرابط غير صالح.', status: 400 };
+  const used = await db().query<{ email: string }>("UPDATE login_links SET used_at = now() WHERE token_hash = $1 AND purpose = 'verify' AND used_at IS NULL AND expires_at > now() RETURNING email", [h(t)]);
+  if (!used.rowCount) return { error: 'الرابط غير صالح أو انتهت مدته أو استُخدم من قبل. سجّل من جديد ليصلك رابط آخر.', status: 400 };
+  const u = await db().query<{ id: string }>("UPDATE users SET status = 'active', email_verified_at = now() WHERE email = $1 AND status = 'pending' RETURNING id", [used.rows[0].email]);
+  if (!u.rowCount) return { error: 'هذا الحساب مفعّل بالفعل. سجّل الدخول.', status: 400 };
+  return { session: await openSession(u.rows[0].id) };
+}
 const WRONG = 'البريد أو كلمة المرور غير صحيحة.';
-/** Sign in. After 8 wrong passwords for one address in 15 minutes, that address waits 15 minutes. */
-export async function signIn(email: string, pw: string): Promise<Result> {
-  const f = await db().query("SELECT count(*)::int AS n FROM login_failures WHERE email = $1 AND at > now() - interval '15 minutes'", [email]);
-  if (f.rows[0].n >= 8) return { error: 'محاولات خاطئة كثيرة لهذا البريد. انتظر 15 دقيقة أو استخدم «نسيت كلمة المرور».', status: 429 };
+/** Sign in. After 8 wrong passwords for one address from one network address in 15 minutes, that pair waits 15 minutes — so a
+ *  stranger cannot lock someone else out. A much higher count for the address alone (40) still stops a spread-out guessing run. */
+export async function signIn(email: string, pw: string, ip = ''): Promise<Result> {
+  const f = await db().query<{ mine: number; total: number }>("SELECT count(*) FILTER (WHERE ip = $2)::int AS mine, count(*)::int AS total FROM login_failures WHERE email = $1 AND at > now() - interval '15 minutes'", [email, ip]);
+  if (f.rows[0].mine >= 8 || f.rows[0].total >= 40) return { error: 'محاولات خاطئة كثيرة لهذا البريد. انتظر 15 دقيقة أو استخدم «نسيت كلمة المرور».', status: 429 };
   const u = await db().query<{ id: string; password_hash: string | null; status: string }>('SELECT id, password_hash, status FROM users WHERE email = $1', [email]);
   const row = u.rows[0];
   const ok = await verifyPassword(typeof pw === 'string' ? pw : '', row?.password_hash);
   if (!ok || !row) {
-    await db().query('INSERT INTO login_failures (email) VALUES ($1)', [email]);
+    await db().query('INSERT INTO login_failures (email, ip) VALUES ($1, $2)', [email, ip]);
     await db().query("DELETE FROM login_failures WHERE at < now() - interval '1 day'");
     return { error: row && !row.password_hash ? `${WRONG} إن كان حسابك قديمًا (قبل كلمات المرور) فاستخدم «نسيت كلمة المرور» لتعيين واحدة.` : WRONG, status: 401 };
   }
   if (row.status === 'blocked') return { error: 'هذا الحساب موقوف.', status: 403 };
-  await db().query('DELETE FROM login_failures WHERE email = $1', [email]);
+  if (row.status === 'pending') return { error: 'الحساب لم يُفعَّل بعد. افتح رابط التفعيل الذي وصل بريدك، أو سجّل من جديد ليصلك رابط آخر.', status: 403 };
+  await db().query('DELETE FROM login_failures WHERE email = $1 AND ip = $2', [email, ip]);
   return { session: await openSession(row.id) };
+}
+/** Signs this account out of every other device; this one stays signed in. Returns how many sessions ended. */
+export async function endOtherSessions(req: Request, user: User): Promise<number> {
+  const c = req.headers.get('cookie') ?? ''; const v = c.split(/;\s*/).find((x) => x.startsWith(`${SESSION}=`))?.slice(SESSION.length + 1) ?? '';
+  const r = await db().query('DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2', [user.id, h(v)]); return r.rowCount ?? 0;
 }
 /** "Forgot password": a one-time link valid 30 minutes, only for an existing account; at most 3 per 15 minutes. */
 export async function newResetToken(email: string): Promise<string | null> {

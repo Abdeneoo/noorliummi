@@ -4,9 +4,9 @@ import { db } from '@/lib/db';
 import { LIVE_DEFAULTS, SETTING_KEYS, liveSettings, validLiveId } from '@/lib/settings';
 export const dynamic = 'force-dynamic';
 const deny = () => NextResponse.json({ error: 'غير مسموح.' }, { status: 401 });
-export async function GET(req: Request) { if (!isAdmin(req)) return deny(); return NextResponse.json({ values: await liveSettings(), defaults: LIVE_DEFAULTS }, { headers: { 'cache-control': 'no-store' } }); }
+export async function GET(req: Request) { if (!(await isAdmin(req))) return deny(); return NextResponse.json({ values: await liveSettings(), defaults: LIVE_DEFAULTS }, { headers: { 'cache-control': 'no-store' } }); }
 export async function POST(req: Request) {
-  if (!isAdmin(req) || !sameOrigin(req)) return deny();
+  if (!(await isAdmin(req)) || !sameOrigin(req)) return deny();
   let b: { key?: string; value?: string } = {}; try { b = await req.json(); } catch { /* empty */ }
   const key = String(b.key ?? ''); const value = String(b.value ?? '').trim();
   if (!SETTING_KEYS.includes(key as never)) return NextResponse.json({ error: 'مفتاح غير معروف.' }, { status: 400 });

@@ -92,6 +92,7 @@ function renderMute() {
 async function renderFocus() { const a = await chrome.alarms.get('focus'); $('focusState').textContent = a ? `${T().ends} ${new Date(a.scheduledTime).toLocaleTimeString(locale(lg()), { hour: '2-digit', minute: '2-digit' })}` : ''; }
 function fillSettings() {
   $('citySelect').textContent = ''; if (s.custom) $('citySelect').append(new Option(T().myLocation, 'here')); for (const c of CITIES) $('citySelect').append(new Option(lg() === 'ar' ? c.ar : c.en, c.id)); $('citySelect').value = s.cityId;
+  $('cityQuick').textContent = ''; if (s.custom) $('cityQuick').append(new Option(`${T().myLocation}${s.custom.ar !== 'موقعي الحالي' ? ` (${lg() === 'ar' ? s.custom.ar : s.custom.en})` : ''}`, 'here')); for (const c of CITIES) $('cityQuick').append(new Option(lg() === 'ar' ? c.ar : c.en, c.id)); $('cityQuick').value = s.cityId;
   $('asrSelect').value = s.asr; $('duhaToggle').checked = s.duhaEnabled; $('duhaMinInput').value = s.duhaAfterSunrise; $('qiyamToggle').checked = s.qiyamEnabled; $('qiyamSleepToggle').checked = s.qiyamIgnoresSleep;
   $('adhanToggle').checked = s.adhanEnabled; $('prePrayerToggle').checked = s.prePrayerEnabled; $('preMinutesInput').value = s.prePrayerMinutes;
   $('dhikrIntervalSelect').value = String(s.dhikrIntervalMinutes); $('fastingToggle').checked = s.fastingReminderEnabled; $('fastAtInput').value = s.fastReminderAt; $('kahfToggle').checked = s.kahfReminderEnabled;
@@ -100,9 +101,26 @@ function fillSettings() {
   $('badgeToggle').checked = s.badgeEnabled !== false; renderMute(); renderFocus();
   const box = $('prayersOn'); box.textContent = ''; for (const p of PRAYERS) { const l = document.createElement('label'); l.className = 'field row'; const sp = document.createElement('span'); sp.textContent = pname(p, lg()); const i = document.createElement('input'); i.type = 'checkbox'; i.checked = s.prayersOn[p]; i.addEventListener('change', async () => { s.prayersOn = { ...s.prayersOn, [p]: i.checked }; await saveSettings(s); }); l.append(sp, i); box.append(l); }
 }
+/** Uses the device's own location (rounded to about 1 km, kept on this device only; never sent anywhere). */
+function locate(msg, done) {
+  msg.textContent = '…';
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const lat = Math.round(pos.coords.latitude * 100) / 100; const lng = Math.round(pos.coords.longitude * 100) / 100;
+    const near = CITIES.map((c) => ({ c, d: Math.hypot(c.lat - lat, (c.lng - lng) * Math.cos(lat * Math.PI / 180)) })).sort((a, b) => a.d - b.d)[0];
+    // The exact spot is kept; within about 30 km of a listed city it carries that city's name instead of «موقعي الحالي».
+    const named = near && near.d < 0.27;
+    s.custom = { id: 'here', ar: named ? near.c.ar : 'موقعي الحالي', en: named ? near.c.en : 'My location', lat, lng, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, method: named ? near.c.method : nearestMethod(lat, lng) }; s.cityId = 'here';
+    await saveSettings(s); fillSettings(); applyLang(); renderPrayer(); renderQibla(); msg.textContent = T().locSaved; done?.();
+  }, () => { msg.textContent = T().locDenied; }, { timeout: 15000, maximumAge: 3600000 });
+}
 function bind() {
   $('tabToggleBtn').addEventListener('click', () => showView(showingSettings ? 'home' : 'settings'));
-  $('prayerStrip').addEventListener('click', () => { const g = $('prayerGrid'); g.hidden = !g.hidden; $('prayerStrip').setAttribute('aria-expanded', String(!g.hidden)); });
+  $('prayerStrip').addEventListener('click', (e) => {
+    if (e.target.closest('#cityChip')) { const r = $('cityRow'); r.hidden = !r.hidden; if (!r.hidden) $('cityQuick').focus(); return; }
+    const g = $('prayerGrid'); g.hidden = !g.hidden; $('prayerStrip').setAttribute('aria-expanded', String(!g.hidden));
+  });
+  $('cityQuick').addEventListener('change', async (e) => { s.cityId = e.target.value; await saveSettings(s); fillSettings(); applyLang(); renderPrayer(); renderQibla(); $('cityRow').hidden = true; });
+  $('locateQuick').addEventListener('click', () => locate($('locateQuickMsg'), () => { $('cityRow').hidden = true; }));
   document.addEventListener('noor:view', (e) => showView(e.detail));
   bindListen(lg);
   $('themeBtn').addEventListener('click', async () => { s.theme = s.theme === 'light' ? 'dark' : 'light'; applyLang(); await saveSettings(s); });
@@ -124,15 +142,8 @@ function bind() {
   bindS('wirdGoalInput', 'wirdGoal', 'value', (v) => Math.min(50, Math.max(1, Number(v) || 4))); bindS('wirdHoursInput', 'wirdReminderHours', 'value', (v) => Math.min(12, Math.max(0, Number(v) || 0)));
   bindS('langSelect', 'lang'); bindS('asrSelect', 'asr'); bindS('duhaToggle', 'duhaEnabled', 'checked'); bindS('duhaMinInput', 'duhaAfterSunrise', 'value', (v) => Math.min(60, Math.max(10, Number(v) || 20)));
   bindS('qiyamToggle', 'qiyamEnabled', 'checked'); bindS('qiyamSleepToggle', 'qiyamIgnoresSleep', 'checked'); bindS('badgeToggle', 'badgeEnabled', 'checked');
-  $('locateBtn').addEventListener('click', () => {
-    $('locateMsg').textContent = '…';
-    navigator.geolocation.getCurrentPosition(async (pos) => {
-      // Rounded to about 1 km and kept on this device only; never sent anywhere.
-      const lat = Math.round(pos.coords.latitude * 100) / 100; const lng = Math.round(pos.coords.longitude * 100) / 100;
-      s.custom = { id: 'here', ar: 'موقعي الحالي', en: 'My location', lat, lng, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, method: nearestMethod(lat, lng) }; s.cityId = 'here';
-      await saveSettings(s); fillSettings(); applyLang(); renderPrayer(); renderQibla(); $('locateMsg').textContent = T().locSaved;
-    }, () => { $('locateMsg').textContent = T().locDenied; }, { timeout: 15000, maximumAge: 3600000 });
-  }); bindS('adhanSelect', 'adhanUrl'); bindS('adhanFajrSelect', 'adhanFajrUrl');
+  $('locateBtn').addEventListener('click', () => locate($('locateMsg')));
+  bindS('adhanSelect', 'adhanUrl'); bindS('adhanFajrSelect', 'adhanFajrUrl');
   $('testAdhanBtn').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'TEST_ADHAN' }));
   $('stopAdhanBtn').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'STOP_ADHAN' }));
 }

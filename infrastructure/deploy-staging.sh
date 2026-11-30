@@ -46,6 +46,13 @@ else
   echo "no $APP_HOME/secrets/db.env — athar pages will be unavailable (run infrastructure/create-db.sh)"
 fi
 
+# Staging must not share the production admin token: if the two secrets files hold the same ADMIN_TOKEN, staging gets a new random
+# one (production's stays as the owner knows it). Read staging's with: sudo grep ADMIN_TOKEN /opt/noorliummi/secrets/app.env
+PROD_ENV=/opt/noorliummi-prod/secrets/app.env; STG_ENV=$APP_HOME/secrets/app.env
+if [ -f "$PROD_ENV" ] && [ -f "$STG_ENV" ]; then
+  a=$(grep -E '^ADMIN_TOKEN=' "$PROD_ENV" | head -1 || true); b=$(grep -E '^ADMIN_TOKEN=' "$STG_ENV" | head -1 || true)
+  if [ -n "$a" ] && [ "$a" = "$b" ]; then sed -i "s/^ADMIN_TOKEN=.*/ADMIN_TOKEN=$(openssl rand -hex 32)/" "$STG_ENV"; chown noor:noor "$STG_ENV"; chmod 600 "$STG_ENV"; echo "staging: admin token separated from production"; fi
+fi
 echo "== 5/6 service"
 cat > "$UNIT" <<UNITEOF
 [Unit]
@@ -103,7 +110,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=$APP_HOME/backups
+ReadWritePaths=$APP_HOME/backups -/opt/noorliummi/secrets/rclone.conf
 BEOF
 cat > /etc/systemd/system/noorliummi-backup.timer <<BEOF
 [Unit]
