@@ -1167,3 +1167,10 @@ select { max-width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow
 
 /* Very long pages (a hadith book section, a whole surah's tafsir): the browser lays out only what is near the screen. */
 .tafsir-list > li, #hadith-list > li, #lib-list > li { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+
+/* TV mode (set by /tv on that device): no site chrome, larger type, and a focus ring that reads from across a room. */
+html[data-tv] header.site, html[data-tv] footer.site, html[data-tv] .tabbar, html[data-tv] .skip { display: none !important; }
+html[data-tv] { font-size: clamp(100%, 1.25vw, 190%); }
+html[data-tv] main { padding-bottom: 12vh; }
+html[data-tv] a:focus, html[data-tv] button:focus, html[data-tv] summary:focus, html[data-tv] select:focus { outline: .22em solid #E8C987; outline-offset: .18em; border-radius: 10px; }
+.tv-back { position: fixed; top: 14px; inset-inline-start: 14px; z-index: 120; padding: 8px 16px; border-radius: 999px; background: #103D32; color: #F8F6F0; border: 2px solid #C6A66B; text-decoration: none; font-weight: 600; }
