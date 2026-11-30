@@ -27,8 +27,9 @@ as_noor git -C "$APP" reset --quiet --hard origin/main
 echo "at commit $(as_noor git -C "$APP" rev-parse --short HEAD)"
 
 echo "== 2/6 install"
+# The Windows app (apps/desktop) is built on a Windows machine; its build tools are not installed on this server.
 # Quiet when it works; when it fails, say why (a silent failure here once stopped a deploy with no message).
-as_noor sh -c "cd $APP && $PNPM install --frozen-lockfile --silent" || { echo "install FAILED — nothing was built or restarted; the running site is unchanged. Reason:"; as_noor sh -c "cd $APP && $PNPM install --frozen-lockfile 2>&1 | tail -12" || true; exit 1; }
+as_noor sh -c "cd $APP && $PNPM install --frozen-lockfile --filter '!@noor/desktop' --silent" || { echo "install FAILED — nothing was built or restarted; the running site is unchanged. Reason:"; as_noor sh -c "cd $APP && $PNPM install --frozen-lockfile --filter '!@noor/desktop' 2>&1 | tail -12" || true; exit 1; }
 
 echo "== 2b adhkar audio (OpenDua, CC BY 4.0, checksum-verified)"
 as_noor bash "$APP/infrastructure/fetch-opendua-audio.sh"
