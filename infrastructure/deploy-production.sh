@@ -38,7 +38,8 @@ done
 [ -d "$SRC/apps/web/public/audio/adhkar" ] && as_noor mkdir -p "$APP/apps/web/public/audio/adhkar" && as_noor cp -a "$SRC/apps/web/public/audio/adhkar/." "$APP/apps/web/public/audio/adhkar/"
 
 echo "== 2/7 install + sources"
-as_noor sh -c "cd $APP && $PNPM install --frozen-lockfile --silent"
+# Quiet when it works; when it fails, say why (a silent failure here once stopped a deploy with no message).
+as_noor sh -c "cd $APP && $PNPM install --frozen-lockfile --silent" || { echo "install FAILED — nothing was built or restarted; the running site is unchanged. Reason:"; as_noor sh -c "cd $APP && $PNPM install --frozen-lockfile 2>&1 | tail -12" || true; exit 1; }
 as_noor bash "$APP/infrastructure/fetch-opendua-audio.sh"
 as_noor bash "$APP/infrastructure/fetch-hadith.sh"
 
