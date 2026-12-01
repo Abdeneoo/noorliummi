@@ -1128,15 +1128,6 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -24px rgba(1
 .sx-lang { display: inline-block; font-style: normal; font-size: .68rem; font-weight: 500; line-height: 1.5; padding: 0 7px; margin-inline-start: 6px; border: 1px solid var(--line-strong, var(--line)); border-radius: 999px; color: var(--muted); vertical-align: middle; white-space: nowrap; }
 
 /* ---- Audit fixes, 30 Nov 2026 ---- */
-/* The site name stays visible in the English header on narrow phones; the buttons shrink instead. */
-@media (max-width: 400px) {
-  html[dir='ltr'] .brand .wordmark { display: inline; font-size: .88rem; white-space: nowrap; }
-  html[dir='ltr'] header.site .wrap { padding-inline: 10px; gap: 6px; }
-  html[dir='ltr'] .utils { gap: 3px; }
-  html[dir='ltr'] .util-btn, html[dir='ltr'] .utils .lang-switch { width: auto; min-width: 34px; height: 34px; padding: 0 7px; }
-  html[dir='ltr'] .utils .font-size button { min-width: 25px; min-height: 34px; }
-  html[dir='ltr'] .utils .theme-toggle { min-height: 34px; padding: 0 7px; font-size: .74rem; }
-}
 /* Long option names (reciter, riwayah) end with «…» instead of being cut at the edge. */
 select { max-width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 /* Prayer times in the light theme: each time sits in an outlined cell and its name uses the text colour. */
@@ -1174,3 +1165,27 @@ html[data-tv] { font-size: clamp(100%, 1.25vw, 190%); }
 html[data-tv] main { padding-bottom: 12vh; }
 html[data-tv] a:focus, html[data-tv] button:focus, html[data-tv] summary:focus, html[data-tv] select:focus { outline: .22em solid #E8C987; outline-offset: .18em; border-radius: 10px; }
 .tv-back { position: fixed; top: 14px; inset-inline-start: 14px; z-index: 120; padding: 8px 16px; border-radius: 999px; background: #103D32; color: #F8F6F0; border: 2px solid #C6A66B; text-decoration: none; font-weight: 600; }
+
+/* ---- Header that always fits (1 Dec 2026) ----
+   Wide screens: text size, contrast and theme sit in the header. Phones: they fold behind one «Aa» button. */
+.disp { display: contents; }
+.disp > .aa { display: none; cursor: pointer; font-weight: 700; font-size: .95rem; }
+.disp > .aa small { font-size: .72em; }
+.disp > .disp-pop { display: contents; }
+@media (max-width: 640px) {
+  .disp { display: block; position: relative; }
+  .disp > .aa { display: inline-grid; }
+  .disp > .disp-pop { display: none; }
+  .disp.open > .disp-pop { display: flex; align-items: center; gap: 8px; position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 40; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); white-space: nowrap; }
+  html[dir='ltr'] .brand .wordmark { display: inline; font-size: 1rem; white-space: nowrap; }
+  header.site .wrap { min-width: 0; }
+  .brand { min-width: 0; flex: 0 1 auto; } .brand .wordmark { overflow: hidden; text-overflow: ellipsis; }
+  .utils { flex: none; }
+}
+/* Safety net: nothing may make the page wider than the screen (in a right-to-left page that shows as an empty strip on the left). */
+html, body { overflow-x: clip; }
+/* A short language note for visitors whose browser is not in Arabic, and on Arabic-only pages for those who chose another language. */
+.lang-hint { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; padding: 8px 44px 8px 14px; background: var(--tint); border-bottom: 1px solid var(--line); font-size: .9rem; direction: ltr; position: relative; }
+.lang-hint a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
+.lang-hint button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; border-radius: 50%; }
+html[data-tv] .lang-hint { display: none; }

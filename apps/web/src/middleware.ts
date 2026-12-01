@@ -48,6 +48,9 @@ export function middleware(req: NextRequest) {
 function withHeaders(path: string, res: NextResponse) {
   const base = (process.env.SITE_URL || 'https://staging.noorliummi.io').replace(/\/$/, '');
   res.headers.set('Link', `<${base}${path}>; rel="canonical"`);
+  // The home page answers differently by the language cookie (a chosen language is sent to its own home), so a browser must
+  // ask every time instead of showing a stored Arabic copy to someone who chose English.
+  if (path === '/') { res.headers.set('Cache-Control', 'private, no-cache'); res.headers.set('Vary', 'Cookie'); }
   if (process.env.NOOR_PUBLIC !== '1' || path.startsWith('/kids')) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
 }

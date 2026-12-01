@@ -69,6 +69,27 @@ function LangMenu({ lang, path }: { lang: Lang; path: string }) {
   );
 }
 
+const AA: Record<Lang, string> = { ar: 'إعدادات العرض: حجم الخط والتباين والمظهر', en: 'Display settings: text size, contrast and theme', tr: 'Görünüm ayarları: yazı boyutu, kontrast ve tema', id: 'Pengaturan tampilan: ukuran teks, kontras, dan tema', ur: 'ڈسپلے کی ترتیبات: متن کا سائز، کنٹراسٹ اور تھیم' };
+/** Text size, contrast and theme. On a wide screen they sit in the header as before; on a phone they fold behind one «Aa»
+ *  button, so the header always fits the screen (it used to be wider than narrow phones and pushed the whole page sideways). */
+function DisplayTools({ lang }: { lang: Lang }) {
+  const ref = useRef<HTMLDivElement>(null); const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', down); document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
+  }, [open]);
+  return (
+    <div className={`disp${open ? ' open' : ''}`} ref={ref}>
+      <button type="button" className="util-btn aa" aria-label={AA[lang]} title={AA[lang]} aria-expanded={open} aria-controls="disp-pop" onClick={() => setOpen(!open)}><span aria-hidden="true">{rtlLang(lang) ? 'أ' : 'A'}<small>a</small></span></button>
+      <div className="disp-pop" id="disp-pop"><FontSize lang={lang} /><ThemeToggle lang={lang} /></div>
+    </div>
+  );
+}
+const rtlLang = (l: Lang) => l === 'ar' || l === 'ur';
+
 /** Closes an open <details> menu on a click/tap outside it, on Escape, or when the page scrolls. */
 function useCloseOnOutside(ref: React.RefObject<HTMLDetailsElement | null>) {
   useEffect(() => {
@@ -111,8 +132,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" /></svg>
           </Link>
           <LangMenu lang={lang} path={path} />
-          <FontSize lang={lang} />
-          <ThemeToggle lang={lang} />
+          <DisplayTools lang={lang} />
         </div>
       </div>
     </header>

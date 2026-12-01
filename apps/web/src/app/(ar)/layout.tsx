@@ -19,6 +19,7 @@ import Deferred from '@/components/Deferred';
 import AudioDock from '@/components/AudioDock';
 import TvDock from '@/components/TvDock';
 import TvMode from '@/components/TvMode';
+import LangHint from '@/components/LangHint';
 import SiteFooter from '@/components/SiteFooter';
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: "if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}" }} />
         <a className="skip" href="#main">تخطَّ إلى المحتوى</a>
         <SiteHeader lang="ar" />
+        <LangHint />
         <main id="main"><div className="wrap">{children}</div></main>
         <TabBar lang="ar" />
         <SiteFooter lang="ar" />
