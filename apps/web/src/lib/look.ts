@@ -1,0 +1,2 @@
+/** Inline head script: sets the preview look on the staging host only (never on production). */
+export const LOOK_HEAD = "try{var h=location.hostname;if(h.indexOf('staging.')===0||h==='localhost'){var q=new URLSearchParams(location.search).get('look');if(q!==null)localStorage.setItem('noor.look',q);var k=localStorage.getItem('noor.look');if(k==='a'||k==='b')document.documentElement.setAttribute('data-look',k)}}catch(e){}";
