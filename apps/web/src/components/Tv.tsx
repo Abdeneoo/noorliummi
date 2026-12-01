@@ -7,7 +7,9 @@ import { TV_FLAG, useRemote } from '@/lib/tv-remote';
 
 /** نور لأمي on a TV: built for a remote (arrows, OK, Back) and for listening — nobody reads long text on a TV.
  *  One screen: the clock and next prayer on top, then rows of large cards (radio stations, reciters, the Haramain live
- *  streams, the full-screen prayer board). Whatever is playing shows in a bar at the bottom. */
+ *  streams, the full-screen prayer board). Whatever is playing shows in a bar at the bottom, with «إطفاء الشاشة» (a black
+ *  screen while the sound goes on; any button lights it again) and a sleep timer that stops the sound and lets the TV
+ *  sleep, for someone listening in bed. */
 type City = { id: string; ar: string; lat: number; lng: number; tz: string; method: string };
 type Station = { slug: string; title_ar: string; about_ar: string; category: string; live: boolean; kind: string; status: string; now?: { title?: string; by?: string } | null };
 type Reciter = { id: string; name: string; versions: { id: string; label: string; src: string; server?: string; hafs: boolean; list?: number[] }[] };
@@ -17,6 +19,9 @@ const AR = (x: string) => x.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(
 const NAMES: Record<PrayerName, string> = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 const SERVER: AudioState = getState();
 const pad = (n: number) => String(n).padStart(3, '0');
+/** Sleep-timer steps, in minutes; the button cycles through them and back to off. */
+const SLEEP = [15, 30, 60, 90];
+const mins = (n: number) => (n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : n <= 10 ? `${AR(String(n))} دقائق` : `${AR(String(n))} دقيقة`);
 
 export default function Tv({ cities }: { cities: City[] }) {
   const audio = useSyncExternalStore(subscribe, getState, () => SERVER);
@@ -24,14 +29,16 @@ export default function Tv({ cities }: { cities: City[] }) {
   const [stations, setStations] = useState<Station[] | null>(null); const [reciters, setReciters] = useState<Reciter[] | null>(null);
   const [panel, setPanel] = useState<'city' | 'surahs' | null>(null); const [pick, setPick] = useState<Reciter | null>(null); const [err, setErr] = useState('');
   const first = useRef(false); const from = useRef<HTMLElement | null>(null);
+  const [dark, setDark] = useState(false); const [sleepAt, setSleepAt] = useState<number | null>(null);
+  const lock = useRef<{ release?: () => void } | null>(null);
   const fromCity = (c: City): Saved => ({ label: c.ar, cid: c.id, src: 'city', s: { latitude: c.lat, longitude: c.lng, timezone: c.tz, method: c.method as PrayerSettings['method'] } });
   useEffect(() => {
     setNow(new Date()); const t = setInterval(() => setNow(new Date()), 1000);
     try { const raw = localStorage.getItem(KEY); if (raw) setSaved(JSON.parse(raw) as Saved); else { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; const c = cities.find((x) => x.tz === tz) ?? cities[0]; const v = { ...fromCity(c), src: 'auto' }; localStorage.setItem(KEY, JSON.stringify(v)); setSaved(v); setPanel('city'); } } catch { setSaved(fromCity(cities[0])); }
     fetch('/api/radio').then((r) => r.json()).then((j) => setStations((j.stations as Station[]).filter((s) => s.live && s.kind !== 'external' && s.status === 'active'))).catch(() => { setStations([]); setErr('تعذّر تحميل المحطات. تحقّق من اتصال التليفزيون بالإنترنت.'); });
     fetch('/api/v1/quran-reciters').then((r) => r.json()).then((j) => setReciters((j.reciters as Reciter[]).filter((r) => r.versions.some((v) => v.src === 'mq' && v.hafs && !v.list)).slice(0, 18))).catch(() => setReciters([]));
-    let lock: { release?: () => void } | null = null; (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<{ release: () => void }> } }).wakeLock?.request('screen').then((l) => { lock = l; }).catch(() => undefined);
-    return () => { clearInterval(t); lock?.release?.(); };
+    (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<{ release: () => void }> } }).wakeLock?.request('screen').then((l) => { lock.current = l; }).catch(() => undefined);
+    return () => { clearInterval(t); lock.current?.release?.(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Focus the first card once something is on screen, so the remote works without a first click.
@@ -41,6 +48,28 @@ export default function Tv({ cities }: { cities: City[] }) {
   const openPanel = (k: 'city' | 'surahs') => { from.current = document.activeElement as HTMLElement | null; setPanel(k); };
   const back = useCallback(() => { if (panel) { setPanel(null); refocus(); return true; } return false; }, [panel]);
   useRemote(back, '[data-f]', '.tv-panel');
+  // Dark screen: the first button (or touch) only lights it again; it reaches nothing else, so a half-asleep press
+  // never changes what is playing. Volume and media keys keep working (the TV handles them).
+  useEffect(() => {
+    if (!dark) return;
+    const wake = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); setDark(false); refocus(); };
+    const eat = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
+    window.addEventListener('keydown', wake, true); window.addEventListener('pointerdown', wake, true); window.addEventListener('click', eat, true);
+    return () => { window.removeEventListener('keydown', wake, true); window.removeEventListener('pointerdown', wake, true); window.removeEventListener('click', eat, true); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dark]);
+  // Sleep timer: at the end the sound stops and the screen is no longer kept awake, so the TV can sleep on its own.
+  useEffect(() => {
+    if (sleepAt === null) return;
+    const t = setTimeout(() => { close(); setSleepAt(null); lock.current?.release?.(); lock.current = null; }, Math.max(0, sleepAt - Date.now()));
+    return () => clearTimeout(t);
+  }, [sleepAt]);
+  const sleepStep = () => {
+    const left = sleepAt === null ? 0 : Math.ceil((sleepAt - Date.now()) / 60000);
+    const next = SLEEP.find((m) => m > left);
+    setSleepAt(next ? Date.now() + next * 60000 : null);
+  };
+  const sleepLeft = sleepAt !== null && now ? Math.max(1, Math.ceil((sleepAt - now.getTime()) / 60000)) : null;
   // Pages opened from here (the prayer board, the live streams, adhkar) hide the site's header and footer while this flag is set.
   useEffect(() => { try { localStorage.setItem(TV_FLAG, '1'); } catch { /* ignore */ } }, []);
 
@@ -81,13 +110,17 @@ export default function Tv({ cities }: { cities: City[] }) {
           <Row title="إذاعات القرّاء" items={group(['reciter'])} />
           <Row title="الأذكار والأدعية" items={group(['adhkar'])} />
           <Row title="دروس" items={group(['learning'])} />
+          <Row title="دروس بلغات أخرى" items={group(['language'])} />
         </>}
         <p className="tv-hint">الأسهم للتنقل · OK للتشغيل · رجوع للإغلاق · <button type="button" data-f className="tv-link" onClick={() => { try { localStorage.removeItem(TV_FLAG); } catch { /* ignore */ } location.href = '/'; }}>الخروج إلى الموقع الكامل</button></p>
       </main>
       {cur && <footer className="tv-now"><div><strong>{cur.title}</strong><small>{cur.by}</small></div>
         {audio.queue.length > 1 && <><button type="button" data-f className="tv-btn ghost" disabled={audio.i === 0} onClick={() => skip(-1)}>السورة السابقة</button><button type="button" data-f className="tv-btn ghost" disabled={audio.i >= audio.queue.length - 1} onClick={() => skip(1)}>السورة التالية</button></>}
         <button type="button" data-f className="tv-btn" onClick={() => toggle()}>{audio.loading ? '…' : audio.playing ? 'إيقاف مؤقت' : 'تشغيل'}</button>
-        <button type="button" data-f className="tv-btn ghost" onClick={() => close()}>إنهاء</button></footer>}
+        <button type="button" data-f className="tv-btn ghost" onClick={() => close()}>إنهاء</button>
+        <button type="button" data-f className="tv-btn ghost" onClick={sleepStep} aria-label="مؤقت النوم: يوقف الصوت بعد مدة">{sleepLeft ? `يتوقف بعد ${mins(sleepLeft)}` : 'مؤقت النوم'}</button>
+        <button type="button" data-f className="tv-btn" onClick={() => { from.current = document.activeElement as HTMLElement | null; setDark(true); }}>إطفاء الشاشة</button></footer>}
+      {dark && <div className="tv-dim" role="dialog" aria-label="الشاشة مطفأة — اضغط أي زر"><p style={{ ['--spot' as string]: String((now?.getMinutes() ?? 0) % 4) }}>اضغط أي زر لإضاءة الشاشة{sleepLeft ? ` · يتوقف بعد ${mins(sleepLeft)}` : ''}</p></div>}
       {panel === 'city' && <div className="tv-panel" role="dialog" aria-modal="true" aria-label="اختر المدينة"><h2>اختر مدينتك لمواقيت الصلاة</h2>
         <div className="tv-grid">{cities.map((c) => <button key={c.id} type="button" data-f className={`tv-chip${saved?.cid === c.id ? ' on' : ''}`} onClick={() => setCity(c)}>{c.ar}</button>)}</div>
         <p className="tv-hint">المواقيت تُحسب على هذا الجهاز. لمدينة غير مذكورة: اضبطها من صفحة المواقيت في الموقع الكامل.</p></div>}

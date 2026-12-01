@@ -21,7 +21,7 @@ html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 
 .tv-card.big { min-height: 8em; background: linear-gradient(160deg, #1b4a3e, #12302a); } .tv-card.big strong { font-size: 1.45em; }
 .tv-card.on { border-color: var(--tv-gold); background: #1d4d40; }
 [data-f]:focus { outline: none; } [data-f]:focus-visible, [data-f]:focus { border-color: #FFE7AE; box-shadow: 0 0 0 .28em rgba(255, 221, 150, .85); transform: scale(1.04); z-index: 2; position: relative; }
-.tv-now { position: fixed; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: 1fr repeat(4, auto); gap: 1.2vw; align-items: center; padding: 1.6vh 4vw; background: rgba(8, 26, 21, .97); border-top: 2px solid var(--tv-gold); z-index: 20; }
+.tv-now { position: fixed; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: 1fr; grid-auto-flow: column; grid-auto-columns: auto; gap: 1.2vw; align-items: center; padding: 1.6vh 4vw; background: rgba(8, 26, 21, .97); border-top: 2px solid var(--tv-gold); z-index: 20; }
 .tv-now strong { font-size: 1.3em; display: block; } .tv-now small { color: var(--tv-muted); }
 .tv-btn, .tv-chip { font: inherit; cursor: pointer; border-radius: .8em; border: 2px solid var(--tv-gold); background: var(--tv-gold); color: #103D32; font-weight: 600; padding: .6em 1.4em; }
 .tv-btn.ghost, .tv-chip { background: transparent; color: var(--tv-text); border-color: var(--tv-line); } .tv-chip.on { border-color: var(--tv-gold); color: var(--tv-gold); }
@@ -33,3 +33,6 @@ html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 
 @media (prefers-reduced-motion: reduce) { .tv-card { transition: none; } [data-f]:focus { transform: none; } }
 
 .tv-btn:disabled { opacity: .35; }
+/* «إطفاء الشاشة»: black over everything while the sound goes on; a faint line, moved each minute so it marks no panel. */
+.tv-dim { position: fixed; inset: 0; z-index: 50; background: #000; cursor: none; }
+.tv-dim p { position: absolute; margin: 0; color: rgba(255, 255, 255, .16); font-size: 1rem; inset-inline-start: calc(8vw + var(--spot) * 18vw); bottom: calc(8vh + var(--spot) * 20vh); }
