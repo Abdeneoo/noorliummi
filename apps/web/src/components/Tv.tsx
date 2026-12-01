@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { PRAYERS, formatCountdown, formatTime, getPrayerStatus, getScheduleForInstant, type PrayerName, type PrayerSettings } from '@noor/prayer-engine';
 import { close, getState, play, skip, subscribe, toggle, tune, type AudioState, type Track } from '@/lib/audio-store';
 import { SURAHS } from '@/lib/quran';
@@ -79,9 +79,19 @@ export default function Tv({ cities }: { cities: City[] }) {
     const q: Track[] = SURAHS.map((s) => ({ id: `tv:${v.id}:${s.index}`, src: `${v.server}${pad(s.index)}.mp3`, title: `سورة ${s.name}`, by: r.name, source: 'MP3Quran', page: `/quran/${s.index}` }));
     play(q, start - 1); setPanel(null); refocus();
   };
-  const st = saved && now ? getPrayerStatus(saved.s, now) : null; const day = saved && now ? getScheduleForInstant(saved.s, now) : null; const tz = saved?.s.timezone;
+  // The prayer times are worked out once a minute, not on every tick of the clock (a TV's processor is slow), and a
+  // failure there leaves the times out rather than taking the whole screen down.
+  const minute = now ? Math.floor(now.getTime() / 60000) : 0;
+  const calc = useMemo(() => {
+    if (!saved || !now) return null;
+    try { return { st: getPrayerStatus(saved.s, now), day: getScheduleForInstant(saved.s, now) }; } catch { return null; }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saved, minute]);
+  const st = calc && now ? { ...calc.st, remainingMs: calc.st.next.time.getTime() - now.getTime() } : null; const day = calc?.day ?? null; const tz = saved?.s.timezone;
   const cur = audio.queue[audio.i]; const group = (c: string[]) => (stations ?? []).filter((s) => c.includes(s.category));
-  const Row = ({ title, items }: { title: string; items: Station[] }) => items.length ? (
+  // A plain function, not a component: a component declared here would be a new one each second, and React would
+  // rebuild every card on each tick of the clock (slow on a TV, and the remote's focus jumps off the card).
+  const row = (title: string, items: Station[]) => items.length ? (
     <section className="tv-row"><h2>{title}</h2><div className="tv-cards">{items.map((s) => { const on = audio.radio?.slug === s.slug; return (
       <button key={s.slug} type="button" data-f className={`tv-card${on ? ' on' : ''}`} onClick={() => { if (on) toggle(); else void tune(s.slug, undefined, true); }}>
         <strong>{s.title_ar.replace(/^القرآن الكريم — /, '')}</strong><small>{on ? (audio.playing ? 'يعمل الآن — اضغط للإيقاف المؤقت' : 'متوقف — اضغط للتشغيل') : (s.now?.title ?? s.about_ar)}</small></button>); })}</div></section>) : null;
@@ -104,13 +114,13 @@ export default function Tv({ cities }: { cities: City[] }) {
           <a data-f className="tv-card big" href="/sakina?adhkar=evening"><strong>أذكار المساء</strong><small>تشغيل متواصل</small></a>
         </div></section>
         {stations === null ? <p className="tv-wait" aria-busy="true">جارٍ التحميل…</p> : <>
-          <Row title="الإذاعة — قرآن متواصل" items={group(['main', 'quran'])} />
+          {row('الإذاعة — قرآن متواصل', group(['main', 'quran']))}
           <section className="tv-row"><h2>القرّاء — المصحف كاملًا</h2><div className="tv-cards">{(reciters ?? []).map((r) => (
             <button key={r.id} type="button" data-f className="tv-card" onClick={() => { setPick(r); openPanel('surahs'); }}><strong>{r.name}</strong><small>اختر السورة التي يبدأ منها</small></button>))}</div></section>
-          <Row title="إذاعات القرّاء" items={group(['reciter'])} />
-          <Row title="الأذكار والأدعية" items={group(['adhkar'])} />
-          <Row title="دروس" items={group(['learning'])} />
-          <Row title="دروس بلغات أخرى" items={group(['language'])} />
+          {row('إذاعات القرّاء', group(['reciter']))}
+          {row('الأذكار والأدعية', group(['adhkar']))}
+          {row('دروس', group(['learning']))}
+          {row('دروس بلغات أخرى', group(['language']))}
         </>}
         <p className="tv-hint">الأسهم للتنقل · OK للتشغيل · رجوع للإغلاق · <button type="button" data-f className="tv-link" onClick={() => { try { localStorage.removeItem(TV_FLAG); } catch { /* ignore */ } location.href = '/'; }}>الخروج إلى الموقع الكامل</button></p>
       </main>
