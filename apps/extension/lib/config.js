@@ -1,7 +1,7 @@
 // Shared settings. BASE is the only server the extension talks to (the public site, launch approved 2026-11-26).
 export const BASE = 'https://noorliummi.io';
 export const DEFAULTS = {
-  cityId: 'riyadh', custom: null, asr: 'shafi', lang: 'ar', theme: 'dark',
+  cityId: 'riyadh', custom: null, asr: 'shafi', lang: 'ar', theme: 'light', lookV: 2,
   adhanEnabled: true, adhanUrl: `${BASE}/audio/adhan/iw-05b894088d.mp3`, adhanFajrUrl: '', adhanName: '', adhanVolume: 0.8,
   prayersOn: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
   prePrayerEnabled: true, prePrayerMinutes: 10,
@@ -13,7 +13,10 @@ export const DEFAULTS = {
   atharUrl: '', atharName: '',
   badgeEnabled: true, tasbeehTarget: 33,
 };
-export async function getSettings() { const d = await chrome.storage.local.get('settings'); const s = { ...DEFAULTS, ...(d.settings || {}) }; s.prayersOn = { ...DEFAULTS.prayersOn, ...(s.prayersOn || {}) }; return s; }
+export async function getSettings() { const d = await chrome.storage.local.get('settings'); const s = { ...DEFAULTS, ...(d.settings || {}) };
+  // Look of 2026-12: light is the default. Applied once to existing installs; the theme button still switches to dark and that choice then stays.
+  if ((d.settings || {}).lookV !== 2) { s.theme = 'light'; s.lookV = 2; }
+  s.prayersOn = { ...DEFAULTS.prayersOn, ...(s.prayersOn || {}) }; return s; }
 export async function saveSettings(s) { await chrome.storage.local.set({ settings: s }); }
 // Counters and bookkeeping live apart from settings, so a reminder never overwrites a setting the user just changed.
 export async function getState() { const d = await chrome.storage.local.get('state'); return d.state || {}; }

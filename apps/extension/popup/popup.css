@@ -336,3 +336,7 @@ html[dir="ltr"] .row-go.flip .ic, html[dir="ltr"] #recBack .ic, html[dir="ltr"] 
 .city-row #locateQuick { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font: inherit; font-size: 12.5px; cursor: pointer; }
 .city-row small:empty { display: none; }
 html[data-theme='light'] .city-row select { border-color: rgba(0,0,0,.16); }
+
+/* ===== 2.2 look (approved 2026-12-02), same as the site: light by default with pale-green tints; dark is emerald, not near-black ===== */
+:root { --bg: #124536; --surface: #1A5645; --surface-2: #236B54; --border: rgba(233, 217, 180, 0.22); --text: #F8F6F0; --muted: #C9D8D1; --gold: #E3C88C; --gold-soft: rgba(227, 200, 140, 0.16); --on-gold: #103D32; }
+body[data-theme="light"] { --bg: #FBFAF6; --surface: #FFFFFF; --surface-2: #EAF1ED; --border: rgba(16, 61, 50, 0.12); --text: #24352F; --muted: #56655F; --gold: #80652E; --gold-soft: rgba(128, 101, 46, 0.12); --on-gold: #FFFFFF; }

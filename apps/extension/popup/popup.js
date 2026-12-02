@@ -59,7 +59,7 @@ function showView(v) {
 }
 function applyLang() {
   const lang = lg(); const t = T(); applyDom(lang);
-  document.documentElement.lang = lang; document.documentElement.dir = RTL(lang) ? 'rtl' : 'ltr'; document.body.dataset.theme = s.theme || 'dark';
+  document.documentElement.lang = lang; document.documentElement.dir = RTL(lang) ? 'rtl' : 'ltr'; document.body.dataset.theme = s.theme || 'light';
   setIcon($('themeBtn'), s.theme === 'light' ? 'moon' : 'sun'); setIcon($('tabToggleBtn'), showingSettings ? 'close' : 'settings'); $('tabToggleBtn').title = showingSettings ? t.back : t.settings; $('muteBtn').title = t.muteHour; $('themeBtn').title = t.theme;
   $('nextPrayerLabel').textContent = t.next; $('nextDhikrBtn').textContent = t.swap; $('tasbeehResetBtn').textContent = t.reset;
   $('wirdPlusBtn').textContent = t.plusPage; $('openQuranLink').textContent = t.read; $('atharTitle').textContent = t.athar; $('tasbeehResetBtn').textContent = t.reset; $('editAtharBtn').textContent = t.edit;
