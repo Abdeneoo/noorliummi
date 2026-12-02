@@ -1189,3 +1189,65 @@ html, body { overflow-x: clip; }
 .lang-hint a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
 .lang-hint button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; border-radius: 50%; }
 html[data-tv] .lang-hint { display: none; }
+
+/* ── Look approved by the owner on 2026-12-02 ──
+   Light theme (the default): light cover, the logo inside a green mihrab, cleaner page background and pale-green tints.
+   Dark theme: a brighter emerald cover. Colours come from the brand kit (#103D32, #236B54, #C6A66B, #80652E, #F8F6F0) plus the pale green #DDE9E3. */
+:root[data-theme='light'] { --bg:#FBFAF6; --tint:#EAF1ED; --sand:#E3ECE7; --line:#E2E6DF; --line-strong:#CBD5CE; }
+:root[data-theme='light'] .cover { background: radial-gradient(75% 80% at 50% 22%, #FFFFFF 0%, #EEF4F0 48%, #DDE9E3 100%); color:#24352F; }
+:root[data-theme='light'] .cover h1 { color:#103D32; }
+:root[data-theme='light'] .cover .tagline { color:#80652E; }
+:root[data-theme='light'] .cover .lead { color:#3E5048; }
+:root[data-theme='light'] .cover .pattern { color:#236B54; opacity:.07; }
+:root[data-theme='light'] .cover .glow { background: radial-gradient(circle, rgba(198,166,107,.22) 0%, rgba(198,166,107,.08) 35%, transparent 65%); }
+:root[data-theme='light'] .cover .mote { display:none; }
+:root[data-theme='light'] .cover .arch-outer { fill:#0F382E; stroke:#B08E4E; stroke-width:2; }
+:root[data-theme='light'] .cover .arch-inner { stroke: rgba(198,166,107,.55); }
+:root[data-theme='light'] .cover-art { filter: drop-shadow(0 24px 30px rgba(16,61,50,.28)); }
+:root[data-theme='light'] .cover-dedication { background: rgba(255,255,255,.82); border-color: rgba(198,166,107,.55); box-shadow: 0 20px 50px -30px rgba(16,61,50,.35); }
+:root[data-theme='light'] .cover-dedication .eyebrow { color:#80652E; }
+:root[data-theme='light'] .cover-dedication p { color:#3E5048; }
+:root[data-theme='light'] .cover-dedication .ded-first { color:#103D32; }
+:root[data-theme='light'] .cover-dedication .ded-dua { color:#5E4A1F; border-top-color: rgba(198,166,107,.4); }
+:root[data-theme='light'] .cover-dedication a { color:#1F5E4A; }
+:root[data-theme='light'] .cover-dedication label { color:#3E5048; }
+:root[data-theme='light'] .cover-dedication small { color:#56655F; }
+:root[data-theme='light'] .cover .dua-more { color:#1F5E4A; }
+:root[data-theme='light'] .cover .btn.light { background:#103D32; color:#F8F6F0; }
+:root[data-theme='light'] .cover .btn.outline-light { color:#103D32; border-color:#B9C9C0; }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) { --bg:#FBFAF6; --tint:#EAF1ED; --sand:#E3ECE7; --line:#E2E6DF; --line-strong:#CBD5CE; }
+:root:not([data-theme='dark']) .cover { background: radial-gradient(75% 80% at 50% 22%, #FFFFFF 0%, #EEF4F0 48%, #DDE9E3 100%); color:#24352F; }
+:root:not([data-theme='dark']) .cover h1 { color:#103D32; }
+:root:not([data-theme='dark']) .cover .tagline { color:#80652E; }
+:root:not([data-theme='dark']) .cover .lead { color:#3E5048; }
+:root:not([data-theme='dark']) .cover .pattern { color:#236B54; opacity:.07; }
+:root:not([data-theme='dark']) .cover .glow { background: radial-gradient(circle, rgba(198,166,107,.22) 0%, rgba(198,166,107,.08) 35%, transparent 65%); }
+:root:not([data-theme='dark']) .cover .mote { display:none; }
+:root:not([data-theme='dark']) .cover .arch-outer { fill:#0F382E; stroke:#B08E4E; stroke-width:2; }
+:root:not([data-theme='dark']) .cover .arch-inner { stroke: rgba(198,166,107,.55); }
+:root:not([data-theme='dark']) .cover-art { filter: drop-shadow(0 24px 30px rgba(16,61,50,.28)); }
+:root:not([data-theme='dark']) .cover-dedication { background: rgba(255,255,255,.82); border-color: rgba(198,166,107,.55); box-shadow: 0 20px 50px -30px rgba(16,61,50,.35); }
+:root:not([data-theme='dark']) .cover-dedication .eyebrow { color:#80652E; }
+:root:not([data-theme='dark']) .cover-dedication p { color:#3E5048; }
+:root:not([data-theme='dark']) .cover-dedication .ded-first { color:#103D32; }
+:root:not([data-theme='dark']) .cover-dedication .ded-dua { color:#5E4A1F; border-top-color: rgba(198,166,107,.4); }
+:root:not([data-theme='dark']) .cover-dedication a { color:#1F5E4A; }
+:root:not([data-theme='dark']) .cover-dedication label { color:#3E5048; }
+:root:not([data-theme='dark']) .cover-dedication small { color:#56655F; }
+:root:not([data-theme='dark']) .cover .dua-more { color:#1F5E4A; }
+:root:not([data-theme='dark']) .cover .btn.light { background:#103D32; color:#F8F6F0; }
+:root:not([data-theme='dark']) .cover .btn.outline-light { color:#103D32; border-color:#B9C9C0; }
+}
+:root[data-theme='dark'] .cover { background: radial-gradient(70% 80% at 50% 20%, #3C8F73 0%, #236B54 45%, #14503F 100%); }
+:root[data-theme='dark'] .cover .lead { color:#EAF2EE; }
+:root[data-theme='dark'] .cover-dedication p { color:#EAF2EE; }
+:root[data-theme='dark'] .cover-dedication { background: rgba(255,255,255,.10); border-color: rgba(233,217,180,.5); }
+:root[data-theme='dark'] .cover-dedication .eyebrow { color:#EBD9AE; }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme='light']) .cover { background: radial-gradient(70% 80% at 50% 20%, #3C8F73 0%, #236B54 45%, #14503F 100%); }
+:root:not([data-theme='light']) .cover .lead { color:#EAF2EE; }
+:root:not([data-theme='light']) .cover-dedication p { color:#EAF2EE; }
+:root:not([data-theme='light']) .cover-dedication { background: rgba(255,255,255,.10); border-color: rgba(233,217,180,.5); }
+:root:not([data-theme='light']) .cover-dedication .eyebrow { color:#EBD9AE; }
+}

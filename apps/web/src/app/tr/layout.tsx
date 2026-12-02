@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   robots: process.env.NOOR_PUBLIC === '1' ? { index: true, follow: true } : { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#F8F6F0' }, { media: '(prefers-color-scheme: dark)', color: '#141C19' }], width: 'device-width', initialScale: 1 };
-const HEAD = "document.documentElement.classList.add('js');try{var t=localStorage.getItem('noor.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}try{var f=Number(localStorage.getItem('noor.fs'));if(f>=0.85&&f<=1.4)document.documentElement.style.fontSize=(f*100)+'%'}catch(e){}try{if(localStorage.getItem('noor.hc')==='1')document.documentElement.setAttribute('data-contrast','high')}catch(e){}";
+const HEAD = "document.documentElement.classList.add('js');try{var t=localStorage.getItem('noor.theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}catch(e){}try{var f=Number(localStorage.getItem('noor.fs'));if(f>=0.85&&f<=1.4)document.documentElement.style.fontSize=(f*100)+'%'}catch(e){}try{if(localStorage.getItem('noor.hc')==='1')document.documentElement.setAttribute('data-contrast','high')}catch(e){}";
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr" dir="ltr" suppressHydrationWarning>

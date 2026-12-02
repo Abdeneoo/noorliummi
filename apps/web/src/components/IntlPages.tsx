@@ -7,7 +7,7 @@ import Beacon from './Beacon';
 import { INTL, TR_INFO, loadTr, type IntlLang } from '@/lib/intl';
 import { SURAHS, arDigits, loadSurah } from '@/lib/quran';
 
-const HEAD = "document.documentElement.classList.add('js');try{var t=localStorage.getItem('noor.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}try{var f=Number(localStorage.getItem('noor.fs'));if(f>=0.85&&f<=1.4)document.documentElement.style.fontSize=(f*100)+'%'}catch(e){}";
+const HEAD = "document.documentElement.classList.add('js');try{var t=localStorage.getItem('noor.theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}catch(e){}try{var f=Number(localStorage.getItem('noor.fs'));if(f>=0.85&&f<=1.4)document.documentElement.style.fontSize=(f*100)+'%'}catch(e){}";
 export function IntlLayout({ lang, children }: { lang: IntlLang; children: React.ReactNode }) {
   const t = INTL[lang];
   return (
