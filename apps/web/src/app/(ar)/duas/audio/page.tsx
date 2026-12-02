@@ -52,7 +52,7 @@ export default async function Page() {
       <section className="section" id="afasy"><h2>أذكار وأدعية بصوت مشاري العفاسي</h2>
         <ul className="athar-dir">{afasy.map((x) => <li key={x.it.id}><div className="card"><strong>{x.it.title}</strong><p className="note" style={{ margin: '4px 0 8px' }}>{x.tracks.length > 1 ? `${x.tracks.length.toLocaleString('ar-EG')} تسجيلات (إصدارات مختلفة)` : 'تسجيل واحد'}</p><PlayTrack tracks={x.tracks} label="▶ استمع" className="btn small" /> <SaveOffline srcs={x.tracks.map((t) => t.src)} size={mb(x)} /></div></li>)}</ul></section>
       <section className="section"><h2>أدعية «حصن المسلم» بصوت محمد جمعة</h2>
-        <p className="note">{hisnTotal.toLocaleString('ar-EG')} تسجيلًا من مشروع OpenDua (ترخيص CC BY 4.0: «Recitation by Muhammad Jumah for OpenDua»)، كل تسجيل مربوط بنصه بعد مطابقة حروفه.</p>
+        <p className="note">{hisnTotal.toLocaleString('ar-EG')} تسجيلًا، كل تسجيل مربوط بنصه بعد مطابقة حروفه. <Link href="/sources">المصادر</Link></p>
         <ul className="athar-dir">{groups.filter((g) => g.tracks.length).map((g) => <li key={g.id}><div className="card"><strong>{g.title}</strong><p className="note" style={{ margin: '4px 0 8px' }}>{g.tracks.length.toLocaleString('ar-EG')} تسجيلًا</p><PlayTrack tracks={g.tracks} label="▶ شغّل القائمة" className="btn small" /> <SaveOffline srcs={g.tracks.map((t) => t.src)} /></div></li>)}</ul></section>
       <section className="section" id="qunut"><h2>دعاء القنوت</h2>
         <ul className="athar-dir">

@@ -17,7 +17,7 @@ export default async function TravelEn() {
       <header className="page-head"><h1>Traveller’s kit</h1><p>Everything a traveller needs on one page. In a new country tap “my location” on the prayer card so the times follow where you are and its time zone.</p></header>
       <PrayerCard lang="en" />
       <TravelTools lang="en" />
-      <section className="card"><h2>Travel duas</h2><p className="note">From Hisn al-Muslim, recited by Muhammad Jumah (OpenDua, CC BY 4.0). The text is in Arabic.</p>
+      <section className="card"><h2>Travel duas</h2><p className="note">From Hisn al-Muslim. The text is in Arabic. <Link href="/en/sources">Sources</Link></p>
         <div className="row"><PlayTrack tracks={tracks} label={`▶ Listen to all (${tracks.length})`} className="btn" lang="en" /><SaveOffline srcs={tracks.map((t) => t.src)} lang="en" /></div>
         {g.map((x) => <details key={x.id}><summary lang="ar">{x.title}</summary>{x.c.items.map((i) => <p key={i.n} lang="ar" dir="rtl" style={{ lineHeight: 2.1 }}>{i.t}</p>)}</details>)}</section>
       <section className="card"><h2>Rulings for travellers (in Arabic)</h2><ul className="athar-dir">{[['/fiqh/salah/19', 'Shortening and joining prayers'], ['/fiqh/siyam/33', 'Not fasting while travelling'], ['/fiqh/taharah/8', 'Tayammum'], ['/fiqh/taharah/6', 'Wiping over socks']].map(([h, t]) => <li key={h}><Link href={h}><strong>{t}</strong></Link></li>)}</ul><p className="note">From al-Fiqh al-Muyassar, with the views of the schools from Bidayat al-Mujtahid — no preference given by the site.</p></section>

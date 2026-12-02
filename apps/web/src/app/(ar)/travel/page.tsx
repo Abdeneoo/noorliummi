@@ -20,7 +20,7 @@ export default async function Travel() {
       <p className="card"><strong>مسافر للعمرة؟</strong> <Link className="btn small" href="/umrah">العمرة خطوة بخطوة</Link></p>
       <div id="times"><PrayerCard /><p className="note">في بلد جديد اضغط «موقعي» في البطاقة لتُحسب المواقيت حيث أنت وبتوقيته. <Link href="/times">جدول الشهر</Link></p></div>
       <TravelTools />
-      <section className="card" id="duas"><h2>أدعية السفر والركوب والخروج والعودة</h2><p className="note">من «حصن المسلم» بصوت محمد جمعة (OpenDua، CC BY 4.0).</p>
+      <section className="card" id="duas"><h2>أدعية السفر والركوب والخروج والعودة</h2><p className="note">من «حصن المسلم». <Link href="/sources">المصادر</Link></p>
         <div className="row"><PlayTrack tracks={tracks} label={`▶ استمع إليها كلها (${tracks.length.toLocaleString('ar-EG')})`} className="btn" /><SaveOffline srcs={tracks.map((t) => t.src)} /></div>
         {g.map((x) => <details key={x.id}><summary>{x.title}</summary>{x.c.items.map((i) => <p key={i.n} lang="ar" style={{ lineHeight: 2.1 }}>{i.t} <small className="note">({i.r})</small></p>)}<Link href={`/adhkar/${x.id}`}>صفحة الذكر</Link></details>)}</section>
       <section className="card" id="ahkam"><h2>أحكام المسافر</h2>

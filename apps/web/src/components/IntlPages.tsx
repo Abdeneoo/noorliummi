@@ -1,3 +1,4 @@
+import { HEAL } from '@/lib/heal';
 import { SEARCH_UI } from './IntlSearch';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -13,6 +14,7 @@ export function IntlLayout({ lang, children }: { lang: IntlLang; children: React
   return (
     <html lang={lang} dir={t.dir} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: HEAL }} />
         <script dangerouslySetInnerHTML={{ __html: HEAD }} />
         <header className="site"><div className="wrap">
           <Link href={`/${lang}`} className="brand"><span className="wordmark">{t.site}</span></Link>

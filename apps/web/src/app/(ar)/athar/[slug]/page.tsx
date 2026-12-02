@@ -14,7 +14,7 @@ const START = SURAHS.reduce<number[]>((a, s, i) => { a.push(i === 0 ? 1 : a[i - 
 import { feminine, FEMININE_BASIS } from '@/lib/dua';
 import { ADHKAR, loadAdhkar } from '@/lib/adhkar';
 import AtharShare from '@/components/AtharShare';
-import { isSlug } from '@/lib/athar';
+import { forName, isSlug } from '@/lib/athar';
 import { getPage } from '@/lib/athar-store';
 import { ogVersion } from '@/lib/og-meta';
 import surahs from '@/generated/surahs.json';
@@ -50,7 +50,7 @@ export default async function AtharPage({ params }: { params: Promise<{ slug: st
   let duaTracks: T[] = []; let duaNote = '';
   if (set === 'od-dead') {
     duaTracks = (await Promise.all([56, 57, 59, 60, 61].map(async (id) => ({ id, c: await loadAdhkar(id) }))))
-      .flatMap(({ id, c }) => c.items.filter((x) => x.a).map((x) => ({ id: `athar-${slug}-${id}-${x.n}`, src: `/audio/adhkar/${x.a}`, title: `${ADHKAR.find((a) => a.id === id)?.title ?? ''} — لـ${p.display_name}`, by: 'محمد جمعة (OpenDua)', license: 'CC BY 4.0', source: `حصن المسلم: ${x.r}`, text: x.t, page: `/athar/${slug}` })));
+      .flatMap(({ id, c }) => c.items.filter((x) => x.a).map((x) => ({ id: `athar-${slug}-${id}-${x.n}`, src: `/audio/adhkar/${x.a}`, title: `${ADHKAR.find((a) => a.id === id)?.title ?? ''} — ${forName(p.display_name)}`, by: 'محمد جمعة (OpenDua)', license: 'CC BY 4.0', source: `حصن المسلم: ${x.r}`, text: x.t, page: `/athar/${slug}` })));
     duaNote = 'أدعية من «حصن المسلم» بصوت محمد جمعة (OpenDua، CC BY 4.0)';
   } else if (set.startsWith('ih-')) {
     const it = IHA.find((x) => `ih-${x.id}` === set);
@@ -80,7 +80,7 @@ export default async function AtharPage({ params }: { params: Promise<{ slug: st
       <Lantern slug={slug} name={p.display_name} />
       {set === 'quran-duas' && <section className="card"><h2 style={{ marginTop: 0 }}>أدعية القرآن الكريم</h2><p className="note">اختر القارئ واستمع إلى أدعية القرآن، تُتلى كل آية كاملة.</p><Link className="btn" href="/duas/quran">افتح أدعية القرآن</Link></section>}
       {duaTracks.length > 0 && <section className="card"><h2 style={{ marginTop: 0 }}>استمع إلى الدعاء</h2>
-        <p className="note">{duaTracks.length.toLocaleString('ar-EG')} تسجيلًا: {duaNote}، بلفظه كما ورد. يستمر التشغيل وأنت تتصفح الموقع.</p>
+        <p className="note">{duaTracks.length.toLocaleString('ar-EG')} تسجيلًا، يستمر تشغيلها وأنت تتصفح الموقع. <Link href="/sources">المصادر</Link></p>
         <PlayTrack tracks={duaTracks} label="▶ شغّل الأدعية" className="btn" /></section>}
       {p.items.filter((it) => it.kind === 'reciter').map((it) => <KhatmaPlayer key="k" reciter={it.ref} pageKey={slug.slice(0, 12)} atharSlug={slug} />)}
       {p.items.some((it) => it.kind !== 'reciter') && (

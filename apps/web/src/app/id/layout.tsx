@@ -1,3 +1,4 @@
+import { HEAL } from '@/lib/heal';
 import type { Metadata, Viewport } from 'next';
 import '@fontsource/ibm-plex-sans-arabic/300.css';
 import '@fontsource/ibm-plex-sans-arabic/400.css';
@@ -34,6 +35,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" dir="ltr" suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: HEAL }} />
         <script dangerouslySetInnerHTML={{ __html: HEAD }} />
         <script dangerouslySetInnerHTML={{ __html: "if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}" }} />
         <a className="skip" href="#main">Langsung ke konten</a>

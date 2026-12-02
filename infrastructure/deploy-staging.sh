@@ -42,7 +42,13 @@ echo "== 3/6 Quran integrity gate"
 as_noor sh -c "cd $APP && $PNPM predeploy" | grep -E "Tests|passed|failed"
 
 echo "== 4/6 build"
+# Files of earlier builds are kept for 14 days and put back after each build (see deploy-production.sh).
+KEEP=$APP_HOME/static-keep; as_noor mkdir -p "$KEEP"
+[ -d "$APP/apps/web/.next/static" ] && as_noor cp -a --update=none "$APP/apps/web/.next/static/." "$KEEP/" 2>/dev/null || true
 as_noor sh -c "cd $APP && $PNPM --filter @noor/web build" | tail -4
+[ -d "$APP/apps/web/.next/static" ] || { echo "build FAILED: no .next/static — the service was not restarted"; exit 1; }
+as_noor find "$KEEP" -type f -mtime +14 -delete 2>/dev/null || true
+as_noor cp -a --update=none "$KEEP/." "$APP/apps/web/.next/static/" 2>/dev/null || true
 
 echo "== 4b database migrations"
 if [ -f "$APP_HOME/secrets/db.env" ]; then

@@ -16,6 +16,8 @@ const LINKISH = /(https?:\/\/|www\.|\b[\p{L}\p{N}-]+\.(com|net|org|io|me|ly|co|i
 // eslint-disable-next-line no-control-regex
 const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F‎‏‪-‮⁦-⁩]/g, '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim() : '');
 
+export { forName } from './athar-name';
+
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 export function validateAthar(body: unknown): Result<AtharInput> {

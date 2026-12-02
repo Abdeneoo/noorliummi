@@ -46,7 +46,7 @@ export default function AudioDock({ lang = 'ar' }: { lang?: 'ar' | 'en' }) {
           </div>
           {tr.text && <p className="ad-text" lang="ar">{tr.text}</p>}
           {s.queue.length > 1 && <ol className="ad-queue">{s.queue.map((q, k) => <li key={q.id} aria-current={k === s.i ? 'true' : undefined}>{q.title}</li>)}</ol>}
-          {(tr.source || tr.license) && <p className="ad-src">{tr.source}{tr.license ? ` — ${tr.license}` : ''}</p>}
+          {tr.source && <p className="ad-src">{tr.source}</p>}
         </div>
       )}
     </div>

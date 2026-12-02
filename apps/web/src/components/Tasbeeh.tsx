@@ -91,7 +91,6 @@ export default function Tasbeeh({ lang = 'ar', storeKey = 'home', compact = fals
           </select></div>
       )}
       {rec && <p className="note">{t.recorded}</p>}
-      <p className="note">{t.note}</p>
     </section>
   );
 }

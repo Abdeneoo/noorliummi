@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { arDigitsN } from '@/lib/arnum';
+import { forName } from '@/lib/athar-name';
 
 type Act = { dua: number; read: number; tasbeeh: number };
 /** Sends one activity for an athar page (prayed / read / a tasbeeh round). Other components call this. */
@@ -45,7 +46,7 @@ export default function Lantern({ slug, name, lang = 'ar' }: { slug: string; nam
         <p className="lantern-line">{a == null ? '…' : lang === 'ar'
           ? (total ? `أضاءه الزائرون ${n(total)} مرة: دعاء ${n(a.dua)} · قراءة ${n(a.read)} · تسبيح ${n(a.tasbeeh)}` : 'كن أول من يضيء هذا القنديل بدعوة.')
           : (total ? `Lit ${total} times by visitors: ${a.dua} prayers · ${a.read} readings · ${a.tasbeeh} tasbeeh` : 'Be the first to light this lantern with a prayer.')}</p>
-        <button type="button" className="btn" disabled={prayed} onClick={pray}>{prayed ? (lang === 'ar' ? 'تقبّل الله دعاءك ✓' : 'May Allah accept ✓') : (lang === 'ar' ? `دعوتُ لـ${name}` : `I prayed for ${name}`)}</button>
+        <button type="button" className="btn" disabled={prayed} onClick={pray}>{prayed ? (lang === 'ar' ? 'تقبّل الله دعاءك ✓' : 'May Allah accept ✓') : (lang === 'ar' ? `دعوتُ ${forName(name)}` : `I prayed for ${name}`)}</button>
         <p className="note">{lang === 'ar' ? 'يُعدّ الدعاء والقراءة والتسبيح من هذه الصفحة فقط، بلا أي بيانات عن الزائر.' : 'Counts acts made from this page only, with no visitor data.'}</p>
       </div>
     </section>

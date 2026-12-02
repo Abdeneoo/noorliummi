@@ -39,7 +39,7 @@ export default async function RamadanPage() {
       <section className="section" id="hadith"><h2>أحاديث في الصيام وليلة القدر</h2>
         <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>{hs.filter((x) => !!x).map((x) => <li key={`${x.b}${x.n}`} className="card"><strong>{x.l}</strong><p lang="ar" style={{ lineHeight: 2.1 }}>{x.t}</p><p className="note" style={{ margin: 0 }}>{BOOK[x.b]} ({x.n.toLocaleString('ar-EG')}) — <Link href={x.href}>في سياقه</Link></p></li>)}</ul></section>
       <section className="section" id="duas"><h2>أدعية الصيام والإفطار</h2>
-        <p className="note">من «حصن المسلم» بصوت محمد جمعة (OpenDua، CC BY 4.0).</p>
+        <p className="note">من «حصن المسلم». <Link href="/sources">المصادر</Link></p>
         {iftar.map((g) => <div key={g.id} className="card" style={{ marginBottom: 8 }}><strong>{g.title}</strong>
           {g.c.items.map((x) => <p key={x.n} lang="ar" style={{ lineHeight: 2.1 }}>{x.t} <small className="note">({x.r})</small></p>)}
           <PlayTrack tracks={g.c.items.filter((x) => x.a).map((x) => ({ id: `h${g.id}-${x.n}`, src: `/audio/adhkar/${x.a}`, title: g.title, by: 'محمد جمعة (OpenDua)', license: 'CC BY 4.0', text: x.t, page: '/ramadan#duas' }))} /></div>)}

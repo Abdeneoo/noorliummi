@@ -46,7 +46,14 @@ as_noor bash "$APP/infrastructure/fetch-hadith.sh"
 
 echo "== 3/7 tests + build (public build)"
 as_noor sh -c "cd $APP && $PNPM predeploy" | grep -E "Tests|passed|failed"
+# Files of earlier builds are kept for 14 days and put back after each build: a phone that still holds an older copy of a
+# page (a restored tab, the offline copy) then still finds its stylesheet instead of showing the page unstyled.
+KEEP=$HOME_P/static-keep; as_noor mkdir -p "$KEEP"
+[ -d "$APP/apps/web/.next/static" ] && as_noor cp -a --update=none "$APP/apps/web/.next/static/." "$KEEP/" 2>/dev/null || true
 as_noor sh -c "cd $APP && NOOR_PUBLIC=1 SITE_URL=https://$DOMAIN $PNPM --filter @noor/web build" | tail -3
+[ -d "$APP/apps/web/.next/static" ] || { echo "build FAILED: no .next/static — the service was not restarted"; exit 1; }
+as_noor find "$KEEP" -type f -mtime +14 -delete 2>/dev/null || true
+as_noor cp -a --update=none "$KEEP/." "$APP/apps/web/.next/static/" 2>/dev/null || true
 
 echo "== 4/7 database (noorliummi_prod only)"
 q() { sudo -u postgres psql -X -tA -v ON_ERROR_STOP=1 "$@"; }

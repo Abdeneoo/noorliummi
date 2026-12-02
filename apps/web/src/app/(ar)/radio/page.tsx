@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { og } from '@/lib/og-page';
 import RadioHub, { type RStation } from '@/components/RadioHub';
@@ -12,7 +13,7 @@ export default async function Radio() {
         <p>محطات تبث على مدار الساعة بجدول برامج يومي: كل المستمعين يسمعون اللحظة نفسها، كأنها إذاعة. اضغط ▶ واستمر في تصفح الموقع.</p></header>
       <RadioHub initial={list} />
       <section className="note">
-        <p><strong>من أين التسجيلات؟</strong> كل محطة تُبنى من تسجيلات منشورة بإذن أو برخصة مفتوحة: مصاحف ودروس IslamHouse (بإذن مكتوب)، وحصن المسلم المسموع من OpenDua (CC BY 4.0). يُشغَّل الملف من مصدره كما هو، دون قصّ لآية ولا دمج ولا صوت مولّد ولا إعلانات.</p>
+        <p><strong>من أين التسجيلات؟</strong> كل محطة تُبنى من تسجيلات منشورة بإذن أو برخصة مفتوحة، وتفاصيلها في <Link href="/sources">صفحة المصادر</Link>. يُشغَّل الملف من مصدره كما هو، دون قصّ لآية ولا دمج ولا صوت مولّد ولا إعلانات.</p>
               </section>
     </article>
   );
