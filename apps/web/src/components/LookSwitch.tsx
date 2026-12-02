@@ -18,7 +18,9 @@ export default function LookSwitch() {
   const pick = (k: string) => {
     setLook(k);
     try { localStorage.setItem(KEY, k); } catch { /* ignore */ }
-    if (k) document.documentElement.setAttribute('data-look', k); else document.documentElement.removeAttribute('data-look');
+    // The proposed looks are light-theme designs: choosing one switches the page to the light theme so it shows on a dark-mode device.
+    if (k) { document.documentElement.setAttribute('data-look', k); document.documentElement.setAttribute('data-theme', 'light'); try { localStorage.setItem('noor.theme', 'light'); } catch { /* ignore */ } }
+    else document.documentElement.removeAttribute('data-look');
   };
   return (
     <div className="look-sw" role="group" aria-label="تجربة المظهر">
