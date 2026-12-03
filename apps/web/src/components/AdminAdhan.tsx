@@ -37,7 +37,7 @@ export default function AdminAdhan() {
     <div className="grid">
       <section className="card">
         <h2>تقرير أصوات الأذان</h2>
-        <p className="meta" style={{ justifyContent: 'flex-start' }}>{Object.entries(ST).map(([k, v]) => <span key={k}>{v}: {counts[k] ?? 0}</span>)}</p>
+        <div className="adm-chips" role="group" aria-label="تصفية بالحالة"><button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>الكل</button>{Object.entries(ST).filter(([k]) => (counts[k] ?? 0) > 0).map(([k, v]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{v} ({(counts[k] ?? 0).toLocaleString('ar-EG')})</button>)}</div>
         <p className="note">{links ? `فحص روابط البث (${links.checked_at.slice(0, 10)}): ${links.total - Object.keys(links.failed).length} من ${links.total} تعمل${Object.keys(links.failed).length ? `، والمتعطلة: ${Object.keys(links.failed).join('، ')}` : ''}.` : 'لم يُجرَ فحص روابط البث الأسبوعي بعد.'}</p>
         <p className="note">لا يُنشر تسجيل إلا بعد توثيق الإذن أو الترخيص في <code>database/sources/adhan/registry.json</code> والاستماع إليه. قرار «مقبول» هنا يسجّل المراجعة فقط ولا يرفع ملفًا.</p>
         <div className="row">
@@ -52,8 +52,8 @@ export default function AdminAdhan() {
           <tbody>{shown.map((r) => (
             <tr key={r.id}>
               <td style={{ textAlign: 'start' }}><strong>{r.title}</strong><br /><small>{r.by}</small></td>
-              <td>{fmtDur(r.d)}</td><td>{r.c}</td><td>{ST[r.st] ?? r.st}</td>
-              <td style={{ textAlign: 'start', fontSize: '.8rem' }}>{r.why}{r.flags.length > 0 && <><br />{r.flags.map((f) => { const [k, v] = f.split(':'); return FLAG[k] ? `${FLAG[k]}${v ? ` ${v}` : ''}` : f; }).join(' · ')}</>}{dec[r.id]?.note && <><br />ملاحظة: {dec[r.id].note}</>}</td>
+              <td>{fmtDur(r.d)}</td><td>{r.c}</td><td><span className={`adm-pill ${r.st === 'published' || r.st === 'stream' ? 's-active' : r.st === 'rejected' ? 's-removed' : r.st === 'variant' ? 'v-link' : 's-frozen'}`}>{ST[r.st] ?? r.st}</span></td>
+              <td className="adm-why">{r.why}{r.flags.length > 0 && <><br />{r.flags.map((f) => { const [k, v] = f.split(':'); return FLAG[k] ? `${FLAG[k]}${v ? ` ${v}` : ''}` : f; }).join(' · ')}</>}{dec[r.id]?.note && <><br />ملاحظة: {dec[r.id].note}</>}</td>
               <td>{r.st !== 'published' && (
                 <select aria-label={`قرار: ${r.title}`} value="" onChange={(e) => { const s = e.target.value; if (!s) return; const n = prompt('ملاحظة (مثل: تاريخ طلب الإذن ومن طُلب)', dec[r.id]?.note ?? '') ?? ''; void save(r.id, s, n); }}>
                   <option value="">تغيير…</option><option value="permission_requested">طُلب الإذن</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option><option value="pending">معلّق</option>

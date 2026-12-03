@@ -11,7 +11,7 @@ export default function AdminReviews({ titles }: { titles: Record<string, string
   const toggle = async (id: number, active: boolean) => { await fetch('/api/admin/reviewers', { method: 'POST', headers: { 'content-type': 'application/json', 'x-noor-admin': '1' }, body: JSON.stringify({ id, active }) }); void load(); };
   const total = Object.keys(titles).length;
   return (
-    <section className="card" style={{ marginTop: 16 }}><h2 style={{ marginTop: 0 }}>المراجعة الشرعية</h2>
+    <section className="card"><h2 style={{ marginTop: 0 }}>المراجعون وروابطهم</h2>
       <div className="row"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم المراجع" /><button type="button" className="btn" onClick={add}>أضف مراجعًا وأنشئ رابطه</button></div>
       {msg && <p className="note">{msg}</p>}
       {link && <p className="card" style={{ padding: 12 }}>رابط المراجع (يظهر مرة واحدة فقط، انسخه الآن): <br /><code style={{ wordBreak: 'break-all' }}>{link}</code> <button type="button" className="btn small" onClick={() => navigator.clipboard?.writeText(link)}>انسخ</button></p>}

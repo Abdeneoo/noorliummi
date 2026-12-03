@@ -20,27 +20,34 @@ import { REVIEW } from '@/lib/review-items';
 /** The admin console: sign-in (account or server token), a grouped sidebar with live badges, an overview, and one screen per task. */
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
 type Sum = { textReports: number; atharReports: number; atharFrozen: number; volunteersNew: number; reviewNotes: number; reviewers: number; users: number; usersWeek: number; athar: number; visitsToday: number; visitsWeek: number; visitsPrevWeek: number; updates: { at: string; changes: string[] } | null; me: string | null; daily?: { day: string; n: number }[]; latestAthar?: { slug: string; display_name: string; created_at: string; listed: boolean; status: string }[]; atharAll?: number; atharWeek?: number; atharActs?: number; atharPhotos?: number };
-type Key = 'home' | 'stats' | 'radio' | 'athar' | 'reports' | 'content' | 'adhan' | 'broadcast' | 'rights' | 'review' | 'users' | 'volunteers' | 'errors';
-const NAV: { group: string; items: { k: Key; t: string; icon: string; badge?: (s: Sum) => number }[] }[] = [
-  { group: 'عام', items: [{ k: 'home', t: 'نظرة عامة', icon: 'grid' }, { k: 'stats', t: 'الإحصاءات', icon: 'clock' }] },
-  { group: 'المحتوى', items: [
-    { k: 'athar', t: 'صفحات الأثر', icon: 'sadaqah', badge: (s) => s.atharReports + s.atharFrozen + (s.atharPhotos ?? 0) },
-    { k: 'reports', t: 'بلاغات الأخطاء', icon: 'shield', badge: (s) => s.textReports },
-    { k: 'content', t: 'المحتوى والمصادر', icon: 'book' },
-    { k: 'radio', t: 'إذاعة نور لأمي', icon: 'live' },
-    { k: 'broadcast', t: 'البث والدروس', icon: 'live' },
-    { k: 'adhan', t: 'أصوات الأذان', icon: 'bell' },
+type Key = 'home' | 'stats' | 'radio' | 'athar' | 'reports' | 'content' | 'adhan' | 'broadcast' | 'rights' | 'review' | 'users' | 'volunteers' | 'errors' | 'security';
+const NAV: { group: string; items: { k: Key; t: string; icon: string; d: string; badge?: (s: Sum) => number }[] }[] = [
+  { group: 'عام', items: [
+    { k: 'home', t: 'نظرة عامة', icon: 'grid', d: 'ما يحتاج قرارك الآن، وأرقام الموقع في لمحة.' },
+    { k: 'stats', t: 'الإحصاءات', icon: 'clock', d: 'الزيارات وأكثر الأقسام استخدامًا. بلا تتبع للأفراد.' },
   ] },
-  { group: 'الحقوق والمراجعة', items: [
-    { k: 'rights', t: 'سجل الحقوق', icon: 'hadith' },
-    { k: 'review', t: 'المراجعة الشرعية', icon: 'names', badge: (s) => s.reviewNotes },
+  { group: 'الزوار وما يصنعونه', items: [
+    { k: 'athar', t: 'صفحات الأثر', icon: 'sadaqah', d: 'كل صفحة باسمها ورابطها، والبلاغات والصور التي تنتظر قرارك.', badge: (s) => s.atharReports + s.atharFrozen + (s.atharPhotos ?? 0) },
+    { k: 'users', t: 'الحسابات', icon: 'child', d: 'حسابات الزوار: بحث، حظر، تسجيل خروج.' },
+    { k: 'reports', t: 'بلاغات الأخطاء', icon: 'shield', d: 'ما بلّغ عنه الزوار من أخطاء في النصوص.', badge: (s) => s.textReports },
+    { k: 'volunteers', t: 'متطوعو الترجمة', icon: 'globe', d: 'من عرضوا المساعدة في مراجعة الترجمات.', badge: (s) => s.volunteersNew },
   ] },
-  { group: 'المجتمع', items: [
-    { k: 'users', t: 'الحسابات', icon: 'child' },
-    { k: 'volunteers', t: 'متطوعو الترجمة', icon: 'globe', badge: (s) => s.volunteersNew },
+  { group: 'الصوتيات والبث', items: [
+    { k: 'radio', t: 'إذاعة نور لأمي', icon: 'live', d: 'المحطات وحالتها ومكتبات التسجيلات.' },
+    { k: 'broadcast', t: 'البث والدروس', icon: 'live', d: 'بث الحرمين، وإخفاء أو إغلاق قسم الدروس.' },
+    { k: 'adhan', t: 'أصوات الأذان', icon: 'bell', d: 'تسجيلات الأذان ومصدر كل واحد وحالته.' },
   ] },
-  { group: 'النظام', items: [{ k: 'errors', t: 'سجل الأخطاء', icon: 'tools' }] },
+  { group: 'المصادر والحقوق', items: [
+    { k: 'content', t: 'المحتوى والمصادر', icon: 'book', d: 'ما في الموقع من كل مصدر، وفحص الروابط والتحديثات.' },
+    { k: 'rights', t: 'سجل الحقوق', icon: 'hadith', d: 'الأذونات: ما طُلب، وما وُوفق عليه، وما هو محجوز.' },
+    { k: 'review', t: 'المراجعة الشرعية', icon: 'names', d: 'المراجعون وملاحظاتهم، وحالة مراجعة كل قسم.', badge: (s) => s.reviewNotes },
+  ] },
+  { group: 'النظام', items: [
+    { k: 'security', t: 'أمان اللوحة', icon: 'shield', d: 'التحقق بخطوتين وإنهاء جلسات الإدارة.' },
+    { k: 'errors', t: 'سجل الأخطاء', icon: 'tools', d: 'أخطاء تقنية سجّلها الموقع.' },
+  ] },
 ];
+const DESC = Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.k, i.d]))) as Record<Key, string>;
 const TITLE = Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.k, i.t]))) as Record<Key, string>;
 const N = (n: number) => n.toLocaleString('ar-EG');
 
@@ -163,7 +170,7 @@ export default function AdminPanel() {
       <div className="adm-main">
         <header className="adm-top">
           <button type="button" className="adm-burger" onClick={() => setMenu(!menu)} aria-label="القائمة" aria-expanded={menu}>☰</button>
-          <h1>{TITLE[tab]}</h1>
+          <div className="adm-title"><h1>{TITLE[tab]}</h1><p>{DESC[tab]}</p></div>
           <div className="adm-top-act">
             <button type="button" className="btn ghost small" onClick={() => { void load(); setTick((t) => t + 1); }}>تحديث</button>
             <a className="btn ghost small" href="/" target="_blank" rel="noopener">الموقع ↗</a>
@@ -176,11 +183,12 @@ export default function AdminPanel() {
           {tab === 'athar' && <AdminAthar onChange={() => void load()} />}
           {tab === 'reports' && <AdminReports />}
           {tab === 'content' && <AdminContent />}
-          {tab === 'broadcast' && <><AdminReview /><AdminLessons /></>}
+          {tab === 'broadcast' && <><AdminReview part="live" /><AdminLessons /></>}
           {tab === 'adhan' && <AdminAdhan />}
           {tab === 'rights' && <AdminRights />}
-          {tab === 'review' && <AdminReviews titles={titles} />}
-          {tab === 'users' && <><AdminUsers /><AdminTotp /></>}
+          {tab === 'review' && <><AdminReviews titles={titles} /><AdminReview part="log" /></>}
+          {tab === 'users' && <AdminUsers />}
+          {tab === 'security' && <AdminTotp />}
           {tab === 'volunteers' && <AdminVolunteers />}
           {tab === 'errors' && <AdminErrors />}
         </div>

@@ -12,8 +12,8 @@ export default function AdminContent() {
   return (
     <section className="card">
       <h2 style={{ marginTop: 0 }}>المحتوى والاستيراد</h2>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr><th>المصدر</th><th>العدد</th><th>تفاصيل</th><th>الترخيص</th></tr></thead>
-        <tbody>{d.sources.map((s) => <tr key={s.id}><td>{s.name}</td><td>{s.items}</td><td>{s.detail}</td><td><small>{s.license}</small></td></tr>)}</tbody></table>
+      <table className="admin-table adm-wide"><thead><tr><th>المصدر</th><th>العدد</th><th>تفاصيل</th><th>الترخيص</th></tr></thead>
+        <tbody>{d.sources.map((s) => <tr key={s.id}><td><b>{s.name}</b></td><td>{s.items.toLocaleString('ar-EG')}</td><td>{s.detail.length > 90 ? <details><summary>{s.detail.slice(0, 60)}…</summary><span dir="auto">{s.detail}</span></details> : <span dir="auto">{s.detail}</span>}</td><td><small>{s.license}</small></td></tr>)}</tbody></table>
       <div className="row">
         <button type="button" className="btn small" disabled={!!busy} onClick={() => act({ action: 'check' }, 'check')}>{busy === 'check' ? 'جارٍ الفحص…' : 'افحص روابط الصوتيات'}</button>
         <button type="button" className="btn ghost small" disabled={!!busy} onClick={() => act({ action: 'updates' }, 'updates')}>{busy === 'updates' ? '…' : 'تحقق من تحديثات IslamHouse'}</button>
