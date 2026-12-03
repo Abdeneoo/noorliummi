@@ -2,7 +2,7 @@ import 'server-only';
 import { db } from './db';
 import { FREEZE_AT, hashToken, newSlug, newToken, type AtharInput, type AtharItem } from './athar';
 
-export interface AtharPage { id: number; slug: string; display_name: string; dedication: string; dua_text: string; status: 'active' | 'frozen'; listed: boolean; featured: boolean; items: AtharItem[]; gender: 'm' | 'f' | 'pl'; relation: string; died_on: string | null; audio_set: string }
+export interface AtharPage { id: number; slug: string; display_name: string; dedication: string; dua_text: string; status: 'active' | 'frozen'; listed: boolean; featured: boolean; layout: string; photo_status: 'none' | 'pending' | 'approved'; photo_v: number; items: AtharItem[]; gender: 'm' | 'f' | 'pl'; relation: string; died_on: string | null; audio_set: string }
 
 export async function createPage(v: AtharInput, ownerId: number | null = null): Promise<{ slug: string; token: string }> {
   const token = newToken(); const c = await db().connect();
@@ -11,8 +11,8 @@ export async function createPage(v: AtharInput, ownerId: number | null = null): 
     for (let attempt = 0; ; attempt++) {
       const slug = newSlug();
       const r = await c.query<{ id: string }>(
-        'INSERT INTO memorial_pages (slug, display_name, dedication, dua_text, edit_token_hash, visibility, owner_id, gender, relation, died_on, audio_set) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (slug) DO NOTHING RETURNING id',
-        [slug, v.display_name, v.dedication, v.dua_text, hashToken(token), v.listed ? 'listed' : 'unlisted', ownerId, v.gender, v.relation, v.died_on, v.audio_set]);
+        'INSERT INTO memorial_pages (slug, display_name, dedication, dua_text, edit_token_hash, visibility, owner_id, gender, relation, died_on, audio_set, layout) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT (slug) DO NOTHING RETURNING id',
+        [slug, v.display_name, v.dedication, v.dua_text, hashToken(token), v.listed ? 'listed' : 'unlisted', ownerId, v.gender, v.relation, v.died_on, v.audio_set, v.layout]);
       if (r.rowCount) { await writeItems(c, Number(r.rows[0].id), v.items); await c.query('COMMIT'); return { slug, token }; }
       if (attempt > 4) throw new Error('slug collision');
     }
@@ -25,10 +25,10 @@ async function writeItems(c: { query: (q: string, p: unknown[]) => Promise<unkno
 }
 
 export async function getPage(slug: string): Promise<AtharPage | null> {
-  const r = await db().query("SELECT id, slug, display_name, dedication, dua_text, status, visibility = 'listed' AS listed, featured, gender, relation, died_on::text, audio_set FROM memorial_pages WHERE slug = $1 AND status <> 'removed'", [slug]);
+  const r = await db().query("SELECT id, slug, display_name, dedication, dua_text, status, visibility = 'listed' AS listed, featured, gender, relation, died_on::text, audio_set, layout, photo_status, photo_v FROM memorial_pages WHERE slug = $1 AND status <> 'removed'", [slug]);
   if (!r.rowCount) return null;
   const p = r.rows[0];
-  const items = await db().query<{ kind: 'surah' | 'dhikr' | 'reciter'; ref: number }>('SELECT kind, ref FROM memorial_page_content WHERE page_id = $1 ORDER BY sort', [p.id]);
+  const items = await db().query<AtharItem>('SELECT kind, ref FROM memorial_page_content WHERE page_id = $1 ORDER BY sort', [p.id]);
   return { ...p, id: Number(p.id), items: items.rows };
 }
 
@@ -37,8 +37,8 @@ export async function updatePage(slug: string, token: string, v: AtharInput, own
   const c = await db().connect();
   try {
     await c.query('BEGIN');
-    const r = await c.query<{ id: string }>("UPDATE memorial_pages SET display_name=$3, dedication=$4, dua_text=$5, visibility=$6, gender=$8, relation=$9, died_on=$10, audio_set=$11, updated_at=now() WHERE slug=$1 AND (edit_token_hash=$2 OR (owner_id IS NOT NULL AND owner_id=$7)) AND status <> 'removed' RETURNING id",
-      [slug, hashToken(token), v.display_name, v.dedication, v.dua_text, v.listed ? 'listed' : 'unlisted', ownerId, v.gender, v.relation, v.died_on, v.audio_set]);
+    const r = await c.query<{ id: string }>("UPDATE memorial_pages SET display_name=$3, dedication=$4, dua_text=$5, visibility=$6, gender=$8, relation=$9, died_on=$10, audio_set=$11, layout=$12, updated_at=now() WHERE slug=$1 AND (edit_token_hash=$2 OR (owner_id IS NOT NULL AND owner_id=$7)) AND status <> 'removed' RETURNING id",
+      [slug, hashToken(token), v.display_name, v.dedication, v.dua_text, v.listed ? 'listed' : 'unlisted', ownerId, v.gender, v.relation, v.died_on, v.audio_set, v.layout]);
     if (!r.rowCount) { await c.query('ROLLBACK'); return false; }
     await writeItems(c, Number(r.rows[0].id), v.items); await c.query('COMMIT'); return true;
   } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
@@ -74,8 +74,9 @@ export async function modQueue(): Promise<{ rows: ModRow[]; counts: Record<strin
   const o = await db().query<{ n: string }>("SELECT count(*)::text AS n FROM content_reports WHERE status = 'open'");
   return { rows: rows.rows.map((r) => ({ ...r, id: Number(r.id) })), counts: Object.fromEntries(c.rows.map((x) => [x.status, Number(x.n)])), openReports: Number(o.rows[0].n) };
 }
+export type ModAct = 'approve' | 'remove' | 'dismiss' | 'freeze' | 'feature' | 'unfeature' | 'photo_ok' | 'photo_no';
 /** approve: reactivate and clear reports · remove: hide and erase text · dismiss: close reports, keep status */
-export async function modAction(id: number, action: 'approve' | 'remove' | 'dismiss' | 'freeze' | 'feature' | 'unfeature'): Promise<boolean> {
+export async function modAction(id: number, action: ModAct): Promise<boolean> {
   const c = await db().connect();
   try {
     await c.query('BEGIN');
@@ -87,6 +88,10 @@ export async function modAction(id: number, action: 'approve' | 'remove' | 'dism
     } else if (action === 'feature' || action === 'unfeature') {
       // A featured page is pinned first in the directory and suggested on other pages; it does not touch the page's text.
       r = await c.query("UPDATE memorial_pages SET featured=$2 WHERE id=$1 AND status<>'removed'", [id, action === 'feature']);
+      await c.query('COMMIT'); return !!r.rowCount;
+    } else if (action === 'photo_ok' || action === 'photo_no') {
+      // The photo is shown to visitors only after this approval; a refusal clears it (the file is removed by the caller).
+      r = await c.query("UPDATE memorial_pages SET photo_status=$2 WHERE id=$1 AND photo_status='pending'", [id, action === 'photo_ok' ? 'approved' : 'none']);
       await c.query('COMMIT'); return !!r.rowCount;
     } else if (action === 'freeze') {
       // Stops the page from showing without erasing anything; «approve» brings it back.
@@ -150,18 +155,18 @@ export async function addActivity(slug: string, kind: ActivityKind): Promise<boo
 }
 
 // ---- Every page, for the owner of the site (admin only) ----
-export interface AdminPageRow { id: number; slug: string; display_name: string; relation: string; dedication: string; status: string; listed: boolean; featured: boolean; report_count: number; created_at: string; updated_at: string; owner: string | null; items: number; dua: number; read: number; tasbeeh: number }
-export type AdminFilter = 'all' | 'active' | 'frozen' | 'listed' | 'unlisted' | 'reported' | 'removed';
+export interface AdminPageRow { id: number; slug: string; display_name: string; relation: string; dedication: string; status: string; listed: boolean; featured: boolean; photo_status: string; photo_v: number; report_count: number; created_at: string; updated_at: string; owner: string | null; items: number; dua: number; read: number; tasbeeh: number }
+export type AdminFilter = 'all' | 'active' | 'frozen' | 'listed' | 'unlisted' | 'reported' | 'removed' | 'photos';
 /** All athar pages with their link, owner account (if any) and activity counts; search by name or link code. Removed pages hold no text and are shown only on request. */
 export async function allPages(q: string, f: AdminFilter, page = 0): Promise<{ rows: AdminPageRow[]; total: number; more: boolean }> {
   const per = 50;
   const where = {
     all: "p.status <> 'removed'", active: "p.status = 'active'", frozen: "p.status = 'frozen'", removed: "p.status = 'removed'",
-    listed: "p.status <> 'removed' AND p.visibility = 'listed'", unlisted: "p.status <> 'removed' AND p.visibility <> 'listed'", reported: "p.status <> 'removed' AND p.report_count > 0",
+    listed: "p.status <> 'removed' AND p.visibility = 'listed'", unlisted: "p.status <> 'removed' AND p.visibility <> 'listed'", reported: "p.status <> 'removed' AND p.report_count > 0", photos: "p.status <> 'removed' AND p.photo_status = 'pending'",
   }[f] ?? "p.status <> 'removed'";
   const cond = `${where} AND ($1 = '' OR p.display_name ILIKE '%' || $1 || '%' OR p.slug = lower($1))`;
   const r = await db().query<AdminPageRow>(
-    `SELECT p.id, p.slug, p.display_name, p.relation, left(p.dedication, 160) AS dedication, p.status, p.visibility = 'listed' AS listed, p.featured, p.report_count, p.created_at::text, p.updated_at::text, u.email AS owner,
+    `SELECT p.id, p.slug, p.display_name, p.relation, left(p.dedication, 160) AS dedication, p.status, p.visibility = 'listed' AS listed, p.featured, p.photo_status, p.photo_v, p.report_count, p.created_at::text, p.updated_at::text, u.email AS owner,
             (SELECT count(*) FROM memorial_page_content c WHERE c.page_id = p.id)::int AS items,
             COALESCE((SELECT n FROM athar_activity a WHERE a.page_id = p.id AND a.kind = 'dua'), 0)::int AS dua,
             COALESCE((SELECT n FROM athar_activity a WHERE a.page_id = p.id AND a.kind = 'read'), 0)::int AS read,
@@ -170,3 +175,18 @@ export async function allPages(q: string, f: AdminFilter, page = 0): Promise<{ r
   const t = await db().query<{ n: string }>(`SELECT count(*)::text AS n FROM memorial_pages p WHERE ${cond}`, [q]);
   return { rows: r.rows.slice(0, per).map((x) => ({ ...x, id: Number(x.id) })), total: Number(t.rows[0].n), more: r.rows.length > per };
 }
+
+// ---- Photo (optional; visible to visitors only after the site owner approves it) ----
+/** The page id if the caller may edit the page: by its edit token, or as the signed-in account that owns it. */
+export async function editablePageId(slug: string, token: string, ownerId: number | null): Promise<number | null> {
+  const r = await db().query<{ id: string }>("SELECT id FROM memorial_pages WHERE slug=$1 AND status <> 'removed' AND (edit_token_hash=$2 OR (owner_id IS NOT NULL AND owner_id = $3))", [slug, hashToken(token), ownerId]);
+  return r.rowCount ? Number(r.rows[0].id) : null;
+}
+export async function setPhotoStatus(id: number, status: 'none' | 'pending'): Promise<void> {
+  await db().query('UPDATE memorial_pages SET photo_status=$2, photo_v = photo_v + 1 WHERE id=$1', [id, status]);
+}
+export async function photoInfo(slug: string): Promise<{ id: number; photo_status: string; status: string } | null> {
+  const r = await db().query<{ id: string; photo_status: string; status: string }>('SELECT id, photo_status, status FROM memorial_pages WHERE slug=$1', [slug]);
+  return r.rowCount ? { ...r.rows[0], id: Number(r.rows[0].id) } : null;
+}
+export async function slugOfId(id: number): Promise<string | null> { const r = await db().query<{ slug: string }>('SELECT slug FROM memorial_pages WHERE id=$1', [id]); return r.rows[0]?.slug ?? null; }

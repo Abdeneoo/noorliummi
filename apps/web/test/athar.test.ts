@@ -19,9 +19,17 @@ describe('athar validation', () => {
     expect(validateAthar({ ...ok, items: [{ kind: 'surah', ref: 115 }] }).ok).toBe(false);
     expect(validateAthar({ ...ok, items: [{ kind: 'dhikr', ref: 99999 }] }).ok).toBe(false);
     expect(validateAthar({ ...ok, items: [{ kind: 'video', ref: 1 }] }).ok).toBe(false);
-    expect(validateAthar({ ...ok, items: Array.from({ length: 11 }, (_, i) => ({ kind: 'surah', ref: i + 1 })) }).ok).toBe(false);
+    expect(validateAthar({ ...ok, items: Array.from({ length: 21 }, (_, i) => ({ kind: 'surah', ref: i + 1 })) }).ok).toBe(false);
     const r = validateAthar({ ...ok, items: [{ kind: 'surah', ref: 1 }, { kind: 'surah', ref: 1 }] });
     expect(r.ok && r.value.items.length).toBe(1);
+  });
+  it('accepts duas and hadiths from the site only, and keeps a clean section order', () => {
+    const r = validateAthar({ ...ok, items: [{ kind: 'dua', ref: 6 }, { kind: 'hadith', ref: 1002 }, { kind: 'hadith', ref: 2040 }], layout: 'picks,-tasbeeh,bogus,read,picks' });
+    expect(r.ok && r.value.items.length).toBe(3);
+    expect(r.ok && r.value.layout).toBe('picks,-tasbeeh,read,lantern,audio,khatma,owner');
+    expect(validateAthar({ ...ok, items: [{ kind: 'dua', ref: 99999 }] }).ok).toBe(false);
+    expect(validateAthar({ ...ok, items: [{ kind: 'hadith', ref: 3001 }] }).ok).toBe(false);
+    expect(validateAthar({ ...ok, items: [{ kind: 'hadith', ref: 1041 }] }).ok).toBe(false);
   });
   it('strips bidi/control characters', () => {
     const r = validateAthar({ ...ok, display_name: 'أ‮ب\u0000' }); expect(r.ok && r.value.display_name).toBe('أب');

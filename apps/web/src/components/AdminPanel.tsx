@@ -19,12 +19,12 @@ import { REVIEW } from '@/lib/review-items';
 
 /** The admin console: sign-in (account or server token), a grouped sidebar with live badges, an overview, and one screen per task. */
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
-type Sum = { textReports: number; atharReports: number; atharFrozen: number; volunteersNew: number; reviewNotes: number; reviewers: number; users: number; usersWeek: number; athar: number; visitsToday: number; visitsWeek: number; visitsPrevWeek: number; updates: { at: string; changes: string[] } | null; me: string | null; daily?: { day: string; n: number }[]; latestAthar?: { slug: string; display_name: string; created_at: string; listed: boolean; status: string }[]; atharAll?: number; atharWeek?: number; atharActs?: number };
+type Sum = { textReports: number; atharReports: number; atharFrozen: number; volunteersNew: number; reviewNotes: number; reviewers: number; users: number; usersWeek: number; athar: number; visitsToday: number; visitsWeek: number; visitsPrevWeek: number; updates: { at: string; changes: string[] } | null; me: string | null; daily?: { day: string; n: number }[]; latestAthar?: { slug: string; display_name: string; created_at: string; listed: boolean; status: string }[]; atharAll?: number; atharWeek?: number; atharActs?: number; atharPhotos?: number };
 type Key = 'home' | 'stats' | 'radio' | 'athar' | 'reports' | 'content' | 'adhan' | 'broadcast' | 'rights' | 'review' | 'users' | 'volunteers' | 'errors';
 const NAV: { group: string; items: { k: Key; t: string; icon: string; badge?: (s: Sum) => number }[] }[] = [
   { group: 'عام', items: [{ k: 'home', t: 'نظرة عامة', icon: 'grid' }, { k: 'stats', t: 'الإحصاءات', icon: 'clock' }] },
   { group: 'المحتوى', items: [
-    { k: 'athar', t: 'صفحات الأثر', icon: 'sadaqah', badge: (s) => s.atharReports + s.atharFrozen },
+    { k: 'athar', t: 'صفحات الأثر', icon: 'sadaqah', badge: (s) => s.atharReports + s.atharFrozen + (s.atharPhotos ?? 0) },
     { k: 'reports', t: 'بلاغات الأخطاء', icon: 'shield', badge: (s) => s.textReports },
     { k: 'content', t: 'المحتوى والمصادر', icon: 'book' },
     { k: 'radio', t: 'إذاعة نور لأمي', icon: 'live' },
@@ -80,6 +80,7 @@ function Home({ s, go }: { s: Sum; go: (k: Key) => void }) {
     { n: s.textReports, t: 'بلاغات أخطاء مفتوحة', k: 'reports' as Key },
     { n: s.atharReports, t: 'بلاغات على صفحات أثر', k: 'athar' as Key },
     { n: s.atharFrozen, t: 'صفحات أثر موقوفة تنتظر قرارك', k: 'athar' as Key },
+    { n: s.atharPhotos ?? 0, t: 'صور صفحات أثر تنتظر اعتمادك', k: 'athar' as Key },
     { n: s.reviewNotes, t: 'ملاحظات من المراجعين الشرعيين', k: 'review' as Key },
     { n: s.volunteersNew, t: 'طلبات تطوع جديدة للترجمة', k: 'volunteers' as Key },
   ].filter((x) => x.n > 0);

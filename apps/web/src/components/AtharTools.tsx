@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import AtharForm, { MINE, NAMES, readMine, rememberPage, editLink, type AtharInitial } from './AtharForm';
+import AtharPhoto from './AtharPhoto';
 
 /** Owner tools (only on the device that created the page) + report button for everyone. */
-export default function AtharTools({ slug, initial }: { slug: string; initial: AtharInitial }) {
+export default function AtharTools({ slug, initial, photo = 'none' }: { slug: string; initial: AtharInitial; photo?: string }) {
   const [owner, setOwner] = useState(false); const [edit, setEdit] = useState(false);
   const [rep, setRep] = useState(false); const [reason, setReason] = useState(''); const [msg, setMsg] = useState('');
   useEffect(() => {
@@ -30,6 +31,7 @@ export default function AtharTools({ slug, initial }: { slug: string; initial: A
   return (
     <div className="athar-tools">
       {owner && !edit && <div className="row"><button type="button" className="btn ghost" onClick={() => setEdit(true)}>تعديل</button>{readMine()[slug] && <button type="button" className="btn ghost" onClick={() => { navigator.clipboard?.writeText(editLink(slug, readMine()[slug])); setMsg('نُسخ رابط التعديل. احفظه في مكان آمن ولا تشاركه.'); }}>نسخ رابط التعديل</button>}<button type="button" className="btn ghost" onClick={del}>حذف الصفحة</button></div>}
+      {owner && !edit && <AtharPhoto slug={slug} status={photo} />}
       {owner && edit && <AtharForm slug={slug} initial={initial} onDone={() => location.reload()} />}
       {!owner && !rep && <button type="button" className="btn ghost small" onClick={() => setRep(true)}>الإبلاغ عن محتوى غير لائق</button>}
       {rep && (

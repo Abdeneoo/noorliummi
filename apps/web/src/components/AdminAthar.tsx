@@ -1,12 +1,12 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 type Row = { id: number; slug: string; display_name: string; dedication: string; dua_text: string; status: string; report_count: number; created_at: string; reasons: string[] };
-type Item = { id: number; slug: string; display_name: string; relation: string; dedication: string; status: string; listed: boolean; featured: boolean; report_count: number; created_at: string; updated_at: string; owner: string | null; items: number; dua: number; read: number; tasbeeh: number };
+type Item = { id: number; slug: string; display_name: string; relation: string; dedication: string; status: string; listed: boolean; featured: boolean; photo_status: string; photo_v: number; report_count: number; created_at: string; updated_at: string; owner: string | null; items: number; dua: number; read: number; tasbeeh: number };
 type Data = { rows: Row[]; counts: Record<string, number>; openReports: number; list: { rows: Item[]; total: number; more: boolean } };
-type Act = 'approve' | 'remove' | 'dismiss' | 'freeze' | 'feature' | 'unfeature';
+type Act = 'approve' | 'remove' | 'dismiss' | 'freeze' | 'feature' | 'unfeature' | 'photo_ok' | 'photo_no';
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
 const STATUS: Record<string, string> = { active: 'نشطة', frozen: 'موقوفة', removed: 'محذوفة' };
-const FILTERS: [string, string][] = [['all', 'الكل'], ['active', 'النشطة'], ['listed', 'في الدليل'], ['unlisted', 'بالرابط فقط'], ['reported', 'عليها بلاغات'], ['frozen', 'الموقوفة'], ['removed', 'المحذوفة']];
+const FILTERS: [string, string][] = [['all', 'الكل'], ['active', 'النشطة'], ['listed', 'في الدليل'], ['unlisted', 'بالرابط فقط'], ['photos', 'صور تنتظر الاعتماد'], ['reported', 'عليها بلاغات'], ['frozen', 'الموقوفة'], ['removed', 'المحذوفة']];
 const N = (n: number) => n.toLocaleString('ar-EG');
 const day = (s: string) => new Date(s).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -69,6 +69,13 @@ export default function AdminAthar({ onChange }: { onChange?: () => void }) {
                   {r.status !== 'removed' && <span className={`adm-pill ${r.listed ? 'v-listed' : 'v-link'}`}>{r.listed ? 'في الدليل' : 'بالرابط فقط'}</span>}
                   {r.report_count > 0 && <span className="adm-pill s-removed">{N(r.report_count)} بلاغ</span>}</div>
                 {r.dedication && <p className="adm-row-text">{r.dedication}</p>}
+                {r.photo_status !== 'none' && <div className="adm-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/api/athar/${r.slug}/photo?v=${r.photo_v}`} alt={`صورة صفحة ${r.display_name}`} width={96} height={96} />
+                  {r.photo_status === 'pending' ? <div><b>صورة تنتظر اعتمادك</b><span>لا يراها الزوار قبل الاعتماد.</span>
+                    <div className="row" style={{ margin: 0 }}><button type="button" className="btn small" disabled={busy === r.id} onClick={() => act(r.id, 'photo_ok')}>اعتمد الصورة</button><button type="button" className="btn ghost small adm-danger" disabled={busy === r.id} onClick={() => act(r.id, 'photo_no')}>ارفضها واحذفها</button></div></div>
+                    : <div><span>الصورة معتمدة وظاهرة للزوار.</span></div>}
+                </div>}
                 {r.status !== 'removed' && <p className="adm-row-link"><a href={`/athar/${r.slug}`} target="_blank" rel="noopener" dir="ltr">/athar/{r.slug}</a>
                   <button type="button" onClick={() => copy(r.slug)}>{copied === r.slug ? 'تم النسخ ✓' : 'نسخ الرابط'}</button></p>}
                 <p className="adm-row-meta"><span>أُنشئت {day(r.created_at)}</span><span>صاحبها: {r.owner ? <bdi dir="ltr">{r.owner}</bdi> : 'بلا حساب'}</span>

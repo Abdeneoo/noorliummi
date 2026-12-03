@@ -28,6 +28,7 @@ export async function GET(req: Request) {
   const atharAll = await one("SELECT count(*) FROM memorial_pages WHERE status <> 'removed'");
   const atharWeek = await one("SELECT count(*) FROM memorial_pages WHERE status <> 'removed' AND created_at > now() - interval '7 days'");
   const atharActs = await one('SELECT coalesce(sum(n), 0) FROM athar_activity');
+  const atharPhotos = await one("SELECT count(*) FROM memorial_pages WHERE photo_status = 'pending' AND status <> 'removed'");
   const me = await currentUser(req);
-  return NextResponse.json({ textReports, atharReports, atharFrozen, volunteersNew, reviewNotes, reviewers, users, usersWeek, athar, visitsToday, visitsWeek, visitsPrevWeek, updates, daily, latestAthar, atharAll, atharWeek, atharActs, me: me?.email ?? null }, { headers: { 'cache-control': 'no-store' } });
+  return NextResponse.json({ textReports, atharReports, atharFrozen, volunteersNew, reviewNotes, reviewers, users, usersWeek, athar, visitsToday, visitsWeek, visitsPrevWeek, updates, daily, latestAthar, atharAll, atharWeek, atharActs, atharPhotos, me: me?.email ?? null }, { headers: { 'cache-control': 'no-store' } });
 }

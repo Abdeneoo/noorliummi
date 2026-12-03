@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isAdmin, sameOrigin } from '@/lib/admin';
-import { allPages, modAction, modQueue, type AdminFilter } from '@/lib/athar-store';
+import { allPages, modAction, modQueue, type AdminFilter, type ModAct } from '@/lib/athar-store';
+import { dropPhoto } from '@/lib/athar-photo';
 import { cleanQuery } from '@/lib/athar';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   if (!(await isAdmin(req)) || !sameOrigin(req)) return deny();
   let b: { id?: unknown; action?: unknown } = {}; try { b = await req.json(); } catch { /* empty */ }
   const id = Number(b.id); const action = b.action;
-  if (!Number.isInteger(id) || !['approve', 'remove', 'dismiss', 'freeze', 'feature', 'unfeature'].includes(action as string)) return NextResponse.json({ error: 'طلب غير صالح.' }, { status: 400 });
-  return (await modAction(id, action as 'approve' | 'remove' | 'dismiss' | 'freeze' | 'feature' | 'unfeature')) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'غير موجود.' }, { status: 404 });
+  if (!Number.isInteger(id) || !['approve', 'remove', 'dismiss', 'freeze', 'feature', 'unfeature', 'photo_ok', 'photo_no'].includes(action as string)) return NextResponse.json({ error: 'طلب غير صالح.' }, { status: 400 });
+  if (action === 'photo_no' || action === 'remove') await dropPhoto(id);
+  return (await modAction(id, action as ModAct)) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'غير موجود.' }, { status: 404 });
 }

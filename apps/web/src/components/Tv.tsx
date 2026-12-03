@@ -71,7 +71,8 @@ export default function Tv({ cities }: { cities: City[] }) {
   };
   const sleepLeft = sleepAt !== null && now ? Math.max(1, Math.ceil((sleepAt - now.getTime()) / 60000)) : null;
   // Pages opened from here (the prayer board, the live streams, adhkar) hide the site's header and footer while this flag is set.
-  useEffect(() => { try { localStorage.setItem(TV_FLAG, '1'); } catch { /* ignore */ } }, []);
+  // TV mode lasts for this browser session only: a computer that once opened /tv must not stay in TV mode on every later visit.
+  useEffect(() => { try { sessionStorage.setItem(TV_FLAG, '1'); localStorage.removeItem(TV_FLAG); } catch { /* ignore */ } }, []);
 
   const setCity = (c: City) => { const v = fromCity(c); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } setSaved(v); setPanel(null); refocus(); };
   const playReciter = (r: Reciter, start: number) => {
@@ -122,7 +123,7 @@ export default function Tv({ cities }: { cities: City[] }) {
           {row('دروس', group(['learning']))}
           {row('دروس بلغات أخرى', group(['language']))}
         </>}
-        <p className="tv-hint">الأسهم للتنقل · OK للتشغيل · رجوع للإغلاق · <button type="button" data-f className="tv-link" onClick={() => { try { localStorage.removeItem(TV_FLAG); } catch { /* ignore */ } location.href = '/'; }}>الخروج إلى الموقع الكامل</button></p>
+        <p className="tv-hint">الأسهم للتنقل · OK للتشغيل · رجوع للإغلاق · <button type="button" data-f className="tv-link" onClick={() => { try { sessionStorage.removeItem(TV_FLAG); localStorage.removeItem(TV_FLAG); } catch { /* ignore */ } location.href = '/'; }}>الخروج إلى الموقع الكامل</button></p>
       </main>
       {cur && <footer className="tv-now"><div><strong>{cur.title}</strong><small>{cur.by}</small></div>
         {audio.queue.length > 1 && <><button type="button" data-f className="tv-btn ghost" disabled={audio.i === 0} onClick={() => skip(-1)}>السورة السابقة</button><button type="button" data-f className="tv-btn ghost" disabled={audio.i >= audio.queue.length - 1} onClick={() => skip(1)}>السورة التالية</button></>}
