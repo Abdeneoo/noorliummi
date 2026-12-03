@@ -24,7 +24,7 @@ export const editLink = (slug: string, token: string) => `${location.origin}/ath
 const label = (it: Item) => (it.kind === 'surah' ? `سورة ${S[it.ref - 1]?.name}` : it.kind === 'reciter' ? `ختمة كاملة بصوت ${RECITERS[it.ref]?.name ?? ''}` : A.find((a) => a.id === it.ref)?.title ?? '');
 
 export default function AtharForm({ initial, slug, onDone }: { initial?: AtharInitial; slug?: string; onDone?: () => void }) {
-  const [f, setF] = useState<AtharInitial>(initial ?? { display_name: '', dedication: '', dua_text: '', items: [{ kind: 'surah', ref: 1 }, { kind: 'surah', ref: 36 }], listed: false, gender: 'm', relation: '', died_on: '', audio_set: 'od-dead' });
+  const [f, setF] = useState<AtharInitial>(initial ?? { display_name: '', dedication: '', dua_text: '', items: [{ kind: 'surah', ref: 1 }, { kind: 'surah', ref: 36 }], listed: true, gender: 'm', relation: '', died_on: '', audio_set: 'od-dead' });
   const move = (i: number, d: number) => setF((p) => { const it = [...p.items]; const j = i + d; if (j < 0 || j >= it.length) return p; [it[i], it[j]] = [it[j], it[i]]; return { ...p, items: it }; });
   const [pickS, setPickS] = useState(112); const [pickA, setPickA] = useState(A[0]?.id ?? 1); const [pickR, setPickR] = useState(0);
   // «أضف هذا الدعاء إلى صفحة أثر» from the dua library: /athar?add=dhikr:56#new

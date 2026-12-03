@@ -2,7 +2,7 @@ import 'server-only';
 import { db } from './db';
 import { FREEZE_AT, hashToken, newSlug, newToken, type AtharInput, type AtharItem } from './athar';
 
-export interface AtharPage { id: number; slug: string; display_name: string; dedication: string; dua_text: string; status: 'active' | 'frozen'; listed: boolean; items: AtharItem[]; gender: 'm' | 'f' | 'pl'; relation: string; died_on: string | null; audio_set: string }
+export interface AtharPage { id: number; slug: string; display_name: string; dedication: string; dua_text: string; status: 'active' | 'frozen'; listed: boolean; featured: boolean; items: AtharItem[]; gender: 'm' | 'f' | 'pl'; relation: string; died_on: string | null; audio_set: string }
 
 export async function createPage(v: AtharInput, ownerId: number | null = null): Promise<{ slug: string; token: string }> {
   const token = newToken(); const c = await db().connect();
@@ -25,7 +25,7 @@ async function writeItems(c: { query: (q: string, p: unknown[]) => Promise<unkno
 }
 
 export async function getPage(slug: string): Promise<AtharPage | null> {
-  const r = await db().query("SELECT id, slug, display_name, dedication, dua_text, status, visibility = 'listed' AS listed, gender, relation, died_on::text, audio_set FROM memorial_pages WHERE slug = $1 AND status <> 'removed'", [slug]);
+  const r = await db().query("SELECT id, slug, display_name, dedication, dua_text, status, visibility = 'listed' AS listed, featured, gender, relation, died_on::text, audio_set FROM memorial_pages WHERE slug = $1 AND status <> 'removed'", [slug]);
   if (!r.rowCount) return null;
   const p = r.rows[0];
   const items = await db().query<{ kind: 'surah' | 'dhikr' | 'reciter'; ref: number }>('SELECT kind, ref FROM memorial_page_content WHERE page_id = $1 ORDER BY sort', [p.id]);
@@ -75,7 +75,7 @@ export async function modQueue(): Promise<{ rows: ModRow[]; counts: Record<strin
   return { rows: rows.rows.map((r) => ({ ...r, id: Number(r.id) })), counts: Object.fromEntries(c.rows.map((x) => [x.status, Number(x.n)])), openReports: Number(o.rows[0].n) };
 }
 /** approve: reactivate and clear reports · remove: hide and erase text · dismiss: close reports, keep status */
-export async function modAction(id: number, action: 'approve' | 'remove' | 'dismiss'): Promise<boolean> {
+export async function modAction(id: number, action: 'approve' | 'remove' | 'dismiss' | 'freeze' | 'feature' | 'unfeature'): Promise<boolean> {
   const c = await db().connect();
   try {
     await c.query('BEGIN');
@@ -84,6 +84,14 @@ export async function modAction(id: number, action: 'approve' | 'remove' | 'dism
     else if (action === 'remove') {
       r = await c.query("UPDATE memorial_pages SET status='removed', display_name='-', dedication='', dua_text='', deleted_at=now(), updated_at=now() WHERE id=$1 AND status<>'removed'", [id]);
       await c.query('DELETE FROM memorial_page_content WHERE page_id=$1', [id]);
+    } else if (action === 'feature' || action === 'unfeature') {
+      // A featured page is pinned first in the directory and suggested on other pages; it does not touch the page's text.
+      r = await c.query("UPDATE memorial_pages SET featured=$2 WHERE id=$1 AND status<>'removed'", [id, action === 'feature']);
+      await c.query('COMMIT'); return !!r.rowCount;
+    } else if (action === 'freeze') {
+      // Stops the page from showing without erasing anything; «approve» brings it back.
+      r = await c.query("UPDATE memorial_pages SET status='frozen', updated_at=now() WHERE id=$1 AND status='active'", [id]);
+      await c.query('COMMIT'); return !!r.rowCount;
     } else r = await c.query('SELECT 1 FROM memorial_pages WHERE id=$1', [id]);
     await c.query("UPDATE content_reports SET status='closed' WHERE target_type='memorial_page' AND target_id=$1 AND status='open'", [id]);
     await c.query('COMMIT');
@@ -91,17 +99,22 @@ export async function modAction(id: number, action: 'approve' | 'remove' | 'dism
   } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
 }
 
-export interface ListedPage { slug: string; display_name: string; dedication: string; created_at: string }
+export interface ListedPage { slug: string; display_name: string; dedication: string; created_at: string; featured: boolean; relation: string }
 /** Public directory: only pages whose creator chose to list them, active, newest first; search by name. */
 export async function listPages(q: string, page = 0): Promise<{ rows: ListedPage[]; more: boolean }> {
   const per = 30;
   const r = await db().query<ListedPage>(
-    `SELECT slug, display_name, left(dedication, 140) AS dedication, created_at FROM memorial_pages
-     WHERE visibility = 'listed' AND status = 'active' AND ($1 = '' OR display_name ILIKE '%' || $1 || '%')
-     ORDER BY created_at DESC LIMIT $2 OFFSET $3`, [q, per + 1, page * per]);
+    `SELECT slug, display_name, left(dedication, 140) AS dedication, created_at, featured, relation FROM memorial_pages
+     WHERE (visibility = 'listed' OR featured) AND status = 'active' AND ($1 = '' OR display_name ILIKE '%' || $1 || '%')
+     ORDER BY featured DESC, created_at DESC LIMIT $2 OFFSET $3`, [q, per + 1, page * per]);
   return { rows: r.rows.slice(0, per), more: r.rows.length > per };
 }
 
+/** Featured pages (marked by the site owner), suggested on other athar pages. */
+export async function featuredPages(except = ''): Promise<{ slug: string; display_name: string; relation: string }[]> {
+  const r = await db().query("SELECT slug, display_name, relation FROM memorial_pages WHERE featured AND status = 'active' AND slug <> $1 ORDER BY created_at LIMIT 6", [except]);
+  return r.rows;
+}
 /** Pages owned by an account. */
 export async function ownedPages(ownerId: number): Promise<{ slug: string; display_name: string; listed: boolean; status: string }[]> {
   const r = await db().query("SELECT slug, display_name, visibility = 'listed' AS listed, status FROM memorial_pages WHERE owner_id = $1 AND status <> 'removed' ORDER BY created_at DESC", [ownerId]);
@@ -134,4 +147,26 @@ export async function addActivity(slug: string, kind: ActivityKind): Promise<boo
     `INSERT INTO athar_activity (page_id, kind, n) SELECT id, $2, 1 FROM memorial_pages WHERE slug = $1 AND status = 'active'
      ON CONFLICT (page_id, kind) DO UPDATE SET n = athar_activity.n + 1`, [slug, kind]);
   return (r.rowCount ?? 0) > 0;
+}
+
+// ---- Every page, for the owner of the site (admin only) ----
+export interface AdminPageRow { id: number; slug: string; display_name: string; relation: string; dedication: string; status: string; listed: boolean; featured: boolean; report_count: number; created_at: string; updated_at: string; owner: string | null; items: number; dua: number; read: number; tasbeeh: number }
+export type AdminFilter = 'all' | 'active' | 'frozen' | 'listed' | 'unlisted' | 'reported' | 'removed';
+/** All athar pages with their link, owner account (if any) and activity counts; search by name or link code. Removed pages hold no text and are shown only on request. */
+export async function allPages(q: string, f: AdminFilter, page = 0): Promise<{ rows: AdminPageRow[]; total: number; more: boolean }> {
+  const per = 50;
+  const where = {
+    all: "p.status <> 'removed'", active: "p.status = 'active'", frozen: "p.status = 'frozen'", removed: "p.status = 'removed'",
+    listed: "p.status <> 'removed' AND p.visibility = 'listed'", unlisted: "p.status <> 'removed' AND p.visibility <> 'listed'", reported: "p.status <> 'removed' AND p.report_count > 0",
+  }[f] ?? "p.status <> 'removed'";
+  const cond = `${where} AND ($1 = '' OR p.display_name ILIKE '%' || $1 || '%' OR p.slug = lower($1))`;
+  const r = await db().query<AdminPageRow>(
+    `SELECT p.id, p.slug, p.display_name, p.relation, left(p.dedication, 160) AS dedication, p.status, p.visibility = 'listed' AS listed, p.featured, p.report_count, p.created_at::text, p.updated_at::text, u.email AS owner,
+            (SELECT count(*) FROM memorial_page_content c WHERE c.page_id = p.id)::int AS items,
+            COALESCE((SELECT n FROM athar_activity a WHERE a.page_id = p.id AND a.kind = 'dua'), 0)::int AS dua,
+            COALESCE((SELECT n FROM athar_activity a WHERE a.page_id = p.id AND a.kind = 'read'), 0)::int AS read,
+            COALESCE((SELECT n FROM athar_activity a WHERE a.page_id = p.id AND a.kind = 'tasbeeh'), 0)::int AS tasbeeh
+     FROM memorial_pages p LEFT JOIN users u ON u.id = p.owner_id WHERE ${cond} ORDER BY p.featured DESC, p.created_at DESC LIMIT $2 OFFSET $3`, [q, per + 1, page * per]);
+  const t = await db().query<{ n: string }>(`SELECT count(*)::text AS n FROM memorial_pages p WHERE ${cond}`, [q]);
+  return { rows: r.rows.slice(0, per).map((x) => ({ ...x, id: Number(x.id) })), total: Number(t.rows[0].n), more: r.rows.length > per };
 }

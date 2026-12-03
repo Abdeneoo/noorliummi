@@ -19,7 +19,7 @@ import { REVIEW } from '@/lib/review-items';
 
 /** The admin console: sign-in (account or server token), a grouped sidebar with live badges, an overview, and one screen per task. */
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
-type Sum = { textReports: number; atharReports: number; atharFrozen: number; volunteersNew: number; reviewNotes: number; reviewers: number; users: number; usersWeek: number; athar: number; visitsToday: number; visitsWeek: number; visitsPrevWeek: number; updates: { at: string; changes: string[] } | null; me: string | null };
+type Sum = { textReports: number; atharReports: number; atharFrozen: number; volunteersNew: number; reviewNotes: number; reviewers: number; users: number; usersWeek: number; athar: number; visitsToday: number; visitsWeek: number; visitsPrevWeek: number; updates: { at: string; changes: string[] } | null; me: string | null; daily?: { day: string; n: number }[]; latestAthar?: { slug: string; display_name: string; created_at: string; listed: boolean; status: string }[]; atharAll?: number; atharWeek?: number; atharActs?: number };
 type Key = 'home' | 'stats' | 'radio' | 'athar' | 'reports' | 'content' | 'adhan' | 'broadcast' | 'rights' | 'review' | 'users' | 'volunteers' | 'errors';
 const NAV: { group: string; items: { k: Key; t: string; icon: string; badge?: (s: Sum) => number }[] }[] = [
   { group: 'عام', items: [{ k: 'home', t: 'نظرة عامة', icon: 'grid' }, { k: 'stats', t: 'الإحصاءات', icon: 'clock' }] },
@@ -89,9 +89,15 @@ function Home({ s, go }: { s: Sum; go: (k: Key) => void }) {
         <li><span>زيارات اليوم</span><b>{N(s.visitsToday)}</b></li>
         <li><span>زيارات ٧ أيام</span><b>{N(s.visitsWeek)}</b>{trend !== null && <em className={trend >= 0 ? 'up' : 'down'}>{trend >= 0 ? '▲' : '▼'} {N(Math.abs(trend))}٪</em>}</li>
         <li><span>الحسابات</span><b>{N(s.users)}</b>{s.usersWeek > 0 && <em className="up">+{N(s.usersWeek)} هذا الأسبوع</em>}</li>
-        <li><span>صفحات الأثر النشطة</span><b>{N(s.athar)}</b></li>
+        <li><span>صفحات الأثر</span><b>{N(s.atharAll ?? s.athar)}</b>{(s.atharWeek ?? 0) > 0 && <em className="up">+{N(s.atharWeek ?? 0)} هذا الأسبوع</em>}</li>
+        <li><span>دعاء وقراءة وتسبيح من صفحات الأثر</span><b>{N(s.atharActs ?? 0)}</b></li>
         <li><span>المراجعون الشرعيون</span><b>{N(s.reviewers)}</b></li>
       </ul>
+      {s.daily && s.daily.length > 0 && (() => { const max = Math.max(1, ...s.daily!.map((x) => x.n)); return (
+        <section className="adm-card"><h2>الزيارات في ١٤ يومًا</h2>
+          <div className="adm-chart" role="img" aria-label={`الزيارات اليومية في آخر ١٤ يومًا، أعلاها ${N(max)}`}>
+            {s.daily!.map((x) => <div key={x.day} title={`${x.day}: ${x.n}`}><b>{x.n ? N(x.n) : ''}</b><i style={{ height: `${Math.max(3, Math.round((x.n / max) * 100))}%` }} /><span>{N(Number(x.day.slice(8)))}</span></div>)}
+          </div></section>); })()}
       <div className="adm-cols">
         <section className="adm-card"><h2>يحتاج انتباهك</h2>
           {todo.length ? <ul className="adm-todo">{todo.map((x) => <li key={x.t}><button type="button" onClick={() => go(x.k)}><b>{N(x.n)}</b><span>{x.t}</span><i aria-hidden="true">‹</i></button></li>)}</ul>
@@ -103,6 +109,11 @@ function Home({ s, go }: { s: Sum; go: (k: Key) => void }) {
             : <p className="note">يُفحص تلقائيًا كل سبت، أو من «المحتوى والمصادر».</p>}
         </section>
       </div>
+      <section className="adm-card"><div className="adm-bar"><h2>أحدث صفحات الأثر</h2><button type="button" className="btn ghost small" onClick={() => go('athar')}>كل الصفحات ‹</button></div>
+        {s.latestAthar && s.latestAthar.length ? <ul className="adm-latest">{s.latestAthar.map((a) => <li key={a.slug}><a href={`/athar/${a.slug}`} target="_blank" rel="noopener"><b>{a.display_name}</b></a>
+          <span className={`adm-pill ${a.listed ? 'v-listed' : 'v-link'}`}>{a.listed ? 'في الدليل' : 'بالرابط فقط'}</span>{a.status === 'frozen' && <span className="adm-pill s-frozen">موقوفة</span>}
+          <small>{new Date(a.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })}</small></li>)}</ul> : <p className="adm-none">لم تُنشأ صفحات بعد.</p>}
+      </section>
       <section className="adm-card"><h2>إجراءات سريعة</h2>
         <div className="adm-quick">
           <button type="button" onClick={() => go('review')}><Icon name="names" />أضف مراجعًا شرعيًا</button>
@@ -128,8 +139,9 @@ export default function AdminPanel() {
     setNeed(false); setS(await r.json());
   }, []);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { document.documentElement.setAttribute('data-admin', '1'); return () => document.documentElement.removeAttribute('data-admin'); }, []);
   useEffect(() => { try { const k = location.hash.slice(1) as Key; if (k && TITLE[k]) setTab(k); } catch { /* ignore */ } }, []);
-  const go = (k: Key) => { setTab(k); setMenu(false); try { history.replaceState(null, '', `#${k}`); } catch { /* ignore */ } window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const go = (k: Key) => { setTab(k); setMenu(false); try { history.replaceState(null, '', `#${k}`); } catch { /* ignore */ } document.querySelector('.adm-main')?.scrollTo({ top: 0 }); window.scrollTo({ top: 0 }); };
   if (need) return <Login onDone={() => void load()} needCode={needCode} />;
   if (!s) return <p className="adm-loading" aria-busy="true">جارٍ التحميل…</p>;
   const titles = Object.fromEntries(REVIEW.flatMap((g) => g.items.map((i) => [i.key, i.title])));

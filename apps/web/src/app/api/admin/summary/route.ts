@@ -22,6 +22,12 @@ export async function GET(req: Request) {
     one("SELECT coalesce(sum(views), 0) FROM page_stats WHERE section = '_visit' AND day <= current_date - 7 AND day > current_date - 14"),
   ]);
   const updates = await db().query<{ value: string }>("SELECT value FROM site_settings WHERE key = 'ih.updates'").then((r) => (r.rows[0] ? JSON.parse(r.rows[0].value) : null)).catch(() => null);
+  const rows = async <T,>(sql: string): Promise<T[]> => db().query(sql).then((r) => r.rows as T[]).catch(() => []);
+  const daily = await rows<{ day: string; n: number }>("SELECT to_char(d, 'YYYY-MM-DD') AS day, coalesce((SELECT sum(views) FROM page_stats s WHERE s.section = '_visit' AND s.day = d), 0)::int AS n FROM generate_series(current_date - 13, current_date, interval '1 day') AS d ORDER BY d");
+  const latestAthar = await rows<{ slug: string; display_name: string; created_at: string; listed: boolean; status: string }>("SELECT slug, display_name, created_at::text, visibility = 'listed' AS listed, status FROM memorial_pages WHERE status <> 'removed' ORDER BY created_at DESC LIMIT 6");
+  const atharAll = await one("SELECT count(*) FROM memorial_pages WHERE status <> 'removed'");
+  const atharWeek = await one("SELECT count(*) FROM memorial_pages WHERE status <> 'removed' AND created_at > now() - interval '7 days'");
+  const atharActs = await one('SELECT coalesce(sum(n), 0) FROM athar_activity');
   const me = await currentUser(req);
-  return NextResponse.json({ textReports, atharReports, atharFrozen, volunteersNew, reviewNotes, reviewers, users, usersWeek, athar, visitsToday, visitsWeek, visitsPrevWeek, updates, me: me?.email ?? null }, { headers: { 'cache-control': 'no-store' } });
+  return NextResponse.json({ textReports, atharReports, atharFrozen, volunteersNew, reviewNotes, reviewers, users, usersWeek, athar, visitsToday, visitsWeek, visitsPrevWeek, updates, daily, latestAthar, atharAll, atharWeek, atharActs, me: me?.email ?? null }, { headers: { 'cache-control': 'no-store' } });
 }

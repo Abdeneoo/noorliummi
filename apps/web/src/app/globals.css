@@ -1251,3 +1251,81 @@ html[data-tv] .lang-hint { display: none; }
 :root:not([data-theme='light']) .cover-dedication { background: rgba(255,255,255,.10); border-color: rgba(233,217,180,.5); }
 :root:not([data-theme='light']) .cover-dedication .eyebrow { color:#EBD9AE; }
 }
+
+/* ── Admin console, 2026-12: a full-screen app (the public header, footer and tab bar are hidden), a fixed emerald sidebar, larger type, lists that read well on a phone ── */
+html[data-admin] header.site, html[data-admin] footer.site, html[data-admin] .tabbar, html[data-admin] .lang-hint, html[data-admin] .skip { display: none !important; }
+html[data-admin] main { padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }
+html[data-admin] body { background: #F3F5F1; }
+html[data-admin] .adm-page { width: 100%; margin: 0; padding: 0; }
+html[data-admin] .adm { grid-template-columns: 272px minmax(0, 1fr); gap: 0; min-height: 100dvh; align-items: stretch; }
+html[data-admin] .adm-side { position: sticky; top: 0; height: 100dvh; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: 18px 14px; background: linear-gradient(180deg, #103D32, #0C3027); color: #EAF2EE; }
+html[data-admin] .adm-brand { border-bottom-color: rgba(255, 255, 255, .12); padding-bottom: 16px; } html[data-admin] .adm-brand small { color: #A9C2B8; }
+html[data-admin] .adm-brand .adm-logo { background: #C6A66B; color: #103D32; }
+html[data-admin] .adm-group p { color: #8FB0A3; margin-top: 16px; }
+html[data-admin] .adm-group button { color: #E3EEE9; min-height: 44px; font-size: .98rem; border-radius: 12px; }
+html[data-admin] .adm-group button .ico { color: #9DBBAF; }
+html[data-admin] .adm-group button:hover { background: rgba(255, 255, 255, .08); }
+html[data-admin] .adm-group button.on { background: #F8F6F0; color: #103D32; } html[data-admin] .adm-group button.on .ico { color: #236B54; }
+html[data-admin] .adm-me { border-top-color: rgba(255, 255, 255, .12); } html[data-admin] .adm-me small { color: #A9C2B8; }
+html[data-admin] .adm-me .btn { color: #F8F6F0; border-color: rgba(255, 255, 255, .3); background: transparent; }
+html[data-admin] .adm-main { padding: 0 clamp(14px, 2.4vw, 32px) 48px; min-width: 0; }
+html[data-admin] .adm-top { top: 0; margin: 0 calc(-1 * clamp(14px, 2.4vw, 32px)) 20px; padding: 16px clamp(14px, 2.4vw, 32px); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: rgba(255, 255, 255, .92); }
+html[data-admin] .adm-top h1 { font-size: 1.45rem; }
+html[data-admin] .adm-body { gap: 18px; font-size: 1rem; max-width: 1280px; }
+html[data-admin] .adm-card, html[data-admin] .adm-body .card { border-radius: 18px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(16, 61, 50, .05); }
+html[data-admin] .adm-card h2, html[data-admin] .adm-body .card h2 { font-size: 1.12rem; }
+html[data-admin] .adm-kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+html[data-admin] .adm-kpis li { border-radius: 18px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(16, 61, 50, .05); }
+html[data-admin] .adm-kpis span { font-size: .9rem; } html[data-admin] .adm-kpis b { font-size: 2rem; } html[data-admin] .adm-kpis.small b { font-size: 1.6rem; }
+html[data-admin] .adm-body table { font-size: .95rem; } html[data-admin] .adm-body table th { font-size: .84rem; padding: 10px 12px; } html[data-admin] .adm-body table td { padding: 11px 12px; }
+html[data-admin] .adm-body .note { font-size: .9rem; }
+.adm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 12px; } .adm-bar h2 { margin: 0 !important; flex: 1; } .adm-bar h2 small { color: var(--muted); font-weight: 400; }
+.adm-bar form { display: flex; gap: 8px; flex: 1 1 280px; } .adm-bar input { flex: 1; min-width: 0; min-height: 40px; }
+.adm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.adm-chips button { min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; cursor: pointer; }
+.adm-chips button[aria-pressed='true'] { background: #103D32; border-color: #103D32; color: #F8F6F0; font-weight: 600; }
+.adm-none { margin: 0; padding: 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 14px; }
+.adm-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.adm-rows > li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.adm-row-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.adm-row-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .adm-row-title b { font-size: 1.08rem; } .adm-row-title > span:not(.adm-pill) { color: var(--muted); font-size: .9rem; }
+.adm-row-text { margin: 0; color: var(--text); font-size: .93rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.adm-row-link { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: .9rem; } .adm-row-link a { font-family: ui-monospace, monospace; word-break: break-all; }
+.adm-row-link button { border: 0; background: var(--tint); color: var(--primary); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: .82rem; cursor: pointer; }
+.adm-row-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: .84rem; }
+.adm-row-act { display: flex; flex-direction: column; gap: 6px; flex: none; } .adm-row-act .btn { justify-content: center; }
+.adm-pill.v-listed { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); } .adm-pill.v-link { background: var(--tint); color: var(--muted); }
+.adm-need { padding: 14px 0; border-top: 1px solid var(--line); } .adm-need:first-of-type { border-top: 0; padding-top: 0; }
+.adm-pager { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; color: var(--muted); font-size: .9rem; }
+.adm-latest { list-style: none; margin: 0; padding: 0; display: grid; } .adm-latest li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 0; border-top: 1px solid var(--line); } .adm-latest li:first-child { border-top: 0; }
+.adm-latest a { flex: 1; min-width: 0; } .adm-latest small { color: var(--muted); }
+.adm-chart { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; height: 170px; align-items: end; }
+.adm-chart > div { display: grid; grid-template-rows: auto 1fr auto; gap: 4px; height: 100%; text-align: center; min-width: 0; }
+.adm-chart b { font-size: .72rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1em; }
+.adm-chart i { align-self: end; display: block; border-radius: 6px 6px 2px 2px; background: linear-gradient(#2E7D62, #103D32); min-height: 3px; }
+.adm-chart span { font-size: .74rem; color: var(--muted); }
+@media (max-width: 900px) {
+  html[data-admin] .adm { grid-template-columns: 1fr; }
+  html[data-admin] .adm-side { position: fixed; height: 100dvh; width: min(300px, 86vw); }
+  html[data-admin] .adm-top h1 { font-size: 1.2rem; }
+  html[data-admin] .adm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } html[data-admin] .adm-kpis b { font-size: 1.6rem; }
+  .adm-rows > li { flex-direction: column; } .adm-row-act { flex-direction: row; flex-wrap: wrap; width: 100%; } .adm-row-act .btn { flex: 1; }
+  html[data-admin] .adm-card, html[data-admin] .adm-body .card { padding: 16px; }
+  .adm-chart b { font-size: .6rem; }
+}
+html[data-admin] main > .wrap { max-width: none; padding: 0; } html[data-admin] main > .wrap > article { animation: none; }
+html[data-admin] .adm-main { overflow-x: clip; } html[data-admin] .adm-body > *, html[data-admin] .adm-kpis > li { min-width: 0; }
+html[data-admin] .adm-body .card { overflow-x: auto; }
+.adm-pill.v-star { background: color-mix(in srgb, var(--gold) 26%, transparent); color: var(--gold-text); }
+
+/* ── Athar pages: featured pages, the three steps, listening in the page ── */
+.athar-dir li.featured > a { border: 1.5px solid var(--gold); background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 12%, var(--surface)), var(--surface)); box-shadow: 0 10px 26px -18px rgba(128, 101, 46, .6); }
+.athar-star { display: inline-block; font-size: .78rem; font-weight: 700; color: var(--gold-text); margin-bottom: 2px; }
+.card.athar-featured { border: 1.5px solid var(--gold); background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 10%, var(--surface)), var(--surface) 55%); }
+.card.athar-featured .meta span { color: var(--gold-text); font-weight: 700; }
+.athar-steps { list-style: none; counter-reset: st; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.athar-steps li { counter-increment: st; display: grid; gap: 4px; padding: 14px 16px 14px; border-radius: 14px; background: var(--tint); position: relative; padding-inline-start: 56px; }
+.athar-steps li::before { content: counter(st, arabic-indic); position: absolute; inset-inline-start: 14px; top: 14px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #F8F6F0; font-weight: 700; }
+.athar-steps b { font-size: 1rem; } .athar-steps span { color: var(--muted); font-size: .9rem; }
+.athar-cta { text-align: start; } .athar-cta .btn { margin-top: 4px; }
+.athar-read li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }

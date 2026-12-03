@@ -45,8 +45,9 @@ export default async function Athar({ searchParams }: { searchParams: Promise<{ 
         ) : (
           <ul className="athar-dir">
             {list.rows.map((r) => (
-              <li key={r.slug}>
+              <li key={r.slug} className={r.featured ? 'featured' : undefined}>
                 <Link href={`/athar/${r.slug}`}>
+                  {r.featured && <span className="athar-star">★ صفحة مميّزة</span>}
                   <strong>{r.display_name}</strong>
                   {r.dedication && <small>{r.dedication}</small>}
                 </Link>
@@ -65,9 +66,14 @@ export default async function Athar({ searchParams }: { searchParams: Promise<{ 
 
       <section id="new" className="section" aria-labelledby="new-title">
         <h2 id="new-title">اصنع صفحة</h2>
+        <ol className="athar-steps">
+          <li><b>اكتب الاسم</b><span>اسم من تهدي له الصفحة، وصلة القرابة إن أحببت.</span></li>
+          <li><b>اختر ما يُقرأ ويُسمع</b><span>سور، أو ختمة كاملة بصوت القارئ الذي تختاره، وأذكار وأدعية.</span></li>
+          <li><b>شارك الرابط</b><span>كل من يفتحه يقرأ ويدعو ويسبّح، والقنديل يزداد نورًا.</span></li>
+        </ol>
         <ul className="note">
-          <li>اختر سورًا أو ختمة كاملة بصوت قارئ، وأذكارًا، واكتب إهداءك ودعاءك، ثم شارك الرابط.</li>
-          <li>الصفحة لا تظهر في الدليل إلا إذا اخترت ذلك، ولا تظهر في محركات البحث.</li>
+          <li>مجانية تمامًا وبلا تسجيل، وتستغرق دقيقة.</li>
+          <li>تظهر في الدليل ليجدها من يبحث بالاسم، ويمكنك إخفاؤها منه. لا تظهر في محركات البحث.</li>
           <li>للتعديل من أي جهاز: ادخل إلى «حسابي» بالبريد وكلمة المرور، أو احفظ رابط التعديل الذي يظهر بعد الإنشاء.</li>
         </ul>
         <AtharForm />
