@@ -19,37 +19,37 @@ import { REVIEW } from '@/lib/review-items';
 
 /** The admin console: sign-in (account or server token), a grouped sidebar with live badges, an overview, and one screen per task. */
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
-type Sum = { textReports: number; atharReports: number; atharFrozen: number; volunteersNew: number; reviewNotes: number; reviewers: number; users: number; usersWeek: number; athar: number; visitsToday: number; visitsWeek: number; visitsPrevWeek: number; updates: { at: string; changes: string[] } | null; me: string | null; daily?: { day: string; n: number }[]; latestAthar?: { slug: string; display_name: string; created_at: string; listed: boolean; status: string }[]; atharAll?: number; atharWeek?: number; atharActs?: number; atharPhotos?: number };
+type Sum = { textReports: number; atharReports: number; atharFrozen: number; volunteersNew: number; reviewNotes: number; reviewers: number; users: number; usersWeek: number; athar: number; visitsToday: number; visitsWeek: number; visitsPrevWeek: number; updates: { at: string; changes: string[] } | null; me: string | null; daily?: { day: string; n: number }[]; latestAthar?: { slug: string; display_name: string; created_at: string; listed: boolean; status: string }[]; atharAll?: number; atharWeek?: number; atharActs?: number; atharPhotos?: number; latestUsers?: { email: string; created_at: string }[]; topToday?: { section: string; n: number }[] };
 type Key = 'home' | 'stats' | 'radio' | 'athar' | 'reports' | 'content' | 'adhan' | 'broadcast' | 'rights' | 'review' | 'users' | 'volunteers' | 'errors' | 'security';
-const NAV: { group: string; items: { k: Key; t: string; icon: string; d: string; badge?: (s: Sum) => number }[] }[] = [
-  { group: 'عام', items: [
-    { k: 'home', t: 'نظرة عامة', icon: 'grid', d: 'ما يحتاج قرارك الآن، وأرقام الموقع في لمحة.' },
-    { k: 'stats', t: 'الإحصاءات', icon: 'clock', d: 'الزيارات وأكثر الأقسام استخدامًا. بلا تتبع للأفراد.' },
-  ] },
-  { group: 'الزوار وما يصنعونه', items: [
-    { k: 'athar', t: 'صفحات الأثر', icon: 'sadaqah', d: 'كل صفحة باسمها ورابطها، والبلاغات والصور التي تنتظر قرارك.', badge: (s) => s.atharReports + s.atharFrozen + (s.atharPhotos ?? 0) },
-    { k: 'users', t: 'الحسابات', icon: 'child', d: 'حسابات الزوار: بحث، حظر، تسجيل خروج.' },
-    { k: 'reports', t: 'بلاغات الأخطاء', icon: 'shield', d: 'ما بلّغ عنه الزوار من أخطاء في النصوص.', badge: (s) => s.textReports },
-    { k: 'volunteers', t: 'متطوعو الترجمة', icon: 'globe', d: 'من عرضوا المساعدة في مراجعة الترجمات.', badge: (s) => s.volunteersNew },
-  ] },
-  { group: 'الصوتيات والبث', items: [
-    { k: 'radio', t: 'إذاعة نور لأمي', icon: 'live', d: 'المحطات وحالتها ومكتبات التسجيلات.' },
-    { k: 'broadcast', t: 'البث والدروس', icon: 'live', d: 'بث الحرمين، وإخفاء أو إغلاق قسم الدروس.' },
-    { k: 'adhan', t: 'أصوات الأذان', icon: 'bell', d: 'تسجيلات الأذان ومصدر كل واحد وحالته.' },
-  ] },
-  { group: 'المصادر والحقوق', items: [
-    { k: 'content', t: 'المحتوى والمصادر', icon: 'book', d: 'ما في الموقع من كل مصدر، وفحص الروابط والتحديثات.' },
-    { k: 'rights', t: 'سجل الحقوق', icon: 'hadith', d: 'الأذونات: ما طُلب، وما وُوفق عليه، وما هو محجوز.' },
-    { k: 'review', t: 'المراجعة الشرعية', icon: 'names', d: 'المراجعون وملاحظاتهم، وحالة مراجعة كل قسم.', badge: (s) => s.reviewNotes },
-  ] },
-  { group: 'النظام', items: [
-    { k: 'security', t: 'أمان اللوحة', icon: 'shield', d: 'التحقق بخطوتين وإنهاء جلسات الإدارة.' },
-    { k: 'errors', t: 'سجل الأخطاء', icon: 'tools', d: 'أخطاء تقنية سجّلها الموقع.' },
-  ] },
+/** Seven places in the sidebar; related screens sit side by side as tabs inside one place. */
+const TABS: Record<Key, { t: string; d: string; badge?: (s: Sum) => number }> = {
+  home: { t: 'الرئيسية', d: 'ما يحتاج قرارك، وأرقام الموقع وآخر ما حدث.' },
+  athar: { t: 'صفحات الأثر', d: 'كل صفحة باسمها ورابطها، والبلاغات والصور التي تنتظر قرارك.', badge: (s) => s.atharReports + s.atharFrozen + (s.atharPhotos ?? 0) },
+  users: { t: 'الحسابات', d: 'حسابات الزوار: بحث، حظر، تسجيل خروج.' },
+  reports: { t: 'بلاغات الأخطاء', d: 'ما بلّغ عنه الزوار من أخطاء في النصوص.', badge: (s) => s.textReports },
+  volunteers: { t: 'متطوعو الترجمة', d: 'من عرضوا المساعدة في مراجعة الترجمات.', badge: (s) => s.volunteersNew },
+  radio: { t: 'الإذاعة', d: 'المحطات وحالتها ومكتبات التسجيلات.' },
+  broadcast: { t: 'البث والدروس', d: 'بث الحرمين، وإخفاء أو إغلاق قسم الدروس.' },
+  adhan: { t: 'أصوات الأذان', d: 'تسجيلات الأذان ومصدر كل واحد وحالته.' },
+  content: { t: 'المحتوى', d: 'ما في الموقع من كل مصدر، وفحص الروابط والتحديثات.' },
+  rights: { t: 'الأذونات', d: 'ما طُلب، وما وُوفق عليه، وما هو محجوز.' },
+  review: { t: 'المراجعة الشرعية', d: 'المراجعون وملاحظاتهم، وحالة مراجعة كل قسم.', badge: (s) => s.reviewNotes },
+  stats: { t: 'الإحصاءات', d: 'الزيارات وأكثر الأقسام استخدامًا. بلا تتبع للأفراد.' },
+  security: { t: 'أمان اللوحة', d: 'التحقق بخطوتين وإنهاء جلسات الإدارة.' },
+  errors: { t: 'سجل الأخطاء', d: 'أخطاء تقنية سجّلها الموقع.' },
+};
+const SECT: { t: string; icon: string; tabs: Key[] }[] = [
+  { t: 'الرئيسية', icon: 'home', tabs: ['home'] },
+  { t: 'صفحات الأثر', icon: 'sadaqah', tabs: ['athar'] },
+  { t: 'المستخدمون', icon: 'child', tabs: ['users', 'reports', 'volunteers'] },
+  { t: 'الصوتيات والبث', icon: 'live', tabs: ['radio', 'broadcast', 'adhan'] },
+  { t: 'المصادر والحقوق', icon: 'book', tabs: ['content', 'rights', 'review'] },
+  { t: 'الإحصاءات', icon: 'clock', tabs: ['stats'] },
+  { t: 'الإعدادات', icon: 'tools', tabs: ['security', 'errors'] },
 ];
-const DESC = Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.k, i.d]))) as Record<Key, string>;
-const TITLE = Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.k, i.t]))) as Record<Key, string>;
-const N = (n: number) => n.toLocaleString('ar-EG');
+const N = (n: number) => n.toLocaleString('en-US');
+const dShort = (x: string) => new Date(x).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' });
+const SEC_NAMES: Record<string, string> = { home: 'الرئيسية', quran: 'القرآن', adhkar: 'الأذكار', prayer: 'الصلاة', tasbeeh: 'التسبيح', athar: 'صفحات الأثر', duas: 'الأدعية', hadith: 'الحديث', books: 'الكتب', radio: 'الإذاعة', other: 'صفحات أخرى', tafsir: 'التفسير', library: 'المكتبة', fiqh: 'الفقه' };
 
 function Login({ onDone, needCode }: { onDone: () => void; needCode: boolean }) {
   const [token, setToken] = useState(''); const [code, setCode] = useState(''); const [ask, setAsk] = useState(needCode); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
@@ -84,58 +84,61 @@ function Login({ onDone, needCode }: { onDone: () => void; needCode: boolean }) 
 function Home({ s, go }: { s: Sum; go: (k: Key) => void }) {
   const trend = s.visitsPrevWeek ? Math.round(((s.visitsWeek - s.visitsPrevWeek) / s.visitsPrevWeek) * 100) : null;
   const todo = [
-    { n: s.textReports, t: 'بلاغات أخطاء مفتوحة', k: 'reports' as Key },
+    { n: s.atharPhotos ?? 0, t: 'صور تنتظر الاعتماد', k: 'athar' as Key },
     { n: s.atharReports, t: 'بلاغات على صفحات أثر', k: 'athar' as Key },
-    { n: s.atharFrozen, t: 'صفحات أثر موقوفة تنتظر قرارك', k: 'athar' as Key },
-    { n: s.atharPhotos ?? 0, t: 'صور صفحات أثر تنتظر اعتمادك', k: 'athar' as Key },
-    { n: s.reviewNotes, t: 'ملاحظات من المراجعين الشرعيين', k: 'review' as Key },
-    { n: s.volunteersNew, t: 'طلبات تطوع جديدة للترجمة', k: 'volunteers' as Key },
+    { n: s.atharFrozen, t: 'صفحات أثر موقوفة', k: 'athar' as Key },
+    { n: s.textReports, t: 'بلاغات أخطاء', k: 'reports' as Key },
+    { n: s.reviewNotes, t: 'ملاحظات المراجعين', k: 'review' as Key },
+    { n: s.volunteersNew, t: 'طلبات تطوع', k: 'volunteers' as Key },
   ].filter((x) => x.n > 0);
+  const max = Math.max(1, ...(s.daily ?? []).map((x) => x.n));
   return (
     <div className="adm-home">
-      <ul className="adm-kpis">
+      <section className={`ac-alert${todo.length ? '' : ' ok'}`} aria-label="يحتاج قرارك">
+        <b>{todo.length ? 'يحتاج قرارك' : '✓ لا شيء ينتظر قرارك الآن'}</b>
+        {todo.map((x) => <button key={x.t} type="button" onClick={() => go(x.k)}><i>{N(x.n)}</i>{x.t}</button>)}
+      </section>
+      <ul className="ac-kpis">
         <li><span>زيارات اليوم</span><b>{N(s.visitsToday)}</b></li>
-        <li><span>زيارات ٧ أيام</span><b>{N(s.visitsWeek)}</b>{trend !== null && <em className={trend >= 0 ? 'up' : 'down'}>{trend >= 0 ? '▲' : '▼'} {N(Math.abs(trend))}٪</em>}</li>
-        <li><span>الحسابات</span><b>{N(s.users)}</b>{s.usersWeek > 0 && <em className="up">+{N(s.usersWeek)} هذا الأسبوع</em>}</li>
+        <li><span>زيارات 7 أيام</span><b>{N(s.visitsWeek)}</b>{trend !== null && <em className={trend >= 0 ? 'up' : 'down'}>{trend >= 0 ? '▲' : '▼'} {N(Math.abs(trend))}%</em>}</li>
         <li><span>صفحات الأثر</span><b>{N(s.atharAll ?? s.athar)}</b>{(s.atharWeek ?? 0) > 0 && <em className="up">+{N(s.atharWeek ?? 0)} هذا الأسبوع</em>}</li>
-        <li><span>دعاء وقراءة وتسبيح من صفحات الأثر</span><b>{N(s.atharActs ?? 0)}</b></li>
+        <li><span>دعاء وقراءة وتسبيح فيها</span><b>{N(s.atharActs ?? 0)}</b></li>
+        <li><span>الحسابات</span><b>{N(s.users)}</b>{s.usersWeek > 0 && <em className="up">+{N(s.usersWeek)} هذا الأسبوع</em>}</li>
         <li><span>المراجعون الشرعيون</span><b>{N(s.reviewers)}</b></li>
       </ul>
-      {s.daily && s.daily.length > 0 && (() => { const max = Math.max(1, ...s.daily!.map((x) => x.n)); return (
-        <section className="adm-card"><h2>الزيارات في ١٤ يومًا</h2>
-          <div className="adm-chart" role="img" aria-label={`الزيارات اليومية في آخر ١٤ يومًا، أعلاها ${N(max)}`}>
-            {s.daily!.map((x) => <div key={x.day} title={`${x.day}: ${x.n}`}><b>{x.n ? N(x.n) : ''}</b><i style={{ height: `${Math.max(3, Math.round((x.n / max) * 100))}%` }} /><span>{N(Number(x.day.slice(8)))}</span></div>)}
-          </div></section>); })()}
-      <div className="adm-cols">
-        <section className="adm-card"><h2>يحتاج انتباهك</h2>
-          {todo.length ? <ul className="adm-todo">{todo.map((x) => <li key={x.t}><button type="button" onClick={() => go(x.k)}><b>{N(x.n)}</b><span>{x.t}</span><i aria-hidden="true">‹</i></button></li>)}</ul>
-            : <p className="adm-empty">✓ لا شيء ينتظرك الآن.</p>}
+      <div className="ac-grid">
+        <section className="ac-card ac-span2"><header><h2>الزيارات — آخر 14 يومًا</h2><button type="button" onClick={() => go('stats')}>التفاصيل</button></header>
+          <div className="ac-chart" role="img" aria-label={`الزيارات اليومية، أعلاها ${max}`}>{(s.daily ?? []).map((x) => <div key={x.day} title={`${x.day}: ${x.n}`}><b>{x.n || ''}</b><i style={{ height: `${Math.max(2, Math.round((x.n / max) * 100))}%` }} /><span>{Number(x.day.slice(8))}</span></div>)}</div>
         </section>
-        <section className="adm-card"><h2>تحديثات دار الإسلام</h2>
-          {s.updates ? <><p className="note">آخر فحص: {new Date(s.updates.at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-            {s.updates.changes.length ? <ul className="adm-list">{s.updates.changes.slice(0, 8).map((c) => <li key={c}>{c}</li>)}</ul> : <p className="adm-empty">✓ لا تغييرات.</p>}</>
-            : <p className="note">يُفحص تلقائيًا كل سبت، أو من «المحتوى والمصادر».</p>}
+        <section className="ac-card"><header><h2>الأكثر زيارة اليوم</h2></header>
+          {s.topToday && s.topToday.length ? <table className="ac-table"><tbody>{s.topToday.map((x) => <tr key={x.section}><td>{SEC_NAMES[x.section.replace(/-(en|tr|id|ur)$/, '')] ?? x.section}{/-(en|tr|id|ur)$/.test(x.section) ? ` (${x.section.slice(-2).toUpperCase()})` : ''}</td><td className="nm">{N(x.n)}</td></tr>)}</tbody></table> : <p className="ac-empty">لا زيارات مسجّلة اليوم بعد.</p>}
+        </section>
+        <section className="ac-card ac-span2"><header><h2>أحدث صفحات الأثر</h2><button type="button" onClick={() => go('athar')}>كل الصفحات</button></header>
+          {s.latestAthar && s.latestAthar.length ? <table className="ac-table"><thead><tr><th>الاسم</th><th>الظهور</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+            <tbody>{s.latestAthar.map((a) => <tr key={a.slug}><td><a href={`/athar/${a.slug}`} target="_blank" rel="noopener">{a.display_name}</a></td><td><span className={`ac-tag ${a.listed ? 'g' : ''}`}>{a.listed ? 'في الدليل' : 'بالرابط فقط'}</span></td><td><span className={`ac-tag ${a.status === 'active' ? 'g' : 'y'}`}>{a.status === 'active' ? 'نشطة' : 'موقوفة'}</span></td><td className="nm">{dShort(a.created_at)}</td></tr>)}</tbody></table> : <p className="ac-empty">لم تُنشأ صفحات بعد.</p>}
+        </section>
+        <section className="ac-card"><header><h2>أحدث الحسابات</h2><button type="button" onClick={() => go('users')}>الكل</button></header>
+          {s.latestUsers && s.latestUsers.length ? <table className="ac-table"><tbody>{s.latestUsers.map((u) => <tr key={u.email}><td dir="ltr" className="ell">{u.email}</td><td className="nm">{dShort(u.created_at)}</td></tr>)}</tbody></table> : <p className="ac-empty">لا حسابات بعد.</p>}
+        </section>
+        <section className="ac-card ac-span3"><header><h2>اختصارات</h2></header>
+          <div className="ac-quick">
+            <button type="button" onClick={() => go('athar')}><Icon name="sadaqah" />صفحات الأثر</button>
+            <button type="button" onClick={() => go('rights')}><Icon name="hadith" />الأذونات</button>
+            <button type="button" onClick={() => go('review')}><Icon name="names" />أضف مراجعًا شرعيًا</button>
+            <button type="button" onClick={() => go('content')}><Icon name="book" />افحص الروابط والتحديثات</button>
+            <button type="button" onClick={() => go('security')}><Icon name="shield" />أمان اللوحة</button>
+            <a href="/" target="_blank" rel="noopener"><Icon name="home" />افتح الموقع</a>
+          </div>
+          {s.updates && <p className="ac-foot">آخر فحص لتحديثات IslamHouse: {new Date(s.updates.at).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })} — {s.updates.changes.length ? `${s.updates.changes.length} تغيير` : 'لا تغييرات'}</p>}
         </section>
       </div>
-      <section className="adm-card"><div className="adm-bar"><h2>أحدث صفحات الأثر</h2><button type="button" className="btn ghost small" onClick={() => go('athar')}>كل الصفحات ‹</button></div>
-        {s.latestAthar && s.latestAthar.length ? <ul className="adm-latest">{s.latestAthar.map((a) => <li key={a.slug}><a href={`/athar/${a.slug}`} target="_blank" rel="noopener"><b>{a.display_name}</b></a>
-          <span className={`adm-pill ${a.listed ? 'v-listed' : 'v-link'}`}>{a.listed ? 'في الدليل' : 'بالرابط فقط'}</span>{a.status === 'frozen' && <span className="adm-pill s-frozen">موقوفة</span>}
-          <small>{new Date(a.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })}</small></li>)}</ul> : <p className="adm-none">لم تُنشأ صفحات بعد.</p>}
-      </section>
-      <section className="adm-card"><h2>إجراءات سريعة</h2>
-        <div className="adm-quick">
-          <button type="button" onClick={() => go('review')}><Icon name="names" />أضف مراجعًا شرعيًا</button>
-          <button type="button" onClick={() => go('content')}><Icon name="book" />افحص التحديثات والروابط</button>
-          <button type="button" onClick={() => go('stats')}><Icon name="clock" />الإحصاءات التفصيلية</button>
-          <a href="/" target="_blank" rel="noopener"><Icon name="home" />افتح الموقع</a>
-        </div>
-      </section>
     </div>
   );
 }
 
 export default function AdminPanel() {
   const [s, setS] = useState<Sum | null>(null); const [need, setNeed] = useState(false); const [needCode, setNeedCode] = useState(false); const [tab, setTab] = useState<Key>('home'); const [menu, setMenu] = useState(false); const [tick, setTick] = useState(0);
+  const [find, setFind] = useState(''); const [q0, setQ0] = useState('');
   const load = useCallback(async () => {
     let r = await fetch('/api/admin/summary', { cache: 'no-store' });
     if (r.status === 401) {
@@ -148,39 +151,38 @@ export default function AdminPanel() {
   }, []);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { document.documentElement.setAttribute('data-admin', '1'); return () => document.documentElement.removeAttribute('data-admin'); }, []);
-  useEffect(() => { try { const k = location.hash.slice(1) as Key; if (k && TITLE[k]) setTab(k); } catch { /* ignore */ } }, []);
-  const go = (k: Key) => { setTab(k); setMenu(false); try { history.replaceState(null, '', `#${k}`); } catch { /* ignore */ } document.querySelector('.adm-main')?.scrollTo({ top: 0 }); window.scrollTo({ top: 0 }); };
+  useEffect(() => { try { const k = location.hash.slice(1) as Key; if (k && TABS[k]) setTab(k); } catch { /* ignore */ } }, []);
+  const go = (k: Key) => { setTab(k); setMenu(false); try { history.replaceState(null, '', `#${k}`); } catch { /* ignore */ } window.scrollTo({ top: 0 }); };
   if (need) return <Login onDone={() => void load()} needCode={needCode} />;
   if (!s) return <p className="adm-loading" aria-busy="true">جارٍ التحميل…</p>;
   const titles = Object.fromEntries(REVIEW.flatMap((g) => g.items.map((i) => [i.key, i.title])));
+  const sect = SECT.find((x) => x.tabs.includes(tab)) ?? SECT[0];
+  const badgeOf = (keys: Key[]) => keys.reduce((a, k) => a + (TABS[k].badge?.(s) ?? 0), 0);
   return (
-    <div className={`adm${menu ? ' menu-open' : ''}`}>
+    <div className={`adm ac${menu ? ' menu-open' : ''}`}>
       <aside className="adm-side" aria-label="أقسام اللوحة">
-        <div className="adm-brand"><span className="adm-logo"><Icon name="grid" /></span><div><b>لوحة التحكم</b><small>نور لأمي</small></div></div>
-        <nav>{NAV.map((g) => (
-          <div key={g.group} className="adm-group"><p>{g.group}</p>
-            {g.items.map((i) => { const b = i.badge?.(s) ?? 0; return (
-              <button key={i.k} type="button" className={tab === i.k ? 'on' : ''} aria-current={tab === i.k ? 'page' : undefined} onClick={() => go(i.k)}>
-                <Icon name={i.icon} /><span>{i.t}</span>{b > 0 && <em>{N(b)}</em>}
-              </button>); })}
-          </div>))}</nav>
-        <div className="adm-me">{s.me ? <><small>مسجّل باسم</small><span dir="ltr">{s.me}</span></> : <small>دخول بالرمز</small>}
-          <button type="button" className="btn ghost small" onClick={async () => { await fetch('/api/admin/login', { method: 'DELETE' }); setNeed(true); setS(null); }}>خروج</button></div>
+        <div className="adm-brand"><span className="adm-logo"><Icon name="grid" /></span><div><b>نور لأمي</b><small>لوحة الإدارة</small></div></div>
+        <nav className="ac-nav">{SECT.map((x) => { const b = badgeOf(x.tabs); const on = x === sect; return (
+          <button key={x.t} type="button" className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => go(x.tabs[0])}><Icon name={x.icon} /><span>{x.t}</span>{b > 0 && <em>{N(b)}</em>}</button>); })}</nav>
+        <div className="adm-me">{s.me ? <span dir="ltr" title={s.me}>{s.me}</span> : <small>دخول بالرمز</small>}
+          <button type="button" onClick={async () => { await fetch('/api/admin/login', { method: 'DELETE' }); setNeed(true); setS(null); }}>خروج</button></div>
       </aside>
       <div className="adm-main">
-        <header className="adm-top">
+        <header className="ac-top">
           <button type="button" className="adm-burger" onClick={() => setMenu(!menu)} aria-label="القائمة" aria-expanded={menu}>☰</button>
-          <div className="adm-title"><h1>{TITLE[tab]}</h1><p>{DESC[tab]}</p></div>
-          <div className="adm-top-act">
-            <button type="button" className="btn ghost small" onClick={() => { void load(); setTick((t) => t + 1); }}>تحديث</button>
-            <a className="btn ghost small" href="/" target="_blank" rel="noopener">الموقع ↗</a>
-          </div>
+          <form role="search" onSubmit={(e) => { e.preventDefault(); setQ0(find.trim()); setTick((t) => t + 1); go('athar'); }}><svg viewBox="0 0 24 24" className="ico" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M20 20l-4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg><input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="ابحث عن صفحة أثر بالاسم أو كود الرابط" aria-label="ابحث عن صفحة أثر" /></form>
+          <button type="button" className="ac-btn" onClick={() => { void load(); setTick((t) => t + 1); }}>تحديث</button>
+          <a className="ac-btn" href="/" target="_blank" rel="noopener">الموقع ↗</a>
         </header>
+        <div className="ac-head">
+          <div><p className="ac-crumb">{sect.t}{sect.tabs.length > 1 ? ` / ${TABS[tab].t}` : ''}</p><h1>{TABS[tab].t}</h1><p className="ac-desc">{TABS[tab].d}</p></div>
+        </div>
+        {sect.tabs.length > 1 && <div className="ac-tabs" role="tablist">{sect.tabs.map((k) => { const b = TABS[k].badge?.(s) ?? 0; return <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => go(k)}>{TABS[k].t}{b > 0 && <em>{N(b)}</em>}</button>; })}</div>}
         <div className="adm-body" key={`${tab}-${tick}`}>
           {tab === 'home' && <Home s={s} go={go} />}
           {tab === 'stats' && <AdminStats />}
           {tab === 'radio' && <AdminRadio />}
-          {tab === 'athar' && <AdminAthar onChange={() => void load()} />}
+          {tab === 'athar' && <AdminAthar q0={q0} onChange={() => void load()} />}
           {tab === 'reports' && <AdminReports />}
           {tab === 'content' && <AdminContent />}
           {tab === 'broadcast' && <><AdminReview part="live" /><AdminLessons /></>}

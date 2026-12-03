@@ -7,18 +7,18 @@ type Act = 'approve' | 'remove' | 'dismiss' | 'freeze' | 'feature' | 'unfeature'
 const H = { 'content-type': 'application/json', 'x-noor-admin': '1' };
 const STATUS: Record<string, string> = { active: 'نشطة', frozen: 'موقوفة', removed: 'محذوفة' };
 const FILTERS: [string, string][] = [['all', 'الكل'], ['active', 'النشطة'], ['listed', 'في الدليل'], ['unlisted', 'بالرابط فقط'], ['photos', 'صور تنتظر الاعتماد'], ['reported', 'عليها بلاغات'], ['frozen', 'الموقوفة'], ['removed', 'المحذوفة']];
-const N = (n: number) => n.toLocaleString('ar-EG');
-const day = (s: string) => new Date(s).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
+const N = (n: number) => n.toLocaleString('en-US');
+const day = (s: string) => new Date(s).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Athar pages for the owner of the site: what needs a decision first, then every page with its name, link, owner and activity. */
-export default function AdminAthar({ onChange }: { onChange?: () => void }) {
+export default function AdminAthar({ onChange, q0 = '' }: { onChange?: () => void; q0?: string }) {
   const [d, setD] = useState<Data | null>(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(0);
-  const [q, setQ] = useState(''); const [f, setF] = useState('all'); const [page, setPage] = useState(0); const [copied, setCopied] = useState('');
+  const [q, setQ] = useState(q0); const [f, setF] = useState('all'); const [page, setPage] = useState(0); const [copied, setCopied] = useState('');
   const load = useCallback(async (query: string, filter: string, pg: number) => {
     const r = await fetch(`/api/admin/athar?q=${encodeURIComponent(query)}&f=${filter}&page=${pg}`, { cache: 'no-store' });
     if (r.ok) { setD(await r.json()); setErr(''); } else setErr('تعذّر التحميل.');
   }, []);
-  useEffect(() => { void load('', 'all', 0); }, [load]);
+  useEffect(() => { void load(q0, 'all', 0); }, [load, q0]);
   const again = (query = q, filter = f, pg = page) => { setQ(query); setF(filter); setPage(pg); void load(query, filter, pg); };
   const act = async (id: number, action: Act) => {
     if (action === 'remove' && !confirm('حذف الصفحة نهائيًا ومسح نصها؟ لا يمكن التراجع.')) return;
@@ -30,7 +30,7 @@ export default function AdminAthar({ onChange }: { onChange?: () => void }) {
   const all = (d.counts.active ?? 0) + (d.counts.frozen ?? 0);
   return (
     <>
-      <ul className="adm-kpis small">
+      <ul className="ac-kpis">
         <li><span>كل الصفحات</span><b>{N(all)}</b></li><li><span>نشطة</span><b>{N(d.counts.active ?? 0)}</b></li><li><span>موقوفة</span><b>{N(d.counts.frozen ?? 0)}</b></li>
         <li><span>بلاغات مفتوحة</span><b>{N(d.openReports)}</b></li><li><span>محذوفة</span><b>{N(d.counts.removed ?? 0)}</b></li>
       </ul>
@@ -60,35 +60,26 @@ export default function AdminAthar({ onChange }: { onChange?: () => void }) {
         <div className="adm-chips" role="group" aria-label="تصفية">{FILTERS.map(([k, t]) => <button key={k} type="button" aria-pressed={f === k} onClick={() => again(q, k, 0)}>{t}</button>)}</div>
         <p className="note">«بالرابط فقط» صفحات لم يختر أصحابها ظهورها في الدليل العام؛ تراها هنا أنت وحدك. «★ ميّزها» تثبّت الصفحة أول الدليل وتقترحها في الصفحات الأخرى.</p>
         {!d.list.rows.length ? <p className="adm-none">لا صفحات بهذه التصفية.</p> : (
-          <ul className="adm-rows">{d.list.rows.map((r) => (
-            <li key={r.id}>
-              <div className="adm-row-main">
-                <div className="adm-row-title"><b>{r.display_name}</b>{r.relation && <span>{r.relation}</span>}
-                  {r.featured && <span className="adm-pill v-star">★ مميّزة</span>}
-                  <span className={`adm-pill s-${r.status}`}>{STATUS[r.status] ?? r.status}</span>
-                  {r.status !== 'removed' && <span className={`adm-pill ${r.listed ? 'v-listed' : 'v-link'}`}>{r.listed ? 'في الدليل' : 'بالرابط فقط'}</span>}
-                  {r.report_count > 0 && <span className="adm-pill s-removed">{N(r.report_count)} بلاغ</span>}</div>
-                {r.dedication && <p className="adm-row-text">{r.dedication}</p>}
-                {r.photo_status !== 'none' && <div className="adm-photo">
+          <div className="ac-scroll"><table className="ac-table ac-athar">
+            <thead><tr><th>الاسم</th><th>الحالة</th><th>الرابط</th><th>صاحبها</th><th className="nm">دعاء</th><th className="nm">قراءة</th><th className="nm">تسبيح</th><th>أُنشئت</th><th>إجراءات</th></tr></thead>
+            <tbody>{d.list.rows.map((r) => (
+              <tr key={r.id} className={r.photo_status === 'pending' || r.report_count > 0 ? 'hot' : undefined}>
+                <td data-l="الاسم"><div className="ac-name">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/api/athar/${r.slug}/photo?v=${r.photo_v}`} alt={`صورة صفحة ${r.display_name}`} width={96} height={96} />
-                  {r.photo_status === 'pending' ? <div><b>صورة تنتظر اعتمادك</b><span>لا يراها الزوار قبل الاعتماد.</span>
-                    <div className="row" style={{ margin: 0 }}><button type="button" className="btn small" disabled={busy === r.id} onClick={() => act(r.id, 'photo_ok')}>اعتمد الصورة</button><button type="button" className="btn ghost small adm-danger" disabled={busy === r.id} onClick={() => act(r.id, 'photo_no')}>ارفضها واحذفها</button></div></div>
-                    : <div><span>الصورة معتمدة وظاهرة للزوار.</span></div>}
-                </div>}
-                {r.status !== 'removed' && <p className="adm-row-link"><a href={`/athar/${r.slug}`} target="_blank" rel="noopener" dir="ltr">/athar/{r.slug}</a>
-                  <button type="button" onClick={() => copy(r.slug)}>{copied === r.slug ? 'تم النسخ ✓' : 'نسخ الرابط'}</button></p>}
-                <p className="adm-row-meta"><span>أُنشئت {day(r.created_at)}</span><span>صاحبها: {r.owner ? <bdi dir="ltr">{r.owner}</bdi> : 'بلا حساب'}</span>
-                  <span>{N(r.items)} عنصرًا للقراءة</span><span>دعاء {N(r.dua)} · قراءة {N(r.read)} · تسبيح {N(r.tasbeeh)}</span></p>
-              </div>
-              {r.status !== 'removed' && <div className="adm-row-act">
-                <a className="btn ghost small" href={`/athar/${r.slug}`} target="_blank" rel="noopener">فتح ↗</a>
-                {r.status === 'active' ? <button type="button" className="btn ghost small" disabled={busy === r.id} onClick={() => act(r.id, 'freeze')}>أوقفها</button>
-                  : <button type="button" className="btn small" disabled={busy === r.id} onClick={() => act(r.id, 'approve')}>أعِد نشرها</button>}
-                {r.status === 'active' && <button type="button" className="btn ghost small" disabled={busy === r.id} onClick={() => act(r.id, r.featured ? 'unfeature' : 'feature')}>{r.featured ? 'ألغِ التمييز' : '★ ميّزها'}</button>}
-                <button type="button" className="btn ghost small adm-danger" disabled={busy === r.id} onClick={() => act(r.id, 'remove')}>احذفها</button>
-              </div>}
-            </li>))}</ul>)}
+                  {r.photo_status !== 'none' && r.status !== 'removed' && <img src={`/api/athar/${r.slug}/photo?v=${r.photo_v}`} alt="" width={40} height={40} />}
+                  <div><b>{r.featured && <span title="مميّزة">★ </span>}{r.display_name}</b>{(r.relation || r.dedication) && <small>{[r.relation, r.dedication].filter(Boolean).join(' · ')}</small>}</div></div>
+                  {r.photo_status === 'pending' && <div className="ac-inline"><span className="ac-tag y">صورة تنتظر اعتمادك</span><button type="button" className="ac-btn pri" disabled={busy === r.id} onClick={() => act(r.id, 'photo_ok')}>اعتمد</button><button type="button" className="ac-btn dng" disabled={busy === r.id} onClick={() => act(r.id, 'photo_no')}>ارفض</button></div>}</td>
+                <td data-l="الحالة"><span className={`ac-tag ${r.status === 'active' ? 'g' : r.status === 'frozen' ? 'y' : 'r'}`}>{STATUS[r.status] ?? r.status}</span>{r.status !== 'removed' && <span className={`ac-tag ${r.listed ? 'g' : ''}`}>{r.listed ? 'في الدليل' : 'بالرابط فقط'}</span>}{r.report_count > 0 && <span className="ac-tag r">{N(r.report_count)} بلاغ</span>}</td>
+                <td data-l="الرابط">{r.status !== 'removed' ? <span className="ac-link"><a href={`/athar/${r.slug}`} target="_blank" rel="noopener" dir="ltr">{r.slug}</a><button type="button" onClick={() => copy(r.slug)}>{copied === r.slug ? '✓' : 'نسخ'}</button></span> : '—'}</td>
+                <td data-l="صاحبها" className="ell">{r.owner ? <bdi dir="ltr">{r.owner}</bdi> : <span className="mut">بلا حساب</span>}</td>
+                <td data-l="دعاء" className="nm">{N(r.dua)}</td><td data-l="قراءة" className="nm">{N(r.read)}</td><td data-l="تسبيح" className="nm">{N(r.tasbeeh)}</td>
+                <td data-l="أُنشئت" className="nm">{day(r.created_at)}</td>
+                <td data-l="إجراءات">{r.status !== 'removed' && <div className="ac-acts">
+                  {r.status === 'active' ? <button type="button" className="ac-btn" disabled={busy === r.id} onClick={() => act(r.id, 'freeze')}>أوقف</button> : <button type="button" className="ac-btn pri" disabled={busy === r.id} onClick={() => act(r.id, 'approve')}>أعِد النشر</button>}
+                  {r.status === 'active' && <button type="button" className="ac-btn" disabled={busy === r.id} onClick={() => act(r.id, r.featured ? 'unfeature' : 'feature')}>{r.featured ? 'ألغِ التمييز' : '★ ميّز'}</button>}
+                  <button type="button" className="ac-btn dng" disabled={busy === r.id} onClick={() => act(r.id, 'remove')}>احذف</button></div>}</td>
+              </tr>))}</tbody>
+          </table></div>)}
         {(page > 0 || d.list.more) && <div className="adm-pager"><button type="button" className="btn ghost small" disabled={page === 0} onClick={() => again(q, f, page - 1)}>‹ الأحدث</button><span>صفحة {N(page + 1)}</span><button type="button" className="btn ghost small" disabled={!d.list.more} onClick={() => again(q, f, page + 1)}>الأقدم ›</button></div>}
       </section>
     </>
