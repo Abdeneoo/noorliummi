@@ -37,14 +37,15 @@ export default function AdminRadio() {
       {msg && <p className="note" role="status">{msg}</p>}
 
       <section className="adm-card"><h3>المحطات</h3>
-        <div className="adm-table-wrap"><table className="adm-table"><thead><tr><th>المحطة</th><th>التصنيف</th><th>الحالة</th><th>الحقوق</th><th>الترتيب</th><th>استماع ٧/٣٠ يومًا</th><th /></tr></thead><tbody>
+        <div className="adm-table-wrap"><table className="adm-table"><thead><tr><th>المحطة</th><th>التصنيف</th><th>الحالة</th><th>الحقوق</th><th>الترتيب</th><th>الاستماع</th><th /></tr></thead><tbody>
           {d.stations.map((s, i) => (
             <tr key={s.id}><td><strong>{s.title_ar}</strong><br /><small dir="ltr">/radio/{s.slug}</small></td><td>{CAT[s.category]}</td>
               <td><select value={s.status} onChange={(e) => void post({ action: 'status', id: s.id, status: e.target.value })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></td>
-              <td><small>{RIGHTS[s.rights_status]?.split(' — ')[0]}</small></td><td><small>{s.kind === 'external' ? 'رابط رسمي' : ORDER[s.play_order]}</small></td>
-              <td>{N(listens.get(s.slug)?.w ?? 0)} / {N(listens.get(s.slug)?.n ?? 0)}</td>
+              <td><span className={`adm-pill ${['verified', 'open'].includes(s.rights_status) ? 's-active' : 's-frozen'}`}>{RIGHTS[s.rights_status]?.split(' — ')[1] ?? s.rights_status}</span></td><td><small>{s.kind === 'external' ? 'رابط رسمي' : ORDER[s.play_order]}</small></td>
+              <td><small>٧ أيام: <b>{N(listens.get(s.slug)?.w ?? 0)}</b><br />٣٠ يومًا: <b>{N(listens.get(s.slug)?.n ?? 0)}</b></small></td>
               <td className="adm-actions">
-                <button type="button" disabled={i === 0} onClick={() => { const ids = d.stations.map((x) => x.id); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; void post({ action: 'sort', ids }); }} aria-label="أعلى">↑</button>
+                <button type="button" disabled={i === 0} onClick={() => { const ids = d.stations.map((x) => x.id); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; void post({ action: 'sort', ids }); }} aria-label="أعلى" title="أعلى">↑</button>
+                <button type="button" disabled={i === d.stations.length - 1} onClick={() => { const ids = d.stations.map((x) => x.id); [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; void post({ action: 'sort', ids }); }} aria-label="أسفل" title="أسفل">↓</button>
                 <button type="button" onClick={() => setEdit({ ...s })}>تعديل</button>
                 <button type="button" onClick={() => setSel(s.id === sel ? 0 : s.id)}>{s.id === sel ? 'إخفاء الجدول' : 'الجدول'}</button></td></tr>))}
         </tbody></table></div>
