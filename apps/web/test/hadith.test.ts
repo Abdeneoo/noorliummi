@@ -16,7 +16,9 @@ describe('hadith books equal the source', () => {
     const want = raw.hadiths.filter((h) => h.text.trim());
     expect(gen.length).toBe(want.length); expect(b.count).toBe(want.length); expect(b.empty).toBe(raw.hadiths.length - want.length);
     const byKey = new Map(gen.map((g) => [`${g.n}|${g.an}|${g.t}`, g]));
-    for (const h of want) expect(byKey.has(`${h.hadithnumber}|${h.arabicnumber}|${h.text}`)).toBe(true);
+    // the one change allowed: the source's <br> written as a line break (scripts/build-quran-json.ts, unbr)
+    for (const h of want) expect(byKey.has(`${h.hadithnumber}|${h.arabicnumber}|${h.text.replace(/<br\s*\/?>/gi, '\n')}`)).toBe(true);
+    for (const g of gen) expect(g.t).not.toMatch(/<br/i);
     for (const g of gen) { expect(['an', 'n', 't']).toEqual(expect.arrayContaining(Object.keys(g))); expect(g.t).toBeTruthy(); }
   });
   it('total and editions documentation present for every book', () => {

@@ -90,7 +90,8 @@ describe('Nawawi 40 equals the source', () => {
     const raw = JSON.parse(readFileSync(resolve(__dirname, '../../../database/sources/hadith-nawawi/ara-nawawi.json'), 'utf8')) as { hadiths: { hadithnumber: number; text: string }[] };
     const g = JSON.parse(readFileSync(resolve(__dirname, '../src/generated/hadith/nawawi.json'), 'utf8')) as { n: number; t: string }[];
     expect(g.length).toBe(42);
-    g.forEach((h, i) => { expect(h.n).toBe(raw.hadiths[i].hadithnumber); expect(h.t).toBe(raw.hadiths[i].text); });
+    // the one change allowed: the source's <br> written as a line break (scripts/build-quran-json.ts, unbr)
+    g.forEach((h, i) => { expect(h.n).toBe(raw.hadiths[i].hadithnumber); expect(h.t).toBe(raw.hadiths[i].text.replace(/<br\s*\/?>/gi, '\n')); expect(h.t).not.toMatch(/<br/i); });
   });
 });
 
