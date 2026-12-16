@@ -382,13 +382,15 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
 }
 
 // ---- Forty Hadith of an-Nawawi (verbatim) ----
+/** The sources mark a line break inside a few texts with an HTML <br> (before «رواه …»): written as a plain line break, so it is never shown as markup. The words are untouched. */
+const unbr = (t: string) => t.replace(/<br\s*\/?>/gi, '\n');
 {
   const dir = resolve(here, '../../../database/sources/hadith-nawawi');
   if (sha256File(`${dir}/ara-nawawi.json`) !== readFileSync(`${dir}/SHA256SUMS`, 'utf8').trim().split(/\s+/)[0]) throw new Error('Checksum mismatch for ara-nawawi.json — refusing to build');
   const raw = JSON.parse(readFileSync(`${dir}/ara-nawawi.json`, 'utf8')) as { hadiths: { hadithnumber: number; text: string }[] };
   if (raw.hadiths.length !== 42) throw new Error('Nawawi hadith count check failed');
   mkdirSync(`${out}/hadith`, { recursive: true });
-  writeFileSync(`${out}/hadith/nawawi.json`, JSON.stringify(raw.hadiths.map((h) => ({ n: h.hadithnumber, t: h.text }))));
+  writeFileSync(`${out}/hadith/nawawi.json`, JSON.stringify(raw.hadiths.map((h) => ({ n: h.hadithnumber, t: unbr(h.text) }))));
   console.log('Nawawi 40 generated: 42 hadith');
 }
 
@@ -415,7 +417,7 @@ console.log(`Quran JSON generated: ${meta.length} suras, ${ayat.length} ayat (ch
       if (!h.text.trim()) { empty++; continue; }
       const sec = secs.find((x) => h.hadithnumber >= x.first && h.hadithnumber <= x.last)?.s ?? 0;
       if (!bySec.has(sec)) bySec.set(sec, []);
-      bySec.get(sec)!.push({ n: h.hadithnumber, an: h.arabicnumber, t: h.text });
+      bySec.get(sec)!.push({ n: h.hadithnumber, an: h.arabicnumber, t: unbr(h.text) });
     }
     // Translations (same source and hadith numbering): one file per section and language, keyed by hadith number.
     for (const [l3, l2] of TR_LANGS) {

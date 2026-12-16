@@ -1336,6 +1336,7 @@ html[data-admin] .adm-body { max-width: none; }
 .athar-photo { display: block; width: 132px; height: 132px; margin: 10px auto 4px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); box-shadow: 0 10px 26px -14px rgba(16, 61, 50, .5); background: var(--tint); }
 .athar-photo-tool { display: grid; gap: 8px; margin-bottom: 12px; }
 .athar-picked { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.athar-picked p { white-space: pre-line; } /* «رواه …» on its own line, as the source has it */
 .athar-picked li { padding: 14px 16px; border-radius: 14px; background: var(--tint); } .athar-picked p { margin: 0 0 6px; font-family: var(--font-quran); font-size: 1.15rem; line-height: 2.1; } .athar-picked small { color: var(--muted); }
 .athar-pick { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-strong); } .athar-pick-t { margin: 0 0 8px; font-weight: 600; } .athar-pick-t small { font-weight: 400; color: var(--muted); }
 .athar-pick-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; max-height: 340px; overflow: auto; }
