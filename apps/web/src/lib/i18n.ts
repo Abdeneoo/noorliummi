@@ -1,7 +1,7 @@
 /** Interface languages. Arabic and English cover the whole site; Turkish, Indonesian and Urdu cover the pages listed in XPAGES and
  *  link to the English page for everything else. Interface wording for tr/id/ur awaits review by native speakers; religious texts
  *  (Quran, adhkar, hadith, fiqh) are only ever shown from published translations, never translated by the site. */
-import { ROUTES } from './routes.gen';
+import { BOOK_CHAPTERS, ROUTES } from './routes.gen';
 export type UiLang = 'ar' | 'en' | 'tr' | 'id' | 'ur';
 export type XLang = 'tr' | 'id' | 'ur';
 export const XLANGS: XLang[] = ['tr', 'id', 'ur'];
@@ -23,6 +23,14 @@ export function landsIn(l: UiLang, path: string): UiLang { const h = lp(l, path)
 /** Does this language-neutral path ('' for home) exist as a page in that language? Checked against the generated route list. */
 export function hasPage(l: UiLang, neutral: string): boolean {
   const segs = (neutral || '').split('/');
+  // a book or one of its chapters: only those that language really has
+  if (segs[1] === 'books' && (segs.length === 3 || segs.length === 4)) {
+    const n = BOOK_CHAPTERS[l]?.[segs[2]];
+    if (!n) return false;
+    if (segs.length === 3) return true;
+    const c = Number(segs[3]);
+    return Number.isInteger(c) && c >= 1 && c <= n;
+  }
   return ROUTES[l].some((r) => { const rs = r.split('/'); return rs.length === segs.length && rs.every((x, i) => x === '*' || x === segs[i]); });
 }
 /** Pages whose address differs between languages (tr/id/ur have no separate tools page: their tools are on «all sections»). */

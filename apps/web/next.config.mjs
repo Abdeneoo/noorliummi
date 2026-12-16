@@ -1,5 +1,6 @@
-/** Security headers for every response. The content policy is sent in report-only mode first (violations are logged at
- *  /api/csp and shown in the admin error log); it is switched to enforcing by setting CSP_ENFORCE=1 once the log stays clean.
+/** Security headers for every response. The content policy is enforced (since 2026-12-16: the admin error log held no
+ *  violation from the site's own pages, only scripts injected by Facebook's in-app browser); violations are still logged at
+ *  /api/csp and shown in the admin error log. CSP_ENFORCE=0 sends it in report-only mode again.
  *  Audio and images come from many publishers' servers (listed in /sources), so media and images allow any https origin;
  *  scripts, frames, forms and plugins are limited to this site and the two players it embeds. */
 const dev = process.env.NODE_ENV !== 'production';
@@ -11,7 +12,7 @@ const csp = [
   "media-src 'self' blob: data: https:",
   "font-src 'self' data:",
   "connect-src 'self' https:",
-  'frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tvquran.com',
+  "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.tvquran.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -24,7 +25,7 @@ const common = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), payment=(), usb=(), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self)' },
-  { key: process.env.CSP_ENFORCE === '1' ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only', value: csp },
+  { key: process.env.CSP_ENFORCE === '0' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', value: csp },
 ];
 /** @type {import('next').NextConfig} */
 export default {
